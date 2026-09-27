@@ -145,7 +145,6 @@
       }
       li.appendChild(el('span', 'state', state));
       var details = [];
-      if (r.missingTerms.length) details.push('Пакетът не е напълно направен');
       if (r.matchedTerms.length) details.push('Намерено: ' + r.matchedTerms.join(', '));
       if (r.note) details.push(r.note);
       if (details.length) li.appendChild(el('span', 'details', details.join(' — ')));
