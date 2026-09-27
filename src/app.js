@@ -16,8 +16,18 @@
   var genzOverlay = document.getElementById('genz-overlay');
   var genzImage = document.getElementById('genz-image');
   var genzOn = false;
-  var genzLastSrc = null;
   var genzHideTimer = null;
+  var genzOrder = { ok: shuffled(memes.ok), missing: shuffled(memes.missing) };
+  var genzIndex = { ok: 0, missing: 0 };
+
+  function shuffled(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
 
   var STATUS_TEXT = {
     ok: 'Налично',
@@ -65,13 +75,11 @@
 
   function showGenz(isComplete) {
     if (!genzOn) return;
-    var pool = isComplete ? memes.ok : memes.missing;
+    var key = isComplete ? 'ok' : 'missing';
+    var pool = genzOrder[key];
     if (!pool.length) return;
-    var src = pool[Math.floor(Math.random() * pool.length)];
-    if (pool.length > 1 && src === genzLastSrc) {
-      src = pool[(pool.indexOf(src) + 1) % pool.length];
-    }
-    genzLastSrc = src;
+    var src = pool[genzIndex[key] % pool.length];
+    genzIndex[key] += 1;
     genzImage.src = src;
     genzOverlay.hidden = false;
     if (genzHideTimer) clearTimeout(genzHideTimer);
@@ -123,15 +131,23 @@
   }
 
   // Всичко, което трябва да се провери и ръчно (или е чисто ръчно, или е автоматично +
-  // допълнителен ръчен срок), излиза най-отгоре и е жълто – виж Global Constraints.
+  // допълнителен ръчен срок), винаги е жълто, независимо от намерено/липсва.
   function needsAttention(r) {
     return r.status === 'manual' || r.manualCheck;
+  }
+
+  // Ред на отчета: първо червени (липсва/недостатъчно), после жълти (условно/ръчно), после зелени.
+  function colorTier(r) {
+    if (needsAttention(r)) return 1;
+    if (r.status === 'missing' || r.status === 'partial') return 0;
+    if (r.status === 'conditional') return 1;
+    return 2;
   }
 
   function renderResults(results) {
     resultsEl.innerHTML = '';
     var ordered = results.slice().sort(function (a, b) {
-      return (needsAttention(b) ? 1 : 0) - (needsAttention(a) ? 1 : 0);
+      return colorTier(a) - colorTier(b);
     });
     ordered.forEach(function (r) {
       var attention = needsAttention(r);
