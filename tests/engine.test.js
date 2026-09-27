@@ -1,0 +1,151 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../src/engine.js');
+
+function any(...terms) { return { mode: 'any', terms }; }
+function all(...terms) { return { mode: 'all', terms }; }
+
+const DICT = {
+  'Рентгенография на бял дроб': any('Рентгенография на гръдна клетка', 'Рентгенография на торакс'),
+  'Рентгенография на ръка': any('Рентгенография на китки, длани и пръсти'),
+  'Рентгенография на китка': any('Рентгенография на китки, длани и пръсти'),
+  'ЕКГ': any('ЕКГ'),
+  'ЕхоКГ': any('ЕхоКГ'),
+  'ПКК': all('Левкоцити (WBC)', 'Еритроцити (RBC)', 'Тромбоцити (PLT)'),
+  'Креатинкиназа (КК)': any('КК'),
+  'Креатинин': any('Креатинин'),
+  'Албумин': any('Албумин'),
+  'Албумин в урина': any('Албумин в урина'),
+  'Глюкоза': any('Глюкоза'),
+  'КЗП': any('Глюкоза - профил'),
+  'КГА': all('Na+', 'pCO2'),
+  'Желязо (Fe)': any('Желязо'),
+};
+const C = E.compileDictionary(DICT);
+
+const PKK_FULL = 'Левкоцити (WBC) 7.1 Еритроцити (RBC) 4.5 Тромбоцити (PLT) 250';
+
+function req(label, keys, count = 1, type = 'задължително', note = '') {
+  return { label, keys, count, type, note };
+}
+function run(text, requirements) {
+  return E.checkPathway(text, { id: 'Т', days: '', requirements }, DICT, C);
+}
+function statusOf(text, r) { return run(text, [r]).results[0].status; }
+
+test('чувствителност към главни/малки букви', () => {
+  assert.equal(statusOf('креатинин 80', req('Креатинин', ['Креатинин'])), 'missing');
+  assert.equal(statusOf('Креатинин 80', req('Креатинин', ['Креатинин'])), 'ok');
+});
+
+test('множество интервали, нови редове и NBSP се приемат за един интервал', () => {
+  const t = 'Рентгенография  на\n гръдна клетка';
+  assert.equal(statusOf(t, req('Рентген', ['Рентгенография на бял дроб'])), 'ok');
+});
+
+test('режим any: достатъчен е кой да е от синонимите', () => {
+  assert.equal(statusOf('Рентгенография на торакс - б.о.', req('Рентген', ['Рентгенография на бял дроб'])), 'ok');
+});
+
+test('граница на дума: КК не се намира в ПКК', () => {
+  assert.equal(statusOf('ПКК, ДКК', req('КК', ['Креатинкиназа (КК)'])), 'missing');
+  assert.equal(statusOf('ПКК, КК 120', req('КК', ['Креатинкиназа (КК)'])), 'ok');
+});
+
+test('граница: ЕКГ не се намира в ЕхоКГ', () => {
+  assert.equal(statusOf('ЕхоКГ: норма', req('ЕКГ', ['ЕКГ'])), 'missing');
+});
+
+test('термини със символи в края (Na+) работят', () => {
+  assert.equal(statusOf('Na+ 140 pCO2 5.1', req('КГА', ['КГА'])), 'ok');
+});
+
+test('режим all: ПКК изисква всички компоненти', () => {
+  assert.equal(statusOf(PKK_FULL, req('ПКК', ['ПКК'])), 'ok');
+  const res = run('Левкоцити (WBC) 7.1 Еритроцити (RBC) 4.5', [req('ПКК', ['ПКК'])]).results[0];
+  assert.equal(res.status, 'missing');
+  assert.equal(res.found, 0);
+  assert.deepEqual(res.missingTerms, ['Тромбоцити (PLT)']);
+  assert.deepEqual(res.matchedTerms, ['Левкоцити (WBC) ×1', 'Еритроцити (RBC) ×1']);
+});
+
+test('режим all: КГА само с Na+ не е изпълнен', () => {
+  const res = run('Na+ 140', [req('КГА', ['КГА'])]).results[0];
+  assert.equal(res.status, 'missing');
+  assert.deepEqual(res.missingTerms, ['pCO2']);
+});
+
+test('режим all: броят е минимумът по компонентите', () => {
+  const r = req('ПКК ×2', ['ПКК'], 2);
+  const once = run(PKK_FULL + ' Левкоцити (WBC) 6.0 Еритроцити (RBC) 4.4', [r]).results[0];
+  assert.equal(once.found, 1);
+  assert.equal(once.status, 'partial');
+  assert.deepEqual(once.missingTerms, []);
+  assert.equal(statusOf(PKK_FULL + ' ' + PKK_FULL, r), 'ok');
+});
+
+test('missingTerms е празно при ok', () => {
+  assert.deepEqual(run(PKK_FULL, [req('ПКК', ['ПКК'])]).results[0].missingTerms, []);
+});
+
+test('най-дълго съвпадение: „Албумин в урина" не е „Албумин"', () => {
+  assert.equal(statusOf('Албумин в урина 30', req('Албумин', ['Албумин'])), 'missing');
+  assert.equal(statusOf('Албумин в урина 30', req('Алб. урина', ['Албумин в урина'])), 'ok');
+  assert.equal(statusOf('Албумин 40; Албумин в урина 30', req('Албумин', ['Албумин'])), 'ok');
+});
+
+test('най-дълго съвпадение: „Глюкоза - профил" не е „Глюкоза"', () => {
+  assert.equal(statusOf('Глюкоза - профил', req('Глюкоза', ['Глюкоза'])), 'missing');
+  assert.equal(statusOf('Глюкоза - профил', req('КЗП', ['КЗП'])), 'ok');
+});
+
+test('брой: ЕКГ ×2', () => {
+  const r = req('ЕКГ (2 бр.)', ['ЕКГ'], 2);
+  const one = run('ЕКГ - синусов ритъм', [r]).results[0];
+  assert.equal(one.status, 'partial');
+  assert.equal(one.found, 1);
+  assert.equal(statusOf('ЕКГ - СР. ... Контролно ЕКГ - СР.', r), 'ok');
+});
+
+test('общ термин за два ключа (ръка/китка) се брои и за двата', () => {
+  const t = 'Рентгенография на китки, длани и пръсти';
+  assert.equal(statusOf(t, req('Китка', ['Рентгенография на китка'])), 'ok');
+  assert.equal(statusOf(t, req('Ръка', ['Рентгенография на ръка'])), 'ok');
+  assert.equal(statusOf(t, req('Ръка или китка', ['Рентгенография на ръка', 'Рентгенография на китка'])), 'ok');
+});
+
+test('условно и ръчно', () => {
+  assert.equal(statusOf('нищо', req('Fe', ['Желязо (Fe)'], 1, 'условно')), 'conditional');
+  assert.equal(statusOf('Желязо 12', req('Fe', ['Желязо (Fe)'], 1, 'условно')), 'ok');
+  assert.equal(statusOf('нищо', req('Последна кръвна захар < 12', [])), 'manual');
+});
+
+test('обобщение', () => {
+  const reqs = [
+    req('ЕКГ', ['ЕКГ']),
+    req('ЕхоКГ', ['ЕхоКГ']),
+    req('ЕКГ (2 бр.)', ['ЕКГ'], 2),
+    req('Fe', ['Желязо (Fe)'], 1, 'условно'),
+    req('Последна кръвна захар < 12', []),
+  ];
+  const s = run('ЕКГ', reqs).summary;
+  assert.equal(s.complete, false);
+  assert.deepEqual(s.missing, ['ЕхоКГ', 'ЕКГ (2 бр.)']);
+  assert.equal(s.ok, 1);
+  assert.equal(s.conditional, 1);
+  assert.equal(s.manual, 1);
+  assert.equal(run('ЕКГ ЕхоКГ ЕКГ', reqs).summary.complete, true);
+});
+
+test('matchedTerms показва намерените термини с брой', () => {
+  const res = run('ЕКГ ЕКГ', [req('ЕКГ', ['ЕКГ'])]).results[0];
+  assert.deepEqual(res.matchedTerms, ['ЕКГ ×2']);
+});
+
+test('report.matches съдържа само релевантните за пътеката съвпадения, с позиции', () => {
+  const text = 'Креатинин 80, ЕКГ норма';
+  const m = run(text, [req('ЕКГ', ['ЕКГ'])]).matches;
+  assert.equal(m.length, 1);
+  assert.equal(text.slice(m[0].start, m[0].end), 'ЕКГ');
+});
