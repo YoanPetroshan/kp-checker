@@ -2,10 +2,34 @@
 <html lang="bg">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Проверка на КП</title>
 <style>/*__STYLES__*/</style>
 </head>
 <body>
+<header>
+  <h1>Проверка на клинична пътека</h1>
+  <span id="data-info"></span>
+</header>
+<main>
+  <section class="input">
+    <label for="kp-select">Клинична пътека</label>
+    <select id="kp-select"></select>
+    <label for="source-text">Текст от лекарската програма</label>
+    <textarea id="source-text" spellcheck="false" placeholder="Поставете текста тук (Ctrl+V), после натиснете „Провери“ или Ctrl+Enter"></textarea>
+    <div class="actions">
+      <button id="check-btn" type="button">Провери</button>
+      <button id="clear-btn" type="button" class="secondary">Изчисти</button>
+    </div>
+  </section>
+  <section class="output">
+    <div id="summary" class="summary" hidden></div>
+    <ul id="results"></ul>
+    <h2 id="highlight-title" hidden>Намерено в текста</h2>
+    <div id="highlighted" hidden></div>
+  </section>
+</main>
 <script>/*__DATA__*/</script>
 <script>/*__ENGINE__*/</script>
 <script>/*__APP__*/</script>
