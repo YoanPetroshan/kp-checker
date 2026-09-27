@@ -8,5 +8,12 @@
 3. `node --test && .venv/bin/python -m unittest discover -s tests -p "test_*.py"`
 4. Копирайте съдържанието на `dist/` на работните компютри.
 
+## Gen Z mode (картинки при проверка)
+Бутон долу вдясно, изкл. по подразбиране. При успешна/неуспешна проверка показва
+случайна картинка от `assets/memes/ok/` или `assets/memes/missing/`.
+- Добавете/махнете .jpg/.png файлове в тези две папки.
+- Пуснете `.venv/bin/python tools/build_memes.py` (регенерира `src/memes.js`), после `tools/build.py` както обичайно.
+- Картинките се вграждат base64 в единствения HTML файл – няма отделни файлове за пренасяне.
+
 ## Първоначална настройка
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
