@@ -104,9 +104,12 @@ def render_data_js(config, generated_at):
 
 def build_html(data_js):
     html = (SRC / "index.html").read_text(encoding="utf-8")
+    memes_path = SRC / "memes.js"
+    memes_js = memes_path.read_text(encoding="utf-8") if memes_path.exists() else "window.KP_MEMES = {ok: [], missing: []};\n"
     parts = {
         "/*__STYLES__*/": (SRC / "styles.css").read_text(encoding="utf-8"),
         "/*__DATA__*/": data_js,
+        "/*__MEMES__*/": memes_js,
         "/*__ENGINE__*/": (SRC / "engine.js").read_text(encoding="utf-8"),
         "/*__APP__*/": (SRC / "app.js").read_text(encoding="utf-8"),
     }

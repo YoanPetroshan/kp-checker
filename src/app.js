@@ -11,6 +11,13 @@
   var resultsEl = document.getElementById('results');
   var hlTitle = document.getElementById('highlight-title');
   var hlEl = document.getElementById('highlighted');
+  var memes = window.KP_MEMES || { ok: [], missing: [] };
+  var genzToggle = document.getElementById('genz-toggle');
+  var genzOverlay = document.getElementById('genz-overlay');
+  var genzImage = document.getElementById('genz-image');
+  var genzOn = false;
+  var genzLastSrc = null;
+  var genzHideTimer = null;
 
   var STATUS_TEXT = {
     ok: 'Налично',
@@ -47,7 +54,44 @@
     hlTitle.hidden = true;
     hlEl.hidden = true;
     hlEl.innerHTML = '';
+    hideGenz();
   }
+
+  function hideGenz() {
+    if (genzHideTimer) { clearTimeout(genzHideTimer); genzHideTimer = null; }
+    genzOverlay.hidden = true;
+    genzImage.src = '';
+  }
+
+  function showGenz(isComplete) {
+    if (!genzOn) return;
+    var pool = isComplete ? memes.ok : memes.missing;
+    if (!pool.length) return;
+    var src = pool[Math.floor(Math.random() * pool.length)];
+    if (pool.length > 1 && src === genzLastSrc) {
+      src = pool[(pool.indexOf(src) + 1) % pool.length];
+    }
+    genzLastSrc = src;
+    genzImage.src = src;
+    genzOverlay.hidden = false;
+    if (genzHideTimer) clearTimeout(genzHideTimer);
+    genzHideTimer = setTimeout(hideGenz, 6000);
+  }
+
+  function setGenz(on) {
+    genzOn = on;
+    genzToggle.classList.toggle('on', on);
+    genzToggle.textContent = 'Gen Z mode: ' + (on ? 'вкл.' : 'изкл.');
+    if (!on) hideGenz();
+    try { localStorage.setItem('kp-genz', on ? '1' : '0'); } catch (e) { /* private mode – игнорира се */ }
+  }
+
+  (function initGenz() {
+    var saved = false;
+    try { saved = localStorage.getItem('kp-genz') === '1'; } catch (e) { /* private mode – игнорира се */ }
+    setGenz(saved);
+  })();
+  genzToggle.addEventListener('click', function () { setGenz(!genzOn); });
 
   function showMessage(text) {
     hideOutput();
@@ -128,6 +172,7 @@
     renderSummary(report.summary);
     renderResults(report.results);
     renderHighlights(text, report.matches);
+    showGenz(report.summary.complete);
   }
 
   document.getElementById('check-btn').addEventListener('click', run);
