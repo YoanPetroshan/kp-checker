@@ -1,6 +1,6 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-09-27 19:59",
+ "generatedAt": "2026-09-27 21:10",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -368,7 +368,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕхоКГ",
@@ -377,7 +378,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕКГ (2 бр.)",
@@ -386,7 +388,8 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -395,7 +398,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -404,7 +408,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -413,7 +418,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -422,7 +428,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Натрий",
@@ -431,7 +438,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калий",
@@ -440,7 +448,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Желязо (Fe) – при анемия",
@@ -449,7 +458,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "условно",
-     "note": "Само при анемия"
+     "note": "Само при анемия",
+     "manualCheck": false
     },
     {
      "label": "ТЖСК – при анемия",
@@ -458,7 +468,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "условно",
-     "note": "Само при анемия"
+     "note": "Само при анемия",
+     "manualCheck": false
     }
    ]
   },
@@ -473,7 +484,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -482,7 +494,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -491,7 +504,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Натрий",
@@ -500,7 +514,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калий",
@@ -509,7 +524,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "CRP",
@@ -518,7 +534,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПВ",
@@ -527,7 +544,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АРТТ",
@@ -536,7 +554,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -551,7 +570,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕКГ (2 бр.)",
@@ -560,7 +580,8 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -569,7 +590,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -578,7 +600,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Натрий",
@@ -587,7 +610,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калий",
@@ -596,7 +620,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -611,7 +636,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕхоКГ",
@@ -620,7 +646,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕКГ",
@@ -629,7 +656,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Артериален КГА",
@@ -638,7 +666,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": "Програмата не различава артериален от венозен КГА"
+     "note": "Програмата не различава артериален от венозен КГА",
+     "manualCheck": false
     },
     {
      "label": "СУЕ",
@@ -647,7 +676,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -656,7 +686,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -665,7 +696,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -674,7 +706,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -683,7 +716,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -692,7 +726,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинкиназа (КК)",
@@ -701,7 +736,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Тропонин",
@@ -710,7 +746,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПВ",
@@ -719,7 +756,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АРТТ",
@@ -728,7 +766,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Фибриноген",
@@ -737,7 +776,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -752,7 +792,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ФИД (2 бр.)",
@@ -761,7 +802,8 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Артериален КГА – при FEO1 < 50%",
@@ -770,7 +812,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "условно",
-     "note": "Само при FEO1 < 50%. Програмата не различава артериален от венозен КГА"
+     "note": "Само при FEO1 < 50%. Програмата не различава артериален от венозен КГА",
+     "manualCheck": false
     },
     {
      "label": "СУЕ",
@@ -779,7 +822,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -788,7 +832,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -797,7 +842,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Венозен КГА",
@@ -806,7 +852,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": "Програмата не различава артериален от венозен КГА"
+     "note": "Програмата не различава артериален от венозен КГА",
+     "manualCheck": false
     }
    ]
   },
@@ -821,7 +868,8 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕКГ",
@@ -830,7 +878,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -839,7 +888,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -848,7 +898,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -857,7 +908,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -866,7 +918,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -875,7 +928,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -884,7 +938,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ГГТ",
@@ -893,7 +948,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "КАП",
@@ -902,7 +958,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": "Открива се по стойностите (pCO2, pO2 …), не по заглавен текст"
+     "note": "Открива се по стойностите (pCO2, pO2 …), не по заглавен текст",
+     "manualCheck": false
     }
    ]
   },
@@ -917,7 +974,8 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Микробиология на храчка (2 бр.)",
@@ -926,7 +984,8 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "СУЕ",
@@ -935,7 +994,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -944,7 +1004,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -953,7 +1014,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -968,7 +1030,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "СУЕ",
@@ -977,7 +1040,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -986,7 +1050,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -995,7 +1060,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -1004,7 +1070,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -1013,7 +1080,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Натрий",
@@ -1022,7 +1090,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калий",
@@ -1031,7 +1100,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калций",
@@ -1040,7 +1110,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Фосфор",
@@ -1049,7 +1120,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "КАП + контролен КАП",
@@ -1058,14 +1130,16 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": "Открива се по стойностите (pCO2, pO2 …); реалните разпечатки не винаги повтарят заглавието „КАП:\""
+     "note": "Открива се по стойностите (pCO2, pO2 …); реалните разпечатки не винаги повтарят заглавието „КАП:\"",
+     "manualCheck": false
     },
     {
      "label": "Контролният КАП е до 1 час след първия",
      "keys": [],
      "count": 1,
      "type": "задължително",
-     "note": "Проверете ръчно часовете на двата КАП"
+     "note": "Проверете ръчно часовете на двата КАП",
+     "manualCheck": false
     }
    ]
   },
@@ -1080,7 +1154,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": "До 48 ч. – не се проверява автоматично"
+     "note": "Провери дали е направена до 48 часа",
+     "manualCheck": true
     },
     {
      "label": "ФГС",
@@ -1089,7 +1164,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕКГ",
@@ -1098,7 +1174,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -1107,7 +1184,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -1116,7 +1194,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урея",
@@ -1125,7 +1204,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -1134,7 +1214,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Натрий",
@@ -1143,7 +1224,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калий",
@@ -1152,7 +1234,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПВ",
@@ -1161,7 +1244,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Фибриноген",
@@ -1170,7 +1254,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урина – седимент",
@@ -1179,7 +1264,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Албумин в урина",
@@ -1188,7 +1274,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -1203,7 +1290,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": "До 48 ч. – не се проверява автоматично"
+     "note": "Провери дали е направена до 48 часа",
+     "manualCheck": true
     },
     {
      "label": "ФКС",
@@ -1212,7 +1300,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕКГ",
@@ -1221,7 +1310,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -1230,7 +1320,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -1239,7 +1330,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -1248,7 +1340,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урина – седимент",
@@ -1257,7 +1350,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -1272,7 +1366,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": "До 24 ч. – не се проверява автоматично"
+     "note": "Провери дали е направено до 24 часа",
+     "manualCheck": true
     },
     {
      "label": "ЕКГ",
@@ -1281,7 +1376,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -1290,7 +1386,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -1299,7 +1396,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -1308,7 +1406,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -1317,7 +1416,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "CRP",
@@ -1326,7 +1426,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПВ",
@@ -1335,7 +1436,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Фибриноген",
@@ -1344,7 +1446,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урина – седимент",
@@ -1353,7 +1456,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -1368,7 +1472,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": "До 48 ч. – не се проверява автоматично"
+     "note": "Провери дали е направено до 48 часа",
+     "manualCheck": true
     },
     {
      "label": "ЕКГ",
@@ -1377,7 +1482,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -1386,7 +1492,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -1395,7 +1502,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -1404,7 +1512,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -1413,7 +1522,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -1422,7 +1532,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -1431,7 +1542,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ГГТ",
@@ -1440,7 +1552,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АФ (алкална фосфатаза)",
@@ -1449,7 +1562,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Билирубин – общ",
@@ -1458,7 +1572,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Билирубин – директен",
@@ -1467,7 +1582,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Общ белтък",
@@ -1476,7 +1592,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Албумин",
@@ -1485,7 +1602,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПВ",
@@ -1494,7 +1612,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АРТТ",
@@ -1503,7 +1622,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Фибриноген",
@@ -1512,7 +1632,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урина – седимент",
@@ -1521,7 +1642,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -1536,7 +1658,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "УЗ корем",
@@ -1545,7 +1668,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ЕКГ",
@@ -1554,7 +1678,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "КЗП",
@@ -1563,7 +1688,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -1572,7 +1698,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Гликиран хемоглобин",
@@ -1581,7 +1708,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -1590,7 +1718,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -1599,7 +1728,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ГГТ",
@@ -1608,7 +1738,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АФ (алкална фосфатаза)",
@@ -1617,7 +1748,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -1626,7 +1758,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Натрий",
@@ -1635,7 +1768,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калий",
@@ -1644,7 +1778,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Холестерол",
@@ -1653,7 +1788,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Триглицериди (ТГ/ТГЦ)",
@@ -1662,21 +1798,24 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Изследване на урина",
      "keys": [],
      "count": 1,
      "type": "задължително",
-     "note": "Списъкът с изследвания на урина предстои да се добави – проверете ръчно"
+     "note": "Списъкът с изследвания на урина предстои да се добави – проверете ръчно",
+     "manualCheck": false
     },
     {
      "label": "Последна кръвна захар при изписване < 12 (Dexosp.: K3 < 12)",
      "keys": [],
      "count": 1,
      "type": "задължително",
-     "note": "Лекарят проверява ръчно последната кръвна захар преди изписване"
+     "note": "Лекарят проверява ръчно последната кръвна захар преди изписване",
+     "manualCheck": false
     }
    ]
   },
@@ -1691,7 +1830,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "СУЕ",
@@ -1700,7 +1840,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -1709,7 +1850,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -1718,7 +1860,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -1727,7 +1870,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -1736,7 +1880,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "CRP",
@@ -1745,7 +1890,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урина – седимент",
@@ -1754,7 +1900,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урокултура",
@@ -1763,7 +1910,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": "До 48 ч. – не се проверява автоматично"
+     "note": "Провери дали е направена до 48 часа",
+     "manualCheck": true
     },
     {
      "label": "Контролно ПКК",
@@ -1772,14 +1920,16 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "условно",
-     "note": "При подозрение"
+     "note": "При подозрение",
+     "manualCheck": false
     },
     {
      "label": "Контролна урина",
      "keys": [],
      "count": 1,
      "type": "условно",
-     "note": "При подозрение. Списъкът с изследвания на урина предстои да се добави – проверете ръчно"
+     "note": "При подозрение. Списъкът с изследвания на урина предстои да се добави – проверете ръчно",
+     "manualCheck": false
     },
     {
      "label": "Контролна урокултура",
@@ -1788,7 +1938,8 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "условно",
-     "note": "При подозрение"
+     "note": "При подозрение",
+     "manualCheck": false
     }
    ]
   },
@@ -1803,7 +1954,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "СУЕ",
@@ -1812,7 +1964,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -1821,7 +1974,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -1830,7 +1984,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -1839,7 +1994,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -1848,7 +2004,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урея",
@@ -1857,7 +2014,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Натрий",
@@ -1866,7 +2024,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калий",
@@ -1875,7 +2034,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калций",
@@ -1884,7 +2044,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Фосфор",
@@ -1893,7 +2054,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Пикочна киселина",
@@ -1902,7 +2064,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Общ белтък",
@@ -1911,7 +2074,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Албумин",
@@ -1920,7 +2084,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -1929,7 +2094,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -1938,7 +2104,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Холестерол",
@@ -1947,7 +2114,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Триглицериди (ТГ/ТГЦ)",
@@ -1956,7 +2124,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПВ",
@@ -1965,7 +2134,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АРТТ",
@@ -1974,7 +2144,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урина – седимент",
@@ -1983,7 +2154,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урокултура",
@@ -1992,7 +2164,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -2007,7 +2180,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "СУЕ",
@@ -2016,7 +2190,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -2025,7 +2200,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -2034,7 +2210,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -2043,7 +2220,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -2052,7 +2230,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -2061,7 +2240,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Натрий",
@@ -2070,7 +2250,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калий",
@@ -2079,7 +2260,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Хлориди",
@@ -2088,7 +2270,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Калций",
@@ -2097,7 +2280,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Фосфор",
@@ -2106,7 +2290,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Пикочна киселина",
@@ -2115,7 +2300,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Общ белтък",
@@ -2124,7 +2310,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Албумин",
@@ -2133,7 +2320,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Холестерол",
@@ -2142,7 +2330,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Триглицериди (ТГ/ТГЦ)",
@@ -2151,7 +2340,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Желязо (Fe)",
@@ -2160,7 +2350,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ТЖСК",
@@ -2169,7 +2360,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урина – седимент",
@@ -2178,7 +2370,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урокултура",
@@ -2187,7 +2380,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -2202,7 +2396,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -2211,7 +2406,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -2220,7 +2416,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -2229,7 +2426,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Урея",
@@ -2238,7 +2436,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -2247,7 +2446,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -2256,7 +2456,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинкиназа (КК)",
@@ -2265,7 +2466,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Ревматоиден фактор (РФ)",
@@ -2274,7 +2476,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Фибриноген",
@@ -2283,7 +2486,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ANA",
@@ -2292,7 +2496,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -2308,7 +2513,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Рентгенография на тазобедрена става (ТБС)",
@@ -2317,7 +2523,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Рентгенография на сакроилиачни стави (СИС)",
@@ -2326,7 +2533,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Рентгенография на торакални прешлени",
@@ -2335,7 +2543,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ПКК",
@@ -2344,7 +2553,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -2353,7 +2563,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -2362,7 +2573,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -2371,7 +2583,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -2380,7 +2593,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -2389,7 +2603,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "CRP",
@@ -2398,7 +2613,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Ревматоиден фактор (РФ)",
@@ -2407,7 +2623,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "УЗ корем",
@@ -2416,7 +2633,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   },
@@ -2431,7 +2649,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "ДКК",
@@ -2440,7 +2659,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Глюкоза",
@@ -2449,7 +2669,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Креатинин",
@@ -2458,7 +2679,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АСАТ",
@@ -2467,7 +2689,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "АЛАТ",
@@ -2476,7 +2699,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     },
     {
      "label": "Ревматоиден фактор (РФ)",
@@ -2485,7 +2709,8 @@ window.KP_DATA = {
      ],
      "count": 1,
      "type": "задължително",
-     "note": ""
+     "note": "",
+     "manualCheck": false
     }
    ]
   }

@@ -33,6 +33,18 @@ test('data.js: ПКК, ДКК и КГА са в режим „всички“, �
   assert.ok(!data.dictionary['КГА'].terms.includes('pH'));
 });
 
+test('реален текст (Пътеки текст изследвания.odt, КП 39 – Пневмонии, ред 60-61): два рентгена с различни имена се броят като 2', () => {
+  const data = loadData();
+  const kp = data.pathways.find(p => p.id === 'КП 39 – Пневмонии');
+  const C = E.compileDictionary(data.dictionary);
+  // Реални редове: първият рентген казва "гръден кош", вторият (контролен) "торакс" – различни синоними.
+  const text = 'Рентгенография на гръден кош в легнало положение, AP проекция. Намалена прозрачност…\n'
+    + 'Рентгенография на торакс - AP- проекция, легнало положение, асиметрична. Сравнение с Ро-графия…';
+  const r = E.checkPathway(text, kp, data.dictionary, C).results.find(x => x.label === 'Рентгенография на бял дроб (2 бр.)');
+  assert.equal(r.found, 2, 'двата различни синонима трябва да се съберат, не да се вземе максимумът');
+  assert.equal(r.status, 'ok');
+});
+
 test('реален текст (Пътеки текст изследвания.odt, КП 29 – СН, ред 3-5): pH от урина не се брои за КГА', () => {
   const data = loadData();
   const C = E.compileDictionary(data.dictionary);

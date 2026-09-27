@@ -81,7 +81,7 @@
   function setGenz(on) {
     genzOn = on;
     genzToggle.classList.toggle('on', on);
-    genzToggle.textContent = 'Gen Z mode: ' + (on ? 'вкл.' : 'изкл.');
+    genzToggle.textContent = 'Gen Z mode: ' + (on ? 'On' : 'Off');
     if (!on) hideGenz();
     try { localStorage.setItem('kp-genz', on ? '1' : '0'); } catch (e) { /* private mode – игнорира се */ }
   }
@@ -122,10 +122,21 @@
     summaryEl.hidden = false;
   }
 
+  // Всичко, което трябва да се провери и ръчно (или е чисто ръчно, или е автоматично +
+  // допълнителен ръчен срок), излиза най-отгоре и е жълто – виж Global Constraints.
+  function needsAttention(r) {
+    return r.status === 'manual' || r.manualCheck;
+  }
+
   function renderResults(results) {
     resultsEl.innerHTML = '';
-    results.forEach(function (r) {
-      var li = el('li', 'result ' + r.status);
+    var ordered = results.slice().sort(function (a, b) {
+      return (needsAttention(b) ? 1 : 0) - (needsAttention(a) ? 1 : 0);
+    });
+    ordered.forEach(function (r) {
+      var attention = needsAttention(r);
+      var cls = attention ? (r.status === 'manual' ? 'manual' : 'manual-check') : r.status;
+      var li = el('li', 'result ' + cls);
       li.appendChild(el('span', 'icon', STATUS_ICON[r.status]));
       li.appendChild(el('span', 'label', r.label));
       var state = STATUS_TEXT[r.status];
@@ -134,7 +145,7 @@
       }
       li.appendChild(el('span', 'state', state));
       var details = [];
-      if (r.missingTerms.length) details.push('Липсват компоненти: ' + r.missingTerms.join(', '));
+      if (r.missingTerms.length) details.push('Пакетът не е напълно направен');
       if (r.matchedTerms.length) details.push('Намерено: ' + r.matchedTerms.join(', '));
       if (r.note) details.push(r.note);
       if (details.length) li.appendChild(el('span', 'details', details.join(' — ')));

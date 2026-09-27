@@ -56,8 +56,8 @@ def load_config(path):
 
     pathways, index = [], {}
     for i, row in enumerate(wb["Пътеки"].iter_rows(min_row=2, values_only=True), start=2):
-        row = list(row) + [None] * 7
-        kp, days, label, keys_raw, count_raw, typ, note = (_s(v) for v in row[:7])
+        row = list(row) + [None] * 8
+        kp, days, label, keys_raw, count_raw, typ, note, manual_raw = (_s(v) for v in row[:8])
         if not kp:
             if label or keys_raw:
                 errors.append(f"Пътеки, ред {i}: попълнете КП")
@@ -88,7 +88,8 @@ def load_config(path):
         elif days and not index[kp]["days"]:
             index[kp]["days"] = days
         index[kp]["requirements"].append(
-            {"label": label, "keys": keys, "count": count, "type": typ, "note": note}
+            {"label": label, "keys": keys, "count": count, "type": typ, "note": note,
+             "manualCheck": manual_raw.lower() == "да"}
         )
 
     if errors:

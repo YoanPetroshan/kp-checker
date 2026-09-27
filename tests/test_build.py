@@ -39,8 +39,16 @@ class LoadConfigTest(unittest.TestCase):
         kp = cfg["pathways"][0]
         self.assertEqual(kp["id"], "КП 1")
         self.assertEqual(kp["days"], "3 дни")
-        self.assertEqual(kp["requirements"][0], {"label": "ЕКГ (2 бр.)", "keys": ["ЕКГ"], "count": 2, "type": "задължително", "note": ""})
-        self.assertEqual(kp["requirements"][1], {"label": "Рентген", "keys": ["Рентген"], "count": 1, "type": "задължително", "note": ""})
+        self.assertEqual(kp["requirements"][0], {"label": "ЕКГ (2 бр.)", "keys": ["ЕКГ"], "count": 2, "type": "задължително", "note": "", "manualCheck": False})
+        self.assertEqual(kp["requirements"][1], {"label": "Рентген", "keys": ["Рентген"], "count": 1, "type": "задължително", "note": "", "manualCheck": False})
+
+    def test_manual_check_column_parsed(self):
+        p = make_xlsx(
+            [("Урокултура", "Посявка на урина")],
+            [("КП 1", "", "Урокултура", "Урокултура", 1, "задължително", "До 48 часа", "да")],
+        )
+        req = build.load_config(p)["pathways"][0]["requirements"][0]
+        self.assertEqual(req["manualCheck"], True)
 
     def test_mode_all_if_any_row_says_all(self):
         p = make_xlsx(

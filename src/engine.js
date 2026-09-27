@@ -59,11 +59,13 @@
     return chosen;
   }
 
-  // Режим any (синоними) → максимум по термините; режим all (компоненти) → минимум.
+  // Режим any (синоними) → сбор по термините (различни имена = различни изследвания);
+  // режим all (компоненти на един пакет, напр. ПКК/ДКК/КГА) → минимум.
   function keyCount(entry, termCounts) {
     var counts = entry.terms.map(function (t) { return termCounts[t.trim()] || 0; });
     if (counts.length === 0) return 0;
-    return entry.mode === 'all' ? Math.min.apply(null, counts) : Math.max.apply(null, counts);
+    if (entry.mode === 'all') return Math.min.apply(null, counts);
+    return counts.reduce(function (a, b) { return a + b; }, 0);
   }
 
   function statusFor(req, found) {
@@ -108,6 +110,7 @@
         found: found,
         type: req.type,
         note: req.note || '',
+        manualCheck: !!req.manualCheck,
         matchedTerms: matchedTerms,
         missingTerms: status === 'ok' ? [] : missingTerms,
         status: status
