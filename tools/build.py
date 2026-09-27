@@ -59,13 +59,18 @@ def load_config(path):
         row = list(row) + [None] * 7
         kp, days, label, keys_raw, count_raw, typ, note = (_s(v) for v in row[:7])
         if not kp:
+            if label or keys_raw:
+                errors.append(f"Пътеки, ред {i}: попълнете КП")
             continue
         keys = [k.strip() for k in keys_raw.split("|") if k.strip()]
         for k in keys:
             if k not in dictionary:
                 errors.append(f"Пътеки, ред {i}: ключ „{k}“ го няма в листа Речник")
         try:
-            count = int(float(count_raw)) if count_raw else 1
+            count_val = float(count_raw) if count_raw else 1
+            if count_val != int(count_val):
+                raise ValueError
+            count = int(count_val)
             if count < 1:
                 raise ValueError
         except ValueError:

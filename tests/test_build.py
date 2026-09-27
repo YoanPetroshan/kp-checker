@@ -83,6 +83,44 @@ class LoadConfigTest(unittest.TestCase):
         self.assertIn("Брой", msg)
         self.assertIn("Тип", msg)
 
+    def test_empty_kp_with_requirement_raises_with_row_number(self):
+        p = make_xlsx(
+            [("ЕКГ", "ЕКГ")],
+            [("КП 1", "", "ЕКГ", "ЕКГ", 1, "задължително", ""),
+             (None, None, "Рентген", "", 1, "задължително", "")],
+        )
+        with self.assertRaises(build.ConfigError) as ctx:
+            build.load_config(p)
+        msg = str(ctx.exception)
+        self.assertIn("ред 3", msg)
+        self.assertIn("КП", msg)
+
+    def test_empty_kp_with_only_keys_raises(self):
+        p = make_xlsx(
+            [("ЕКГ", "ЕКГ")],
+            [("КП 1", "", "ЕКГ", "ЕКГ", 1, "задължително", ""),
+             (None, None, "", "ЕКГ", 1, "задължително", "")],
+        )
+        with self.assertRaises(build.ConfigError) as ctx:
+            build.load_config(p)
+        self.assertIn("ред 3", str(ctx.exception))
+
+    def test_truly_empty_row_is_skipped(self):
+        p = make_xlsx(
+            [("ЕКГ", "ЕКГ")],
+            [("КП 1", "", "ЕКГ", "ЕКГ", 1, "задължително", ""),
+             (None, None, None, None, None, None, None)],
+        )
+        cfg = build.load_config(p)
+        self.assertEqual(len(cfg["pathways"]), 1)
+        self.assertEqual(len(cfg["pathways"][0]["requirements"]), 1)
+
+    def test_fractional_count_raises(self):
+        p = make_xlsx([("ЕКГ", "ЕКГ")], [("КП 1", "", "X", "ЕКГ", 2.5, "задължително", "")])
+        with self.assertRaises(build.ConfigError) as ctx:
+            build.load_config(p)
+        self.assertIn("Брой", str(ctx.exception))
+
 
 class RenderTest(unittest.TestCase):
     def test_data_js_escapes_script_close(self):

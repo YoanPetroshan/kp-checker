@@ -63,7 +63,10 @@
       summaryEl.appendChild(el('strong', '', 'Всички задължителни изследвания и процедури са налични.'));
     } else {
       summaryEl.className = 'summary missing';
-      summaryEl.appendChild(el('strong', '', 'Липсват ' + summary.missing.length + ' задължителни:'));
+      var missingLabel = summary.missing.length === 1
+        ? 'Липсва 1 задължително:'
+        : 'Липсват ' + summary.missing.length + ' задължителни:';
+      summaryEl.appendChild(el('strong', '', missingLabel));
       var ul = el('ul');
       summary.missing.forEach(function (label) { ul.appendChild(el('li', '', label)); });
       summaryEl.appendChild(ul);
@@ -138,6 +141,10 @@
       e.preventDefault();
       run();
     }
+  });
+  textarea.addEventListener('input', hideOutput);
+  window.addEventListener('pagehide', function () {
+    textarea.value = '';
   });
   select.addEventListener('change', function () {
     if (!resultsEl.hidden && resultsEl.children.length) run();
