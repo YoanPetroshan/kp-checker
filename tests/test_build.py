@@ -1,0 +1,96 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+import openpyxl
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import build  # noqa: E402
+
+HEADER_P = ["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка"]
+
+
+def make_xlsx(dictionary_rows, pathway_rows):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Речник"
+    ws.append(["Ключ", "Термин", "Режим"])
+    for r in dictionary_rows:
+        ws.append(list(r))
+    wp = wb.create_sheet("Пътеки")
+    wp.append(HEADER_P)
+    for r in pathway_rows:
+        wp.append(list(r))
+    path = Path(tempfile.mkdtemp()) / "t.xlsx"
+    wb.save(path)
+    return path
+
+
+class LoadConfigTest(unittest.TestCase):
+    def test_happy_path_groups_and_trims(self):
+        p = make_xlsx(
+            [("Рентген", "Рентгенография на торакс "), ("Рентген", "Рентгенография на гръден кош"), ("ЕКГ", "ЕКГ")],
+            [("КП 1", "3 дни", "ЕКГ (2 бр.)", "ЕКГ", 2, "задължително", ""),
+             ("КП 1", None, None, "Рентген", None, None, None)],
+        )
+        cfg = build.load_config(p)
+        self.assertEqual(cfg["dictionary"]["Рентген"], {"mode": "any", "terms": ["Рентгенография на торакс", "Рентгенография на гръден кош"]})
+        kp = cfg["pathways"][0]
+        self.assertEqual(kp["id"], "КП 1")
+        self.assertEqual(kp["days"], "3 дни")
+        self.assertEqual(kp["requirements"][0], {"label": "ЕКГ (2 бр.)", "keys": ["ЕКГ"], "count": 2, "type": "задължително", "note": ""})
+        self.assertEqual(kp["requirements"][1], {"label": "Рентген", "keys": ["Рентген"], "count": 1, "type": "задължително", "note": ""})
+
+    def test_mode_all_if_any_row_says_all(self):
+        p = make_xlsx(
+            [("ПКК", "Левкоцити (WBC)", "всички"), ("ПКК", "Еритроцити (RBC)", None), ("ЕКГ", "ЕКГ", "някой")],
+            [("КП 1", "", "ПКК", "ПКК", 1, "задължително", "")],
+        )
+        d = build.load_config(p)["dictionary"]
+        self.assertEqual(d["ПКК"], {"mode": "all", "terms": ["Левкоцити (WBC)", "Еритроцити (RBC)"]})
+        self.assertEqual(d["ЕКГ"]["mode"], "any")
+
+    def test_bad_mode(self):
+        p = make_xlsx([("ЕКГ", "ЕКГ", "всичко")], [])
+        with self.assertRaises(build.ConfigError) as ctx:
+            build.load_config(p)
+        self.assertIn("Режим", str(ctx.exception))
+
+    def test_multiple_keys_and_manual(self):
+        p = make_xlsx(
+            [("А", "а1"), ("Б", "б1")],
+            [("КП 1", "", "А или Б", "А | Б", 1, "условно", "бел."),
+             ("КП 1", "", "Ръчно", None, 1, "задължително", "")],
+        )
+        reqs = build.load_config(p)["pathways"][0]["requirements"]
+        self.assertEqual(reqs[0]["keys"], ["А", "Б"])
+        self.assertEqual(reqs[0]["type"], "условно")
+        self.assertEqual(reqs[1]["keys"], [])
+
+    def test_unknown_key_reports_row(self):
+        p = make_xlsx([("ЕКГ", "ЕКГ")], [("КП 1", "", "X", "ЕКГ | Непознат", 1, "задължително", "")])
+        with self.assertRaises(build.ConfigError) as ctx:
+            build.load_config(p)
+        self.assertIn("ред 2", str(ctx.exception))
+        self.assertIn("Непознат", str(ctx.exception))
+
+    def test_bad_type_and_count(self):
+        p = make_xlsx([("ЕКГ", "ЕКГ")], [("КП 1", "", "X", "ЕКГ", "две", "може би", "")])
+        with self.assertRaises(build.ConfigError) as ctx:
+            build.load_config(p)
+        msg = str(ctx.exception)
+        self.assertIn("Брой", msg)
+        self.assertIn("Тип", msg)
+
+
+class RenderTest(unittest.TestCase):
+    def test_data_js_escapes_script_close(self):
+        js = build.render_data_js({"dictionary": {"x": {"mode": "any", "terms": ["</script>"]}}, "pathways": []}, "2026-09-27 10:00")
+        self.assertIn("\nwindow.KP_DATA = ", js)
+        self.assertNotIn("</script>", js)
+        self.assertIn("2026-09-27 10:00", js)
+
+
+if __name__ == "__main__":
+    unittest.main()
