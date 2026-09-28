@@ -1,6 +1,6 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-09-28 14:37",
+ "generatedAt": "2026-09-28 14:40",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -361,6 +361,15 @@ window.KP_DATA = {
    "mode": "any",
    "terms": [
     "Седимент урина - ЕРИТРОЦИТИ"
+   ]
+  },
+  "AST": {
+   "mode": "any",
+   "terms": [
+    "АСЛО",
+    "ASLO",
+    "ASO",
+    "Антистрептолизинов титър"
    ]
   }
  },
@@ -2709,6 +2718,16 @@ window.KP_DATA = {
      "count": 1,
      "type": "задължително",
      "note": "",
+     "manualCheck": false
+    },
+    {
+     "label": "AST",
+     "keys": [
+      "AST"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "Точното изписване в програмата не е потвърдено – провери и коригирай при нужда",
      "manualCheck": false
     }
    ]
