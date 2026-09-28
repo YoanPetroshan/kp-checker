@@ -22,8 +22,14 @@
       <button id="check-btn" type="button">Провери</button>
       <button id="clear-btn" type="button" class="secondary">Изчисти</button>
     </div>
+    <button id="check-all-btn" type="button" class="secondary wide">Търси по всички пътеки</button>
   </section>
   <section class="output">
+    <div id="all-results-wrap" hidden>
+      <h2>Съвпадение по пътеки</h2>
+      <p class="hint">Най-отгоре са пътеките без нито едно липсващо/недостатъчно изследване.</p>
+      <ul id="all-results"></ul>
+    </div>
     <div id="summary" class="summary" hidden></div>
     <ul id="results"></ul>
     <h2 id="highlight-title" hidden>Намерено в текста</h2>
