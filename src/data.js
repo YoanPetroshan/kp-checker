@@ -1,6 +1,6 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-09-28 12:17",
+ "generatedAt": "2026-09-28 12:23",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -1943,7 +1943,7 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": "Контролно = трябва да фигурира поне 2 пъти",
+     "note": "",
      "manualCheck": false
     },
     {
@@ -1954,7 +1954,7 @@ window.KP_DATA = {
      ],
      "count": 2,
      "type": "задължително",
-     "note": "Контролно = трябва да фигурира поне 2 пъти",
+     "note": "",
      "manualCheck": false
     },
     {

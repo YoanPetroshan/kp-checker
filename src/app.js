@@ -162,8 +162,13 @@
       }
       li.appendChild(el('span', 'state', state));
       var details = [];
+      // Намерено е поне веднъж, но не достатъчно пъти -> втората (или следваща) контрола липсва.
+      if (r.required > 1 && r.status === 'partial') details.push('Изследването не е повторено');
       if (r.matchedTerms.length) details.push('Намерено: ' + r.matchedTerms.join(', '));
-      if (r.note) details.push(r.note);
+      // Бележка за ръчна проверка на срок (напр. „Трябва да е до 1 час“) има смисъл само
+      // след като автоматичната проверка вече е потвърдила намереното – иначе противоречи
+      // на „Изследването не е повторено“.
+      if (r.note && !(r.manualCheck && r.status !== 'ok')) details.push(r.note);
       if (details.length) li.appendChild(el('span', 'details', details.join(' — ')));
       resultsEl.appendChild(li);
     });
