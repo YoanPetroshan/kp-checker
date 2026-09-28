@@ -1,6 +1,6 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-09-27 21:45",
+ "generatedAt": "2026-09-28 09:50",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -384,11 +384,11 @@ window.KP_DATA = {
      "manualCheck": false
     },
     {
-     "label": "ЕКГ (2 бр.)",
+     "label": "ЕКГ",
      "keys": [
       "ЕКГ"
      ],
-     "count": 2,
+     "count": 1,
      "type": "задължително",
      "note": "",
      "manualCheck": false
@@ -576,11 +576,11 @@ window.KP_DATA = {
      "manualCheck": false
     },
     {
-     "label": "ЕКГ (2 бр.)",
+     "label": "ЕКГ",
      "keys": [
       "ЕКГ"
      ],
-     "count": 2,
+     "count": 1,
      "type": "задължително",
      "note": "",
      "manualCheck": false
