@@ -1,6 +1,6 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-09-28 14:50",
+ "generatedAt": "2026-09-29 09:40",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -1156,16 +1156,6 @@ window.KP_DATA = {
    "id": "КП 68",
    "days": "3 дни",
    "requirements": [
-    {
-     "label": "Урокултура",
-     "keys": [
-      "Урокултура"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "Трябва да е до 48 часа",
-     "manualCheck": true
-    },
     {
      "label": "ФГС",
      "keys": [
