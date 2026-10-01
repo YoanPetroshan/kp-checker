@@ -40,7 +40,9 @@
   };
   var STATUS_ICON = { ok: '✔', missing: '✘', partial: '✘', conditional: '!', manual: '?' };
 
-  document.getElementById('data-info').textContent = 'Настройки от ' + data.generatedAt;
+  var dataInfo = document.getElementById('data-info');
+  dataInfo.textContent = 'Version ' + (data.version || '?');
+  dataInfo.title = 'Настройки от ' + data.generatedAt;
 
   select.appendChild(new Option('— изберете пътека —', ''));
   data.pathways.forEach(function (p, i) {

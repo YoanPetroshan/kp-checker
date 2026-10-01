@@ -152,10 +152,11 @@ class LoadConfigTest(unittest.TestCase):
 
 class RenderTest(unittest.TestCase):
     def test_data_js_escapes_script_close(self):
-        js = build.render_data_js({"dictionary": {"x": {"mode": "any", "terms": ["</script>"]}}, "pathways": []}, "2026-09-27 10:00")
+        js = build.render_data_js({"dictionary": {"x": {"mode": "any", "terms": ["</script>"]}}, "pathways": []}, "2026-09-27 10:00", "1.23")
         self.assertIn("\nwindow.KP_DATA = ", js)
         self.assertNotIn("</script>", js)
         self.assertIn("2026-09-27 10:00", js)
+        self.assertIn("1.23", js)
 
 
 if __name__ == "__main__":

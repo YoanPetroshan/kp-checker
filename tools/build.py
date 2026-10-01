@@ -101,8 +101,8 @@ def load_config(path):
     return {"dictionary": dictionary, "pathways": pathways}
 
 
-def render_data_js(config, generated_at):
-    payload = {"generatedAt": generated_at, **config}
+def render_data_js(config, generated_at, version):
+    payload = {"generatedAt": generated_at, "version": version, **config}
     body = json.dumps(payload, ensure_ascii=False, indent=1).replace("</", "<\\/")
     return "/* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */\nwindow.KP_DATA = " + body + ";\n"
 
@@ -125,21 +125,25 @@ def build_html(data_js):
     return html
 
 
+VERSION_FILE = ROOT / "VERSION"
+
+
 def main():
     try:
         config = load_config(CONFIG)
     except ConfigError as e:
         print("ГРЕШКИ в Настройки.xlsx:\n" + str(e), file=sys.stderr)
         sys.exit(1)
+    version = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "0.0"
     stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-    data_js = render_data_js(config, stamp)
+    data_js = render_data_js(config, stamp, version)
     (SRC / "data.js").write_text(data_js, encoding="utf-8")
     DIST.mkdir(exist_ok=True)
     OUT_HTML.write_text(build_html(data_js), encoding="utf-8")
     if INSTRUCTIONS.exists():
         shutil.copy(INSTRUCTIONS, DIST / INSTRUCTIONS.name)
     n_req = sum(len(p["requirements"]) for p in config["pathways"])
-    print(f"OK: {len(config['dictionary'])} ключа, {len(config['pathways'])} пътеки, {n_req} изисквания → {OUT_HTML.relative_to(ROOT)}")
+    print(f"OK: v{version}, {len(config['dictionary'])} ключа, {len(config['pathways'])} пътеки, {n_req} изисквания → {OUT_HTML.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
