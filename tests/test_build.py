@@ -8,7 +8,7 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import build  # noqa: E402
 
-HEADER_P = ["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка"]
+HEADER_P = ["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка", "Ръчна проверка", "Зависи от"]
 
 
 def make_xlsx(dictionary_rows, pathway_rows):
@@ -39,8 +39,8 @@ class LoadConfigTest(unittest.TestCase):
         kp = cfg["pathways"][0]
         self.assertEqual(kp["id"], "КП 1")
         self.assertEqual(kp["days"], "3 дни")
-        self.assertEqual(kp["requirements"][0], {"label": "ЕКГ (2 бр.)", "keys": ["ЕКГ"], "count": 2, "type": "задължително", "note": "", "manualCheck": False})
-        self.assertEqual(kp["requirements"][1], {"label": "Рентген", "keys": ["Рентген"], "count": 1, "type": "задължително", "note": "", "manualCheck": False})
+        self.assertEqual(kp["requirements"][0], {"label": "ЕКГ (2 бр.)", "keys": ["ЕКГ"], "count": 2, "type": "задължително", "note": "", "manualCheck": False, "dependsOnKeys": []})
+        self.assertEqual(kp["requirements"][1], {"label": "Рентген", "keys": ["Рентген"], "count": 1, "type": "задължително", "note": "", "manualCheck": False, "dependsOnKeys": []})
 
     def test_manual_check_column_parsed(self):
         p = make_xlsx(
@@ -49,6 +49,26 @@ class LoadConfigTest(unittest.TestCase):
         )
         req = build.load_config(p)["pathways"][0]["requirements"][0]
         self.assertEqual(req["manualCheck"], True)
+
+    def test_depends_on_keys_parsed(self):
+        p = make_xlsx(
+            [("ФГС с биопсия", "ФГС с биопсия"), ("Ендоскопска биопсия", "Ендоскопска биопсия")],
+            [("КП 1", "", "Патом. изследване", "Ендоскопска биопсия", 1, "задължително", "", "", "ФГС с биопсия")],
+        )
+        req = build.load_config(p)["pathways"][0]["requirements"][0]
+        self.assertEqual(req["dependsOnKeys"], ["ФГС с биопсия"])
+
+    def test_depends_on_unknown_key_reports_row(self):
+        p = make_xlsx(
+            [("ЕКГ", "ЕКГ")],
+            [("КП 1", "", "X", "ЕКГ", 1, "задължително", "", "", "Непознат")],
+        )
+        with self.assertRaises(build.ConfigError) as ctx:
+            build.load_config(p)
+        msg = str(ctx.exception)
+        self.assertIn("ред 2", msg)
+        self.assertIn("Зависи от", msg)
+        self.assertIn("Непознат", msg)
 
     def test_mode_all_if_any_row_says_all(self):
         p = make_xlsx(

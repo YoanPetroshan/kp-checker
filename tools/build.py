@@ -56,8 +56,8 @@ def load_config(path):
 
     pathways, index = [], {}
     for i, row in enumerate(wb["Пътеки"].iter_rows(min_row=2, values_only=True), start=2):
-        row = list(row) + [None] * 8
-        kp, days, label, keys_raw, count_raw, typ, note, manual_raw = (_s(v) for v in row[:8])
+        row = list(row) + [None] * 9
+        kp, days, label, keys_raw, count_raw, typ, note, manual_raw, depends_raw = (_s(v) for v in row[:9])
         if not kp:
             if label or keys_raw:
                 errors.append(f"Пътеки, ред {i}: попълнете КП")
@@ -66,6 +66,10 @@ def load_config(path):
         for k in keys:
             if k not in dictionary:
                 errors.append(f"Пътеки, ред {i}: ключ „{k}“ го няма в листа Речник")
+        depends_on_keys = [k.strip() for k in depends_raw.split("|") if k.strip()]
+        for k in depends_on_keys:
+            if k not in dictionary:
+                errors.append(f"Пътеки, ред {i}: ключ „{k}“ в „Зависи от“ го няма в листа Речник")
         try:
             count_val = float(count_raw) if count_raw else 1
             if count_val != int(count_val):
@@ -89,7 +93,7 @@ def load_config(path):
             index[kp]["days"] = days
         index[kp]["requirements"].append(
             {"label": label, "keys": keys, "count": count, "type": typ, "note": note,
-             "manualCheck": manual_raw.lower() == "да"}
+             "manualCheck": manual_raw.lower() == "да", "dependsOnKeys": depends_on_keys}
         )
 
     if errors:

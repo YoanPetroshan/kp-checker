@@ -21,6 +21,9 @@ const DICT = {
   'КЗП': any('Глюкоза - профил'),
   'КГА': all('Na+', 'pCO2'),
   'Желязо (Fe)': any('Желязо'),
+  'ФГС': any('Фиброоптична гастроскопия', 'ФГС с биопсия'),
+  'ФГС с биопсия': any('ФГС с биопсия'),
+  'Ендоскопска биопсия': any('Ендоскопска биопсия'),
 };
 const C = E.compileDictionary(DICT);
 
@@ -155,4 +158,33 @@ test('report.matches съдържа само релевантните за пъ�
   const m = run(text, [req('ЕКГ', ['ЕКГ'])]).matches;
   assert.equal(m.length, 1);
   assert.equal(text.slice(m[0].start, m[0].end), 'ЕКГ');
+});
+
+test('"Зависи от": изискване без изпълнено условие изобщо не се показва', () => {
+  const biopsyReq = { label: 'Патом. изследване', keys: ['Ендоскопска биопсия'], count: 1,
+    type: 'задължително', note: '', dependsOnKeys: ['ФГС с биопсия'] };
+  const report = run('Фиброоптична гастроскопия - норма', [req('ФГС', ['ФГС']), biopsyReq]);
+  assert.equal(report.results.length, 1);
+  assert.equal(report.results[0].label, 'ФГС');
+  assert.equal(report.summary.complete, true);
+});
+
+test('"Зависи от": активира се и липсва -> червено, развалящо пътеката', () => {
+  const biopsyReq = { label: 'Патом. изследване', keys: ['Ендоскопска биопсия'], count: 1,
+    type: 'задължително', note: '', dependsOnKeys: ['ФГС с биопсия'] };
+  const report = run('ФГС с биопсия - взета проба', [req('ФГС', ['ФГС']), biopsyReq]);
+  const r = report.results.find(x => x.label === 'Патом. изследване');
+  assert.ok(r, 'редът трябва да се появи, щом е задействан');
+  assert.equal(r.status, 'missing');
+  assert.equal(report.summary.complete, false);
+});
+
+test('"Зависи от": активира се и е намерено -> зелено', () => {
+  const biopsyReq = { label: 'Патом. изследване', keys: ['Ендоскопска биопсия'], count: 1,
+    type: 'задължително', note: '', dependsOnKeys: ['ФГС с биопсия'] };
+  const text = 'ФГС с биопсия - взета проба\nЕндоскопска биопсия - резултат норма';
+  const report = run(text, [req('ФГС', ['ФГС']), biopsyReq]);
+  const r = report.results.find(x => x.label === 'Патом. изследване');
+  assert.equal(r.status, 'ok');
+  assert.equal(report.summary.complete, true);
 });

@@ -82,16 +82,32 @@
       termCounts[m.term] = (termCounts[m.term] || 0) + 1;
     });
 
-    var relevantTerms = {};
-    var results = pathway.requirements.map(function (req) {
+    // Максимумът по дадени ключове (без да отбелязва термините като "релевантни" за
+    // маркиране в текста) – ползва се и за самото изискване, и за проверка на "Зависи от".
+    function maxFound(keys) {
       var found = 0;
+      keys.forEach(function (key) {
+        var entry = dictionary[key] || { mode: 'any', terms: [] };
+        var n = keyCount(entry, termCounts);
+        if (n > found) found = n;
+      });
+      return found;
+    }
+
+    var relevantTerms = {};
+    var results = [];
+    pathway.requirements.forEach(function (req) {
+      // "Зависи от" – изискването важи само ако НЕЩО от тези ключове е намерено поне веднъж
+      // (напр. "резултат от биопсия" се проверява само ако изобщо е взета биопсия). Ако
+      // условието не е изпълнено, редът изобщо не участва в тази проверка.
+      if (req.dependsOnKeys && req.dependsOnKeys.length && maxFound(req.dependsOnKeys) === 0) {
+        return;
+      }
       var seen = {};
       var matchedTerms = [];
       var missingTerms = [];
       req.keys.forEach(function (key) {
         var entry = dictionary[key] || { mode: 'any', terms: [] };
-        var n = keyCount(entry, termCounts);
-        if (n > found) found = n;
         entry.terms.forEach(function (rawTerm) {
           var term = rawTerm.trim();
           relevantTerms[term] = true;
@@ -102,8 +118,9 @@
           else if (entry.mode === 'all') missingTerms.push(term);
         });
       });
+      var found = maxFound(req.keys);
       var status = statusFor(req, found);
-      return {
+      results.push({
         label: req.label,
         keys: req.keys,
         required: req.count,
@@ -114,7 +131,7 @@
         matchedTerms: matchedTerms,
         missingTerms: status === 'ok' ? [] : missingTerms,
         status: status
-      };
+      });
     });
 
     var summary = { complete: true, missing: [], ok: 0, conditional: 0, manual: 0 };
