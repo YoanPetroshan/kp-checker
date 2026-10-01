@@ -1,6 +1,6 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-10-01 11:02",
+ "generatedAt": "2026-10-01 11:08",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -1271,7 +1271,7 @@ window.KP_DATA = {
    ]
   },
   {
-   "id": "КП 68",
+   "id": "КП 68 – Гастрит",
    "days": "3 дни",
    "requirements": [
     {
@@ -1409,7 +1409,7 @@ window.KP_DATA = {
    ]
   },
   {
-   "id": "КП 71",
+   "id": "КП 71 – Дебело черво",
    "days": "3 дни",
    "requirements": [
     {
@@ -1721,7 +1721,7 @@ window.KP_DATA = {
    ]
   },
   {
-   "id": "КП 74",
+   "id": "КП 74 – Холелитиаза",
    "days": "3 дни",
    "requirements": [
     {
@@ -3094,7 +3094,7 @@ window.KP_DATA = {
    ]
   },
   {
-   "id": "КП 89.1",
+   "id": "КП 89.1 – Съединителна тъкан",
    "days": "2 дни",
    "requirements": [
     {
@@ -3221,7 +3221,7 @@ window.KP_DATA = {
    ]
   },
   {
-   "id": "КП 90.1",
+   "id": "КП 90.1 – Артрити",
    "days": "2 дни",
    "requirements": [
     {
@@ -3341,7 +3341,7 @@ window.KP_DATA = {
    ]
   },
   {
-   "id": "КП 91",
+   "id": "КП 91 – Артрози",
    "days": "2 дни",
    "requirements": [
     {
