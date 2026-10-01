@@ -1,6 +1,6 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-10-01 09:52",
+ "generatedAt": "2026-10-01 11:02",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -1492,6 +1492,235 @@ window.KP_DATA = {
    ]
   },
   {
+   "id": "КП 72.1 – Кървене от ГИТ",
+   "days": "",
+   "requirements": [
+    {
+     "label": "Урина",
+     "keys": [
+      "Обща урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Специфично тегло на урина (по преценка)",
+     "keys": [
+      "Специфично тегло на урина"
+     ],
+     "count": 1,
+     "type": "условно",
+     "note": "По преценка",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Нитрити в урина (по преценка)",
+     "keys": [
+      "Нитрити в урина"
+     ],
+     "count": 1,
+     "type": "условно",
+     "note": "По преценка",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Микроалбуминурия (по преценка)",
+     "keys": [
+      "Микроалбуминурия"
+     ],
+     "count": 1,
+     "type": "условно",
+     "note": "По преценка",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ЕКГ",
+     "keys": [
+      "ЕКГ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ПКК",
+     "keys": [
+      "ПКК"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "СУЕ",
+     "keys": [
+      "СУЕ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ПВ",
+     "keys": [
+      "ПВ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Фибриноген",
+     "keys": [
+      "Фибриноген"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Глюкоза",
+     "keys": [
+      "Глюкоза"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Креатинин",
+     "keys": [
+      "Креатинин"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Урея",
+     "keys": [
+      "Урея"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Билирубин – общ",
+     "keys": [
+      "Билирубин – общ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Билирубин – директен",
+     "keys": [
+      "Билирубин – директен"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Калий",
+     "keys": [
+      "Калий"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Натрий",
+     "keys": [
+      "Натрий"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Хлориди",
+     "keys": [
+      "Хлориди"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ФГС",
+     "keys": [
+      "ФГС"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "Независимо дали е с биопсия или без",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ФКС",
+     "keys": [
+      "ФКС"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "Независимо дали е с биопсия или без",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Патоморфологично изследване на биопсията",
+     "keys": [
+      "Ендоскопска биопсия"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "Нужно само ако е взета биопсия при ФГС или ФКС",
+     "manualCheck": false,
+     "dependsOnKeys": [
+      "ФГС с биопсия",
+      "ФКС с биопсия"
+     ]
+    }
+   ]
+  },
+  {
    "id": "КП 74",
    "days": "3 дни",
    "requirements": [
@@ -1828,6 +2057,221 @@ window.KP_DATA = {
      "count": 1,
      "type": "задължително",
      "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    }
+   ]
+  },
+  {
+   "id": "КП 76.1 – Хронични чернодробни заболявания",
+   "days": "",
+   "requirements": [
+    {
+     "label": "Ехо корем",
+     "keys": [
+      "Ехо корем"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "Трябва да е до 48 часа",
+     "manualCheck": true,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ЕКГ",
+     "keys": [
+      "ЕКГ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ПКК",
+     "keys": [
+      "ПКК"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ПВ",
+     "keys": [
+      "ПВ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "АРТТ",
+     "keys": [
+      "АРТТ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Фибриноген",
+     "keys": [
+      "Фибриноген"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Глюкоза",
+     "keys": [
+      "Глюкоза"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Креатинин",
+     "keys": [
+      "Креатинин"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Билирубин – общ",
+     "keys": [
+      "Билирубин – общ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Общ белтък",
+     "keys": [
+      "Общ белтък"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "АСАТ",
+     "keys": [
+      "АСАТ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "АЛАТ",
+     "keys": [
+      "АЛАТ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ГГТ",
+     "keys": [
+      "ГГТ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "АФ (алкална фосфатаза)",
+     "keys": [
+      "АФ (алкална фосфатаза)"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Албумин",
+     "keys": [
+      "Албумин"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Урина",
+     "keys": [
+      "Обща урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Специфично тегло на урина (по преценка)",
+     "keys": [
+      "Специфично тегло на урина"
+     ],
+     "count": 1,
+     "type": "условно",
+     "note": "По преценка",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Нитрити в урина (по преценка)",
+     "keys": [
+      "Нитрити в урина"
+     ],
+     "count": 1,
+     "type": "условно",
+     "note": "По преценка",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Микроалбуминурия (по преценка)",
+     "keys": [
+      "Микроалбуминурия"
+     ],
+     "count": 1,
+     "type": "условно",
+     "note": "По преценка",
      "manualCheck": false,
      "dependsOnKeys": []
     }
@@ -2985,450 +3429,6 @@ window.KP_DATA = {
      "count": 1,
      "type": "задължително",
      "note": "Точното изписване в програмата не е потвърдено – провери и коригирай при нужда",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    }
-   ]
-  },
-  {
-   "id": "КП 72.1 – Кървене от ГИТ",
-   "days": "",
-   "requirements": [
-    {
-     "label": "Урина",
-     "keys": [
-      "Обща урина"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Специфично тегло на урина (по преценка)",
-     "keys": [
-      "Специфично тегло на урина"
-     ],
-     "count": 1,
-     "type": "условно",
-     "note": "По преценка",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Нитрити в урина (по преценка)",
-     "keys": [
-      "Нитрити в урина"
-     ],
-     "count": 1,
-     "type": "условно",
-     "note": "По преценка",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Микроалбуминурия (по преценка)",
-     "keys": [
-      "Микроалбуминурия"
-     ],
-     "count": 1,
-     "type": "условно",
-     "note": "По преценка",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ЕКГ",
-     "keys": [
-      "ЕКГ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ПКК",
-     "keys": [
-      "ПКК"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "СУЕ",
-     "keys": [
-      "СУЕ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ПВ",
-     "keys": [
-      "ПВ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Фибриноген",
-     "keys": [
-      "Фибриноген"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Глюкоза",
-     "keys": [
-      "Глюкоза"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Креатинин",
-     "keys": [
-      "Креатинин"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Урея",
-     "keys": [
-      "Урея"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Билирубин – общ",
-     "keys": [
-      "Билирубин – общ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Билирубин – директен",
-     "keys": [
-      "Билирубин – директен"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Калий",
-     "keys": [
-      "Калий"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Натрий",
-     "keys": [
-      "Натрий"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Хлориди",
-     "keys": [
-      "Хлориди"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ФГС",
-     "keys": [
-      "ФГС"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "Независимо дали е с биопсия или без",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ФКС",
-     "keys": [
-      "ФКС"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "Независимо дали е с биопсия или без",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Патоморфологично изследване на биопсията",
-     "keys": [
-      "Ендоскопска биопсия"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "Нужно само ако е взета биопсия при ФГС или ФКС",
-     "manualCheck": false,
-     "dependsOnKeys": [
-      "ФГС с биопсия",
-      "ФКС с биопсия"
-     ]
-    }
-   ]
-  },
-  {
-   "id": "КП 76.1 – Хронични чернодробни заболявания",
-   "days": "",
-   "requirements": [
-    {
-     "label": "Ехо корем",
-     "keys": [
-      "Ехо корем"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "Трябва да е до 48 часа",
-     "manualCheck": true,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ЕКГ",
-     "keys": [
-      "ЕКГ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ПКК",
-     "keys": [
-      "ПКК"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ПВ",
-     "keys": [
-      "ПВ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "АРТТ",
-     "keys": [
-      "АРТТ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Фибриноген",
-     "keys": [
-      "Фибриноген"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Глюкоза",
-     "keys": [
-      "Глюкоза"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Креатинин",
-     "keys": [
-      "Креатинин"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Билирубин – общ",
-     "keys": [
-      "Билирубин – общ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Общ белтък",
-     "keys": [
-      "Общ белтък"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "АСАТ",
-     "keys": [
-      "АСАТ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "АЛАТ",
-     "keys": [
-      "АЛАТ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ГГТ",
-     "keys": [
-      "ГГТ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "АФ (алкална фосфатаза)",
-     "keys": [
-      "АФ (алкална фосфатаза)"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Албумин",
-     "keys": [
-      "Албумин"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Урина",
-     "keys": [
-      "Обща урина"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Специфично тегло на урина (по преценка)",
-     "keys": [
-      "Специфично тегло на урина"
-     ],
-     "count": 1,
-     "type": "условно",
-     "note": "По преценка",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Нитрити в урина (по преценка)",
-     "keys": [
-      "Нитрити в урина"
-     ],
-     "count": 1,
-     "type": "условно",
-     "note": "По преценка",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Микроалбуминурия (по преценка)",
-     "keys": [
-      "Микроалбуминурия"
-     ],
-     "count": 1,
-     "type": "условно",
-     "note": "По преценка",
      "manualCheck": false,
      "dependsOnKeys": []
     }
