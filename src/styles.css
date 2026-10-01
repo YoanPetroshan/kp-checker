@@ -39,9 +39,9 @@ h2 { font-size: 16px; margin: 20px 0 8px; }
 #all-results-wrap h2 { margin-top: 0; }
 #all-results-wrap .hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 #all-results { list-style: none; margin: 0 0 20px; padding: 0; }
-.kp-match { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 2px 10px; padding: 8px 10px; border-radius: 6px; margin-bottom: 4px; cursor: pointer; border: none; width: 100%; text-align: left; font: inherit; }
+.kp-match { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 2px 10px; padding: 8px 10px; border-radius: 6px; margin-bottom: 4px; cursor: pointer; border: none; width: 100%; text-align: left; font: inherit; background: none; color: var(--text); }
 .kp-match .icon { font-weight: 700; text-align: center; }
-.kp-match .label { font-weight: 600; }
+.kp-match .label { font-weight: 600; color: var(--text); }
 .kp-match .state { font-size: 13px; white-space: nowrap; }
 .kp-match.ok { background: var(--ok-bg); } .kp-match.ok .icon, .kp-match.ok .state { color: var(--ok); }
 .kp-match.missing { background: var(--bad-bg); } .kp-match.missing .icon, .kp-match.missing .state { color: var(--bad); }
