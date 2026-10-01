@@ -12,9 +12,9 @@ function loadData() {
   return ctx.window.KP_DATA;
 }
 
-test('data.js: 19 пътеки и всеки ключ съществува в речника', () => {
+test('data.js: 21 пътеки и всеки ключ съществува в речника', () => {
   const data = loadData();
-  assert.equal(data.pathways.length, 19);
+  assert.equal(data.pathways.length, 21);
   for (const p of data.pathways) {
     for (const r of p.requirements) {
       for (const k of r.keys) assert.ok(data.dictionary[k], `${p.id}: липсва ключ ${k}`);
@@ -22,15 +22,43 @@ test('data.js: 19 пътеки и всеки ключ съществува в р
   }
 });
 
-test('data.js: ПКК, ДКК и КГА са в режим „всички“, останалите – „някой“', () => {
+test('data.js: ПКК, ДКК, КГА и Обща урина са в режим „всички“, останалите – „някой“', () => {
   const data = loadData();
   for (const [key, entry] of Object.entries(data.dictionary)) {
-    const expected = ['ПКК', 'ДКК', 'КГА'].includes(key) ? 'all' : 'any';
+    const expected = ['ПКК', 'ДКК', 'КГА', 'Обща урина'].includes(key) ? 'all' : 'any';
     assert.equal(entry.mode, expected, key);
   }
   assert.equal(data.dictionary['ДКК'].terms.length, 10);
   assert.equal(data.dictionary['КГА'].terms.length, 8);
   assert.ok(!data.dictionary['КГА'].terms.includes('pH'));
+  assert.equal(data.dictionary['Обща урина'].terms.length, 6);
+});
+
+test('реален текст (01.10.2026, КП 72.1/76.1): пакет "Обща урина" с всички 6 компонента е пълен', () => {
+  const data = loadData();
+  const kp = data.pathways.find(p => p.id === 'КП 72.1 – Кървене от ГИТ');
+  const C = E.compileDictionary(data.dictionary);
+  const text = 'Албумин в урина - 45.1 mg/L; Общ белтък - урина - 301.0 mg/L; Специфично тегло - урина - '
+    + 'тест-лента - 1.015 {ratio}; Урина - микроалбумин - >0.15 g/L; Урина - аскорбинова к-на - 0.0 mmol/L; '
+    + 'pH - урина - тест-лента - 6.0 [pH]; Белтък - урина - тест-лента - 1+ {score}; Глюкоза - урина - '
+    + 'тест-лента - Neg {score}; Кетотела - урина - тест-лента - 1+ {score}; Билирубин - урина - тест-лента - '
+    + 'Neg {score}; Уробилиноген - урина - тест-лента - Normal {score}; Нитрити - урина - тест-лента - '
+    + 'Neg {score}; Кръв - урина - тест-лента - Neg {score}; Урина - левкоцити - 2+ {score}; '
+    + 'Седимент урина - ЕРИТРОЦИТИ - 13.0 {RBC}/uL; Седимент урина - ЛЕВКОЦИТИ - 64.0 {cells}/uL;';
+  const r = E.checkPathway(text, kp, data.dictionary, C).results.find(x => x.label === 'Урина');
+  assert.equal(r.status, 'ok', JSON.stringify(r));
+  const nitriti = E.checkPathway(text, kp, data.dictionary, C).results.find(x => x.label.includes('Нитрити'));
+  assert.equal(nitriti.status, 'ok');
+});
+
+test('реален текст: пакет "Обща урина" без pH е непълен', () => {
+  const data = loadData();
+  const kp = data.pathways.find(p => p.id === 'КП 72.1 – Кървене от ГИТ');
+  const C = E.compileDictionary(data.dictionary);
+  const text = 'Седимент урина - ЕРИТРОЦИТИ - 13.0; Глюкоза - урина - тест-лента - Neg; Албумин в урина - 45.1 mg/L; '
+    + 'Уробилиноген - урина - тест-лента - Normal; Кетотела - урина - тест-лента - 1+;';
+  const r = E.checkPathway(text, kp, data.dictionary, C).results.find(x => x.label === 'Урина');
+  assert.equal(r.status, 'missing');
 });
 
 test('реален текст (Пътеки текст изследвания.odt, КП 39 – Пневмонии, ред 60-61): два рентгена с различни имена се броят като 2', () => {
