@@ -13,6 +13,7 @@
   <span id="data-info"></span>
 </header>
 <main>
+  <div class="left">
   <section class="input">
     <label for="kp-select">Клинична пътека</label>
     <select id="kp-select"></select>
@@ -24,6 +25,28 @@
     </div>
     <button id="check-all-btn" type="button" class="secondary wide">Търси по всички пътеки</button>
   </section>
+  <section class="calc">
+    <h2>Калкулатори:</h2>
+    <div class="calc-box">
+      <h3>eGFR <span class="formula">(CKD-EPI 2021)</span></h3>
+      <div class="calc-row">
+        <label>Креатинин (µmol/L)<input id="egfr-cr" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Възраст (год.)<input id="egfr-age" type="number" min="1" max="120" step="1" inputmode="numeric"></label>
+        <label>Пол<select id="egfr-sex"><option value="">—</option><option value="M">Мъж</option><option value="F">Жена</option></select></label>
+      </div>
+      <p class="calc-src" id="egfr-src"></p>
+      <p class="calc-result" id="egfr-out">Въведете възраст и пол.</p>
+    </div>
+    <div class="calc-box">
+      <h3>BMI <span class="formula">(тегло ÷ височина²)</span></h3>
+      <div class="calc-row">
+        <label>Тегло (kg)<input id="bmi-kg" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Височина (cm)<input id="bmi-cm" type="number" min="0" step="any" inputmode="decimal"></label>
+      </div>
+      <p class="calc-result" id="bmi-out">Въведете тегло и височина.</p>
+    </div>
+  </section>
+  </div>
   <section class="output">
     <div id="all-results-wrap" hidden>
       <h2>Съвпадение по пътеки</h2>

@@ -194,7 +194,52 @@
     hlTitle.hidden = false;
   }
 
+  // ---- Калкулатори ----
+  var crIn = document.getElementById('egfr-cr');
+  var ageIn = document.getElementById('egfr-age');
+  var sexIn = document.getElementById('egfr-sex');
+  var egfrSrc = document.getElementById('egfr-src');
+  var egfrOut = document.getElementById('egfr-out');
+  var kgIn = document.getElementById('bmi-kg');
+  var cmIn = document.getElementById('bmi-cm');
+  var bmiOut = document.getElementById('bmi-out');
+
+  function num(input) { return parseFloat(String(input.value).replace(',', '.')); }
+
+  function updateEgfr() {
+    var r = engine.egfr(num(crIn), num(ageIn), sexIn.value);
+    if (r) {
+      egfrOut.textContent = 'eGFR = ' + r.value + ' mL/min/1,73 m² (степен ' + r.stage + ')';
+    } else {
+      egfrOut.textContent = 'Въведете креатинин, възраст и пол.';
+    }
+  }
+
+  function updateBmi() {
+    var r = engine.bmi(num(kgIn), num(cmIn));
+    bmiOut.textContent = r ? 'BMI = ' + r.value + ' kg/m² (' + r.category + ')' : 'Въведете тегло и височина.';
+  }
+
+  // При „Провери“: последният креатинин от текста се попълва, но полето остава редактируемо.
+  function fillCreatinine(text) {
+    var c = engine.lastCreatinine(text);
+    if (c) {
+      crIn.value = String(Math.round(c.umol * 10) / 10);
+      egfrSrc.textContent = 'Креатининът е взет от текста (последен): ' + c.text;
+    } else {
+      egfrSrc.textContent = 'Креатинин не е намерен в текста – въведете ръчно.';
+    }
+    updateEgfr();
+  }
+
+  crIn.addEventListener('input', function () { egfrSrc.textContent = ''; updateEgfr(); });
+  ageIn.addEventListener('input', updateEgfr);
+  sexIn.addEventListener('change', updateEgfr);
+  kgIn.addEventListener('input', updateBmi);
+  cmIn.addEventListener('input', updateBmi);
+
   function run() {
+    if (textarea.value.trim()) fillCreatinine(textarea.value);
     if (select.value === '') {
       showMessage('Изберете клинична пътека.');
       select.focus();
@@ -221,6 +266,7 @@
       return;
     }
     hideOutput();
+    fillCreatinine(text);
     var rows = data.pathways.map(function (kp, i) {
       var report = engine.checkPathway(text, kp, data.dictionary, compiled);
       return { index: i, kp: kp, summary: report.summary };
@@ -259,6 +305,9 @@
   document.getElementById('check-all-btn').addEventListener('click', runAll);
   document.getElementById('clear-btn').addEventListener('click', function () {
     textarea.value = '';
+    crIn.value = '';
+    egfrSrc.textContent = '';
+    updateEgfr();
     hideOutput();
     textarea.focus();
   });

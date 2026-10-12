@@ -188,3 +188,29 @@ test('"Зависи от": активира се и е намерено -> зе�
   assert.equal(r.status, 'ok');
   assert.equal(report.summary.complete, true);
 });
+
+test('калкулатори: последен креатинин (най-долу в текста)', () => {
+  const t = 'Креатинин - серум - 56.0 umol/L; Урея - 3.8\nКреатинин - урина - 5 mmol/L; Креатинин - серум - 94,0 umol/L; CRP 5';
+  const c = E.lastCreatinine(t);
+  assert.equal(c.umol, 94);
+  assert.equal(E.lastCreatinine('няма нищо'), null);
+});
+
+test('калкулатори: креатинин в mg/dL се превръща в umol/L', () => {
+  assert.equal(Math.round(E.lastCreatinine('Креатинин - серум - 1.0 mg/dL').umol), 88);
+});
+
+test('калкулатори: eGFR CKD-EPI 2021', () => {
+  // Жена 60 г., креатинин 1.0 mg/dL (88.4 umol/L) -> ~ 64; мъж 50 г., 1.0 mg/dL -> ~ 92
+  assert.equal(E.egfr(88.4, 60, 'F').value, 64);
+  assert.equal(E.egfr(88.4, 50, 'M').value, 92);
+  assert.equal(E.egfr(88.4, 50, 'M').stage, 'G1');
+  assert.equal(E.egfr(88.4, 50, ''), null);
+  assert.equal(E.egfr(0, 50, 'M'), null);
+});
+
+test('калкулатори: BMI', () => {
+  assert.deepEqual(E.bmi(80, 175), { value: 26.1, category: 'наднормено тегло' });
+  assert.equal(E.bmi(0, 175), null);
+  assert.equal(E.bmi(70, 0), null);
+});

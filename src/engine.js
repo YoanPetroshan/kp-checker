@@ -151,10 +151,48 @@
     };
   }
 
+  // ---- Калкулатори ----
+  // Последният креатинин в текста (изследванията са подредени от най-ранно към най-късно).
+  // Връща { umol, text } или null. Серумен креатинин: "Креатинин - серум - 56.0 umol/L".
+  function lastCreatinine(text) {
+    var re = /Креатинин(?:\s*-\s*серум)?\s*[-:]\s*(\d+(?:[.,]\d+)?)\s*(umol\/L|µmol\/L|μmol\/L|mg\/dL)?/g;
+    var m, last = null;
+    while ((m = re.exec(text)) !== null) last = m;
+    if (!last) return null;
+    var v = parseFloat(last[1].replace(',', '.'));
+    var unit = last[2] || 'umol/L';
+    var umol = unit === 'mg/dL' ? v * 88.4 : v;
+    return { umol: umol, text: last[1] + ' ' + unit };
+  }
+
+  // CKD-EPI 2021 (без раса). Креатининът е в µmol/L, резултатът в mL/min/1,73 m².
+  function egfr(scrUmol, age, sex) {
+    if (!(scrUmol > 0) || !(age > 0) || (sex !== 'M' && sex !== 'F')) return null;
+    var scr = scrUmol / 88.4;
+    var female = sex === 'F';
+    var k = female ? 0.7 : 0.9;
+    var a = female ? -0.241 : -0.302;
+    var r = scr / k;
+    var v = 142 * Math.pow(Math.min(r, 1), a) * Math.pow(Math.max(r, 1), -1.2) *
+      Math.pow(0.9938, age) * (female ? 1.012 : 1);
+    var stage = v >= 90 ? 'G1' : v >= 60 ? 'G2' : v >= 45 ? 'G3a' : v >= 30 ? 'G3b' : v >= 15 ? 'G4' : 'G5';
+    return { value: Math.round(v), stage: stage };
+  }
+
+  function bmi(kg, cm) {
+    if (!(kg > 0) || !(cm > 0)) return null;
+    var v = kg / Math.pow(cm / 100, 2);
+    var cat = v < 18.5 ? 'поднормено тегло' : v < 25 ? 'нормално тегло' : v < 30 ? 'наднормено тегло' : 'затлъстяване';
+    return { value: Math.round(v * 10) / 10, category: cat };
+  }
+
   var api = {
     compileDictionary: compileDictionary,
     findMatches: findMatches,
-    checkPathway: checkPathway
+    checkPathway: checkPathway,
+    lastCreatinine: lastCreatinine,
+    egfr: egfr,
+    bmi: bmi
   };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.KPEngine = api;
