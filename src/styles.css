@@ -13,7 +13,7 @@ main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.
 section { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
 label { display: block; font-weight: 600; margin: 0 0 6px; }
 select, textarea { width: 100%; font: inherit; border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin-bottom: 14px; }
-textarea { height: 55vh; resize: vertical; font-family: Consolas, monospace; font-size: 14px; }
+textarea { height: 27.5vh; min-height: 120px; resize: vertical; font-family: Consolas, monospace; font-size: 14px; }
 .actions { display: flex; gap: 10px; }
 button { font: inherit; font-weight: 600; padding: 10px 22px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
 button.secondary { background: #fff; color: var(--accent); }
