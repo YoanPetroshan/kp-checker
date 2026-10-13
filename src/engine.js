@@ -72,11 +72,164 @@
     if (req.keys.length === 0) return 'manual';
     if (found >= req.count) return 'ok';
     if (req.type === 'условно') return 'conditional';
+    // „Контролно“: 0 = липсва (червено), 1 = само веднъж (жълто – контрола при патологична стойност).
+    if (req.type === 'контролно') return found > 0 ? 'control' : 'missing';
     return found > 0 ? 'partial' : 'missing';
   }
 
-  function checkPathway(text, pathway, dictionary, compiled) {
+  // ---- Образни изследвания (sandbox) ----
+  // Записите в картона започват със заглавка „Лаб.№ 123 Дата 12.09.2026“, веднага след нея е името
+  // на изследването, после находката. Четем САМО заглавието (до първа точка, двоеточие или „ - “),
+  // търсим метод (МРТ/КТ/рентген/ехо…) в първите 3 думи и област със синоними. Сравнява се без значение
+  // на регистъра и с латинските К/Т/А/Е/О/Р/С/Х/Н/М/В приравнени на кирилските.
+  var HOMOGLYPH = { a: 'а', b: 'в', c: 'с', e: 'е', h: 'н', k: 'к', m: 'м', o: 'о', p: 'р', t: 'т', x: 'х', y: 'у' };
+  var HEADER_RE = /Лаб\.?\s*(?:№|No\.?)\s*(\d+)\s*[\/\s]*(?:Дата\s+)?(\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4})/gi;
+  var TITLE_MAX = 150;
+  var METHOD_WINDOW = 3;
+  var GENERIC_ZONES = { 'стави': true };
+
+  function normalizeImaging(s) {
+    return s.toLowerCase().replace(/[–—]/g, '-').replace(/[a-z]/g, function (c) { return HOMOGLYPH[c] || c; });
+  }
+
+  function imagingTokens(s) {
+    return normalizeImaging(s).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  }
+
+  // „рентгенограф*“ = дума, която започва с това; „гръден кош“ = две последователни думи.
+  function compileImagingWords(str) {
+    return normalizeImaging(str).split(/[^\p{L}\p{N}*]+/u).filter(Boolean).map(function (w) {
+      return w.charAt(w.length - 1) === '*' ? { s: w.slice(0, -1), prefix: true } : { s: w, prefix: false };
+    });
+  }
+
+  function findImagingWords(tokens, patterns) {
+    var found = [];
+    patterns.forEach(function (p) {
+      for (var i = 0; i + p.words.length <= tokens.length; i++) {
+        var ok = true;
+        for (var j = 0; j < p.words.length; j++) {
+          var w = p.words[j];
+          var t = tokens[i + j];
+          if (w.prefix ? t.indexOf(w.s) !== 0 : t !== w.s) { ok = false; break; }
+        }
+        if (ok) found.push({ start: i, len: p.words.length, ref: p.ref });
+      }
+    });
+    return found;
+  }
+
+  function flattenWords(entries, makeRef) {
+    var out = [];
+    entries.forEach(function (e) {
+      e.words.forEach(function (w) {
+        var words = compileImagingWords(w);
+        if (words.length) out.push({ words: words, ref: makeRef(e) });
+      });
+    });
+    return out;
+  }
+
+  function compileImaging(cfg) {
+    if (!cfg) return null;
+    var rules = {};
+    (cfg.rules || []).forEach(function (r) { rules[r.method + '|' + r.zone] = r.verdicts; });
+    return {
+      methods: flattenWords(cfg.methods || [], function (m) { return m.name; }),
+      zones: flattenWords(cfg.zones || [], function (z) { return { name: z.name, group: z.group || '' }; }),
+      exclusions: flattenWords(cfg.exclusions || [], function (x) { return x.reason; }),
+      rules: rules
+    };
+  }
+
+  function extractTitle(text, from, limit) {
+    var chunk = text.slice(from, Math.min(from + TITLE_MAX, limit));
+    var nl = chunk.search(/[\r\n]/);
+    if (nl >= 0) chunk = chunk.slice(0, nl);
+    var end = chunk.search(/[.:]|\s[-–—]\s/);
+    return end >= 0 ? chunk.slice(0, end) : chunk;
+  }
+
+  // Най-дългото съвпадение печели; думите не се ползват два пъти.
+  function resolveZones(found) {
+    found.sort(function (a, b) { return a.start - b.start || b.len - a.len; });
+    var chosen = [];
+    var lastEnd = -1;
+    found.forEach(function (z) {
+      if (z.start >= lastEnd) { chosen.push(z); lastEnd = z.start + z.len; }
+    });
+    return chosen;
+  }
+
+  function zoneVerdict(imaging, method, zone, kp) {
+    var v = imaging.rules[method + '|' + zone.name] || (zone.group && imaging.rules[method + '|' + zone.group]);
+    return (v && v[kp]) || 'no';
+  }
+
+  // Връща { status: 'none'|'ok'|'no'|'check', method, zones, key, reason }.
+  function classifyImagingTitle(title, kp, imaging) {
+    var tokens = imagingTokens(title);
+    var methods = findImagingWords(tokens, imaging.methods).filter(function (m) { return m.start < METHOD_WINDOW; });
+    if (!methods.length) return { status: 'none' };
+    methods.sort(function (a, b) { return a.start - b.start || b.len - a.len; });
+    var method = methods[0].ref;
+    var excl = findImagingWords(tokens, imaging.exclusions);
+    if (excl.length) return { status: 'no', method: method, zones: [], reason: excl[0].ref };
+    var zones = resolveZones(findImagingWords(tokens, imaging.zones)).map(function (z) { return z.ref; });
+    if (!zones.length) return { status: 'check', method: method, zones: [], reason: 'не е разпозната област' };
+    var verdicts = zones.map(function (z) { return zoneVerdict(imaging, method, z, kp); });
+    var status = verdicts.indexOf('ok') >= 0 ? 'ok' : verdicts.indexOf('check') >= 0 ? 'check' : 'no';
+    var okZones = [];
+    zones.forEach(function (z, i) { if (verdicts[i] === 'ok') okZones.push(z.name); });
+    var specific = okZones.filter(function (n) { return !GENERIC_ZONES[n]; });
+    if (specific.length) okZones = specific;
+    okZones = okZones.filter(function (n, i) { return okZones.indexOf(n) === i; }).sort();
+    return {
+      status: status,
+      method: method,
+      zones: zones.map(function (z) { return z.name; }).filter(function (n, i, a) { return a.indexOf(n) === i; }),
+      key: method + '|' + okZones.join('+'),
+      reason: status === 'no' ? 'не е в таблицата на пътеката' : status === 'check' ? 'област за ръчна проверка' : ''
+    };
+  }
+
+  function scanImaging(text, kp, imaging) {
+    var headers = [];
+    var m;
+    HEADER_RE.lastIndex = 0;
+    while ((m = HEADER_RE.exec(text)) !== null) {
+      headers.push({ num: m[1], date: m[2], start: m.index, end: m.index + m[0].length });
+    }
+    var seenRecords = {};
+    var records = [];
+    headers.forEach(function (h, i) {
+      var id = h.num + '|' + h.date;
+      if (seenRecords[id]) return;                      // един и същ запис, поставен два пъти
+      seenRecords[id] = true;
+      var from = h.end;
+      while (from < text.length && /[ \t ]/.test(text.charAt(from))) from++;
+      var limit = i + 1 < headers.length ? headers[i + 1].start : text.length;
+      var title = extractTitle(text, from, limit).replace(/\s+$/, '');
+      if (!title) return;
+      var c = classifyImagingTitle(title, kp, imaging);
+      if (c.status === 'none') return;
+      c.title = title;
+      c.start = from;
+      c.end = from + title.length;
+      records.push(c);
+    });
+    return records;
+  }
+
+  function kpCodeOf(pathway) {
+    var m = /КП\s*(\d+(?:\.\d+)?)/.exec(pathway.id || '');
+    return m ? m[1] : '';
+  }
+
+  function checkPathway(text, pathway, dictionary, compiled, imaging) {
     var matches = findMatches(text, compiled);
+    var imagingRecords = null;
+    var imagingSpans = [];
     var termCounts = {};
     matches.forEach(function (m) {
       termCounts[m.term] = (termCounts[m.term] || 0) + 1;
@@ -118,6 +271,51 @@
           else if (entry.mode === 'all') missingTerms.push(term);
         });
       });
+      if (req.imaging) {
+        // „Още N диагностични процедури“: различни валидни образни изследвания + ключове от речника
+        // (напр. урина), всяко ключово изследване е 1 процедура.
+        if (!imagingRecords) {
+          imagingRecords = imaging ? scanImaging(text, kpCodeOf(pathway), imaging) : [];
+          imagingRecords.forEach(function (r) { imagingSpans.push({ key: 'образно', start: r.start, end: r.end }); });
+        }
+        var distinct = {};
+        var checkTitles = {};
+        imagingRecords.forEach(function (r) {
+          if (r.status === 'ok') distinct[r.key] = true;
+          else if (r.status === 'check') checkTitles[normalizeImaging(r.title)] = true;
+        });
+        var imagingFound = Object.keys(distinct).length;
+        var checkCount = Object.keys(checkTitles).length;
+        var keyFound = 0;
+        req.keys.forEach(function (key) {
+          var entry = dictionary[key] || { mode: 'any', terms: [] };
+          if (keyCount(entry, termCounts) > 0) keyFound += 1;
+        });
+        var total = imagingFound + keyFound;
+        var istatus = total >= req.count ? 'ok'
+          : (checkCount > 0 && total + checkCount >= req.count) ? 'manual'
+          : total > 0 ? 'partial' : 'missing';
+        var imagingNames = [];
+        imagingRecords.forEach(function (r) {
+          if (r.status === 'ok' && imagingNames.indexOf(r.title) < 0) imagingNames.push(r.title);
+        });
+        results.push({
+          label: req.label,
+          keys: req.keys,
+          required: req.count,
+          found: total,
+          type: req.type,
+          note: req.note || '',
+          manualCheck: false,
+          matchedTerms: matchedTerms.concat(imagingNames),
+          missingTerms: [],
+          status: istatus,
+          imaging: imagingRecords.map(function (r) {
+            return { title: r.title, verdict: r.status, reason: r.reason || '', zones: r.zones || [] };
+          })
+        });
+        return;
+      }
       var found = maxFound(req.keys);
       var status = statusFor(req, found);
       results.push({
@@ -134,7 +332,7 @@
       });
     });
 
-    var summary = { complete: true, missing: [], ok: 0, conditional: 0, manual: 0 };
+    var summary = { complete: true, missing: [], ok: 0, conditional: 0, manual: 0, control: 0 };
     results.forEach(function (r) {
       if (r.status === 'missing' || r.status === 'partial') {
         summary.complete = false;
@@ -144,10 +342,18 @@
       }
     });
 
+    // Заглавията на образните изследвания се маркират целите; термините от речника, които се
+    // застъпват с тях, се пропускат (маркирането трябва да е по реда на текста и без застъпване).
+    var kept = matches.filter(function (m) {
+      if (!relevantTerms[m.term]) return false;
+      return !imagingSpans.some(function (s) { return m.start < s.end && m.end > s.start; });
+    });
+    var allMatches = kept.concat(imagingSpans).sort(function (a, b) { return a.start - b.start; });
+
     return {
       results: results,
       summary: summary,
-      matches: matches.filter(function (m) { return relevantTerms[m.term]; })
+      matches: allMatches
     };
   }
 
@@ -185,6 +391,8 @@
 
   var api = {
     compileDictionary: compileDictionary,
+    compileImaging: compileImaging,
+    scanImaging: scanImaging,
     findMatches: findMatches,
     checkPathway: checkPathway,
     lastCreatinine: lastCreatinine,

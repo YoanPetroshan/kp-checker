@@ -4,6 +4,7 @@
   var data = window.KP_DATA;
   var engine = window.KPEngine;
   var compiled = engine.compileDictionary(data.dictionary);
+  var compiledImaging = engine.compileImaging(data.imaging);
 
   var select = document.getElementById('kp-select');
   var textarea = document.getElementById('source-text');
@@ -36,9 +37,12 @@
     missing: 'Липсва',
     partial: 'Недостатъчно',
     conditional: 'Условно – не е намерено',
+    control: 'Само веднъж',
     manual: 'Проверете ръчно'
   };
-  var STATUS_ICON = { ok: '✔', missing: '✘', partial: '✘', conditional: '!', manual: '?' };
+  var STATUS_ICON = { ok: '✔', missing: '✘', partial: '✘', conditional: '!', control: '!', manual: '?' };
+  var VERDICT_ICON = { ok: '✔', no: '✘', check: '?' };
+  var VERDICT_TEXT = { ok: 'брои се', no: 'не се брои', check: 'проверете ръчно' };
 
   var dataInfo = document.getElementById('data-info');
   dataInfo.textContent = 'Version ' + (data.version || '?');
@@ -131,6 +135,7 @@
     }
     var extra = [];
     if (summary.conditional) extra.push(summary.conditional + ' условни не са намерени');
+    if (summary.control) extra.push(summary.control + ' само веднъж (ако са патологично променени – нужна е контрола)');
     if (summary.manual) extra.push(summary.manual + ' за ръчна проверка');
     if (extra.length) summaryEl.appendChild(el('p', '', extra.join(' · ')));
     summaryEl.hidden = false;
@@ -147,7 +152,7 @@
   function colorTier(r) {
     if (needsAttention(r)) return 1;
     if (r.status === 'missing' || r.status === 'partial') return 0;
-    if (r.status === 'conditional') return 1;
+    if (r.status === 'conditional' || r.status === 'control') return 1;
     return 2;
   }
 
@@ -170,12 +175,27 @@
       var details = [];
       // Намерено е поне веднъж, но не достатъчно пъти -> втората (или следваща) контрола липсва.
       if (r.required > 1 && r.status === 'partial') details.push('Изследването не е повторено');
+      if (r.status === 'control' && !r.note) details.push('Ако е патологично променено, се изисква контрола');
       if (r.matchedTerms.length) details.push('Намерено: ' + r.matchedTerms.join(', '));
       // Бележка за ръчна проверка на срок (напр. „Трябва да е до 1 час“) има смисъл само
       // след като автоматичната проверка вече е потвърдила намереното – иначе противоречи
       // на „Изследването не е повторено“.
-      if (r.note && !(r.manualCheck && r.status !== 'ok')) details.push(r.note);
+      // Бележката на „контролно“ има смисъл само когато изследването е направено веднъж.
+      var hideControlNote = r.type === 'контролно' && r.status !== 'control';
+      if (r.note && !hideControlNote && !(r.manualCheck && r.status !== 'ok')) details.push(r.note);
       if (details.length) li.appendChild(el('span', 'details', details.join(' — ')));
+      if (r.imaging && r.imaging.length) {
+        var ul = el('ul', 'imaging-list');
+        r.imaging.forEach(function (rec) {
+          var item = el('li', 'img-' + rec.verdict);
+          item.appendChild(el('span', 'img-icon', VERDICT_ICON[rec.verdict]));
+          var line = rec.title + ' — ' + VERDICT_TEXT[rec.verdict];
+          if (rec.reason) line += ' (' + rec.reason + ')';
+          item.appendChild(el('span', '', line));
+          ul.appendChild(item);
+        });
+        li.appendChild(ul);
+      }
       resultsEl.appendChild(li);
     });
   }
@@ -253,7 +273,7 @@
       textarea.focus();
       return;
     }
-    var report = engine.checkPathway(text, data.pathways[Number(select.value)], data.dictionary, compiled);
+    var report = engine.checkPathway(text, data.pathways[Number(select.value)], data.dictionary, compiled, compiledImaging);
     renderSummary(report.summary);
     renderResults(report.results);
     renderHighlights(text, report.matches);
@@ -270,7 +290,7 @@
     hideOutput();
     fillCreatinine(text);
     var rows = data.pathways.map(function (kp, i) {
-      var report = engine.checkPathway(text, kp, data.dictionary, compiled);
+      var report = engine.checkPathway(text, kp, data.dictionary, compiled, compiledImaging);
       return { index: i, kp: kp, summary: report.summary };
     });
     // Пътеките без нито едно червено (липсва/недостатъчно) излизат най-отгоре;

@@ -15,10 +15,12 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = ROOT / "Настройки.xlsx"
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
-OUT_HTML = DIST / "Proverka_KP.html"
+OUT_HTML = DIST / "Proverka_KP_sandbox.html"   # sandbox: отделен файл, работната Proverka_KP.html не се пипа
 INSTRUCTIONS = ROOT / "docs" / "ИНСТРУКЦИЯ.txt"
-TYPES = ("задължително", "условно")
+TYPES = ("задължително", "условно", "контролно")
 MODES = {"": "any", "някой": "any", "всички": "all"}
+IMAGING_KEY = "@образно"          # в „Ключове“: реда е „още N процедури“ от образните (+ другите ключове в реда)
+VERDICTS = {"✔": "ok", "✖": "no", "?": "check", "": "no"}
 
 
 class ConfigError(Exception):
@@ -63,6 +65,8 @@ def load_config(path):
                 errors.append(f"Пътеки, ред {i}: попълнете КП")
             continue
         keys = [k.strip() for k in keys_raw.split("|") if k.strip()]
+        imaging_row = IMAGING_KEY in keys
+        keys = [k for k in keys if k != IMAGING_KEY]
         for k in keys:
             if k not in dictionary:
                 errors.append(f"Пътеки, ред {i}: ключ „{k}“ го няма в листа Речник")
@@ -82,7 +86,7 @@ def load_config(path):
             count = 1
         typ = typ or TYPES[0]
         if typ not in TYPES:
-            errors.append(f"Пътеки, ред {i}: Тип „{typ}“ трябва да е „задължително“ или „условно“")
+            errors.append(f"Пътеки, ред {i}: Тип „{typ}“ трябва да е „задължително“, „условно“ или „контролно“")
         label = label or " или ".join(keys)
         if not label:
             errors.append(f"Пътеки, ред {i}: попълнете Изискване или Ключове")
@@ -91,14 +95,97 @@ def load_config(path):
             pathways.append(index[kp])
         elif days and not index[kp]["days"]:
             index[kp]["days"] = days
-        index[kp]["requirements"].append(
-            {"label": label, "keys": keys, "count": count, "type": typ, "note": note,
-             "manualCheck": manual_raw.lower() == "да", "dependsOnKeys": depends_on_keys}
-        )
+        req = {"label": label, "keys": keys, "count": count, "type": typ, "note": note,
+               "manualCheck": manual_raw.lower() == "да", "dependsOnKeys": depends_on_keys}
+        if imaging_row:
+            req["imaging"] = True
+        index[kp]["requirements"].append(req)
+
+    imaging = load_imaging(wb, errors)
 
     if errors:
         raise ConfigError("\n".join(errors))
-    return {"dictionary": dictionary, "pathways": pathways}
+    config = {"dictionary": dictionary, "pathways": pathways}
+    if imaging:
+        config["imaging"] = imaging
+    return config
+
+
+def _words(raw):
+    return [w.strip() for w in _s(raw).split("|") if w.strip()]
+
+
+def load_imaging(wb, errors):
+    """Листовете „Образни_*“ (по желание). Връща None, ако ги няма."""
+    names = ("Образни_методи", "Образни_области", "Образни_изключения", "Образни_правила")
+    if not any(n in wb.sheetnames for n in names):
+        return None
+    for n in names:
+        if n not in wb.sheetnames:
+            errors.append(f"Липсва лист „{n}“ (образните настройки са непълни)")
+    if any(n not in wb.sheetnames for n in names):
+        return None
+
+    methods, zones, exclusions, rules = [], [], [], []
+    for i, r in enumerate(wb["Образни_методи"].iter_rows(min_row=2, values_only=True), start=2):
+        name, words = _s(r[0]), _words(r[1] if len(r) > 1 else None)
+        if not name and not words:
+            continue
+        if not name or not words:
+            errors.append(f"Образни_методи, ред {i}: трябва да има и Метод, и Думи")
+            continue
+        methods.append({"name": name, "words": words})
+    method_names = {m["name"] for m in methods}
+
+    groups = set()
+    for i, r in enumerate(wb["Образни_области"].iter_rows(min_row=2, values_only=True), start=2):
+        r = list(r) + [None] * 3
+        name, group, words = _s(r[0]), _s(r[1]), _words(r[2])
+        if not name and not words:
+            continue
+        if not name or not words:
+            errors.append(f"Образни_области, ред {i}: трябва да има и Област, и Думи")
+            continue
+        zones.append({"name": name, "group": group, "words": words})
+        if group:
+            groups.add(group)
+    zone_names = {z["name"] for z in zones}
+
+    for i, r in enumerate(wb["Образни_изключения"].iter_rows(min_row=2, values_only=True), start=2):
+        r = list(r) + [None] * 2
+        words, reason = _words(r[0]), _s(r[1])
+        if not words and not reason:
+            continue
+        if not words:
+            errors.append(f"Образни_изключения, ред {i}: попълнете Думи")
+            continue
+        exclusions.append({"words": words, "reason": reason or "изключено"})
+
+    ws = wb["Образни_правила"]
+    header = [_s(c) for c in next(ws.iter_rows(min_row=1, max_row=1, values_only=True))]
+    kp_cols = [(j, h[3:].strip()) for j, h in enumerate(header) if h.startswith("КП ")]
+    if not kp_cols:
+        errors.append("Образни_правила: няма колони „КП …“ (напр. „КП 89.1“)")
+    for i, r in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
+        r = list(r) + [None] * len(header)
+        method, zone = _s(r[0]), _s(r[1])
+        if not method and not zone:
+            continue
+        if method not in method_names:
+            errors.append(f"Образни_правила, ред {i}: метод „{method}“ го няма в Образни_методи")
+            continue
+        if zone not in zone_names and zone not in groups:
+            errors.append(f"Образни_правила, ред {i}: област/група „{zone}“ я няма в Образни_области")
+            continue
+        verdicts = {}
+        for j, kp in kp_cols:
+            v = _s(r[j])
+            if v not in VERDICTS:
+                errors.append(f"Образни_правила, ред {i}: „{v}“ трябва да е ✔, ✖ или ?")
+                continue
+            verdicts[kp] = VERDICTS[v]
+        rules.append({"method": method, "zone": zone, "verdicts": verdicts})
+    return {"methods": methods, "zones": zones, "exclusions": exclusions, "rules": rules}
 
 
 def render_data_js(config, generated_at, version):

@@ -71,3 +71,13 @@ mark { background: #ffe27a; border-radius: 2px; }
 .calc-src { margin: 6px 0 0; font-size: 12px; color: var(--muted); min-height: 0; }
 .calc-src:empty { display: none; }
 .calc-result { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--info-bg); color: var(--accent); font-weight: 700; font-size: 17px; }
+
+/* ---- Sandbox: контролни изследвания и списък на образните записи ---- */
+.result.control { background: var(--warn-bg); } .result.control .icon, .result.control .state { color: var(--warn); }
+.imaging-list { grid-column: 2 / 4; list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; }
+.imaging-list li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 2px 0; }
+.imaging-list .img-icon { font-weight: 700; text-align: center; }
+.imaging-list .img-ok .img-icon { color: var(--ok); }
+.imaging-list .img-no { color: var(--bad); } .imaging-list .img-no .img-icon { color: var(--bad); }
+.imaging-list .img-check { color: var(--warn); } .imaging-list .img-check .img-icon { color: var(--warn); }
+.sandbox-badge { display: inline-block; margin-left: 10px; padding: 2px 10px; border-radius: 12px; background: #ff9f0a; color: #fff; font-size: 13px; font-weight: 700; letter-spacing: .5px; vertical-align: middle; }
