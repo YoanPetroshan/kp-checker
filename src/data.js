@@ -1,7 +1,7 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-10-13 11:27",
- "version": "1.31",
+ "generatedAt": "2026-10-13 11:29",
+ "version": "1.32",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
