@@ -198,6 +198,7 @@
   var crIn = document.getElementById('egfr-cr');
   var ageIn = document.getElementById('egfr-age');
   var sexIn = document.getElementById('egfr-sex');
+  var raceIn = document.getElementById('egfr-race');
   var egfrSrc = document.getElementById('egfr-src');
   var egfrOut = document.getElementById('egfr-out');
   var kgIn = document.getElementById('bmi-kg');
@@ -207,7 +208,7 @@
   function num(input) { return parseFloat(String(input.value).replace(',', '.')); }
 
   function updateEgfr() {
-    var r = engine.egfr(num(crIn), num(ageIn), sexIn.value);
+    var r = engine.egfr(num(crIn), num(ageIn), sexIn.value, raceIn.value === 'B');
     if (r) {
       egfrOut.textContent = 'eGFR = ' + r.value + ' mL/min/1,73 m² (степен ' + r.stage + ')';
     } else {
@@ -235,6 +236,7 @@
   crIn.addEventListener('input', function () { egfrSrc.textContent = ''; updateEgfr(); });
   ageIn.addEventListener('input', updateEgfr);
   sexIn.addEventListener('change', updateEgfr);
+  raceIn.addEventListener('change', updateEgfr);
   kgIn.addEventListener('input', updateBmi);
   cmIn.addEventListener('input', updateBmi);
 

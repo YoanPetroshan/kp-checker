@@ -165,16 +165,13 @@
     return { umol: umol, text: last[1] + ' ' + unit };
   }
 
-  // CKD-EPI 2021 (без раса). Креатининът е в µmol/L, резултатът в mL/min/1,73 m².
-  function egfr(scrUmol, age, sex) {
+  // MDRD (Levey 2006, 4 променливи, IDMS): GFR = 175 × Cr^-1.154 × възраст^-0.203
+  // × 0.742 (жена) × 1.212 (черна раса). Cr в mg/dL (µmol/L ÷ 88,4); резултат в mL/min/1,73 m².
+  function egfr(scrUmol, age, sex, black) {
     if (!(scrUmol > 0) || !(age > 0) || (sex !== 'M' && sex !== 'F')) return null;
     var scr = scrUmol / 88.4;
-    var female = sex === 'F';
-    var k = female ? 0.7 : 0.9;
-    var a = female ? -0.241 : -0.302;
-    var r = scr / k;
-    var v = 142 * Math.pow(Math.min(r, 1), a) * Math.pow(Math.max(r, 1), -1.2) *
-      Math.pow(0.9938, age) * (female ? 1.012 : 1);
+    var v = 175 * Math.pow(scr, -1.154) * Math.pow(age, -0.203) *
+      (sex === 'F' ? 0.742 : 1) * (black ? 1.212 : 1);
     var stage = v >= 90 ? 'G1' : v >= 60 ? 'G2' : v >= 45 ? 'G3a' : v >= 30 ? 'G3b' : v >= 15 ? 'G4' : 'G5';
     return { value: Math.round(v), stage: stage };
   }

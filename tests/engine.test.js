@@ -200,13 +200,14 @@ test('калкулатори: креатинин в mg/dL се превръща 
   assert.equal(Math.round(E.lastCreatinine('Креатинин - серум - 1.0 mg/dL').umol), 88);
 });
 
-test('калкулатори: eGFR CKD-EPI 2021', () => {
-  // Жена 60 г., креатинин 1.0 mg/dL (88.4 umol/L) -> ~ 64; мъж 50 г., 1.0 mg/dL -> ~ 92
-  assert.equal(E.egfr(88.4, 60, 'F').value, 64);
-  assert.equal(E.egfr(88.4, 50, 'M').value, 92);
-  assert.equal(E.egfr(88.4, 50, 'M').stage, 'G1');
-  assert.equal(E.egfr(88.4, 50, ''), null);
-  assert.equal(E.egfr(0, 50, 'M'), null);
+test('калкулатори: eGFR MDRD (Levey 2006)', () => {
+  // Cr 1.0 mg/dL (88.4 umol/L), 50 г.: мъж 79; жена 79*0.742 = 59; мъж черна раса 79*1.212 = 96
+  assert.equal(E.egfr(88.4, 50, 'M', false).value, 79);
+  assert.equal(E.egfr(88.4, 50, 'F', false).value, 59);
+  assert.equal(E.egfr(88.4, 50, 'M', true).value, 96);
+  assert.equal(E.egfr(88.4, 50, 'M').stage, 'G2');
+  assert.equal(E.egfr(88.4, 50, '', false), null);
+  assert.equal(E.egfr(0, 50, 'M', false), null);
 });
 
 test('калкулатори: BMI', () => {

@@ -28,11 +28,12 @@
   <section class="calc">
     <h2>Калкулатори:</h2>
     <div class="calc-box">
-      <h3>eGFR <span class="formula">(CKD-EPI 2021)</span></h3>
+      <h3>eGFR <span class="formula">(MDRD, Levey 2006)</span></h3>
       <div class="calc-row">
         <label>Креатинин (µmol/L)<input id="egfr-cr" type="number" min="0" step="any" inputmode="decimal"></label>
         <label>Възраст (год.)<input id="egfr-age" type="number" min="1" max="120" step="1" inputmode="numeric"></label>
         <label>Пол<select id="egfr-sex"><option value="">—</option><option value="M">Мъж</option><option value="F">Жена</option></select></label>
+        <label>Раса<select id="egfr-race"><option value="">Не черна раса</option><option value="B">Черна раса</option></select></label>
       </div>
       <p class="calc-src" id="egfr-src"></p>
       <p class="calc-result" id="egfr-out">Въведете възраст и пол.</p>
