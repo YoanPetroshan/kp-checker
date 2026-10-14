@@ -215,3 +215,21 @@ test('калкулатори: BMI', () => {
   assert.equal(E.bmi(0, 175), null);
   assert.equal(E.bmi(70, 0), null);
 });
+
+test('глюкоза: последна серумна стойност, урината не се бърка', () => {
+  const t = 'Глюкоза - 5.79 mmol/L; Глюкоза - урина - тест-лента - Neg {score}; Лаб.№ 2 Глюкоза - 14,2 mmol/L; Глюкоза - урина - тест-лента - 1+';
+  assert.equal(E.lastGlucose(t).mmol, 14.2);
+  assert.equal(E.lastGlucose('Глюкоза - урина - тест-лента - Neg'), null);
+});
+
+test('глюкоза <12: ок под 12, червено при 12 и повече, червено ако няма', () => {
+  const kp = { id: 'КП 78', requirements: [{ label: 'Последна кръвна захар <12', keys: [], count: 1, type: 'задължително', note: '', valueCheck: { measure: 'glucose', op: '<', limit: 12 } }] };
+  const run = (txt) => E.checkPathway(txt, kp, {}, E.compileDictionary({})).results[0];
+  assert.equal(run('Глюкоза - 6.0 mmol/L').status, 'ok');
+  assert.equal(run('Глюкоза - 11.9 mmol/L').status, 'ok');
+  assert.equal(run('Глюкоза - 12.0 mmol/L').status, 'missing');
+  assert.equal(run('Глюкоза - 6.0 mmol/L; Глюкоза - 13.5 mmol/L').status, 'missing');
+  assert.equal(run('Глюкоза - 13.5 mmol/L; Глюкоза - 7.0 mmol/L').status, 'ok');
+  assert.equal(run('нищо').status, 'missing');
+  assert.ok(run('Глюкоза - 6.0 mmol/L').valueNote.includes('6.0 mmol/L'));
+});
