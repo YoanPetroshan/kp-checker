@@ -340,11 +340,23 @@
       run();
     }
   });
-  textarea.addEventListener('input', hideOutput);
+  // Автоматична проверка: щом има текст и избрана пътека, не е нужно да се цъка „Провери“.
+  // Кратко изчакване след въвеждане/поставяне, за да не тече проверка на всеки символ.
+  var autoTimer = null;
+  function autoRun() {
+    if (select.value !== '' && textarea.value.trim()) run();
+  }
+  textarea.addEventListener('input', function () {
+    hideOutput();
+    if (autoTimer) clearTimeout(autoTimer);
+    autoTimer = setTimeout(autoRun, 400);
+  });
   window.addEventListener('pagehide', function () {
     textarea.value = '';
   });
   select.addEventListener('change', function () {
-    if (!resultsEl.hidden && resultsEl.children.length) run();
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+    if (select.value === '') hideOutput();
+    else if (textarea.value.trim()) run();
   });
 })();
