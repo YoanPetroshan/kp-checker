@@ -156,14 +156,14 @@ def load_imaging(wb, errors):
     zone_names = {z["name"] for z in zones}
 
     for i, r in enumerate(wb["Образни_изключения"].iter_rows(min_row=2, values_only=True), start=2):
-        r = list(r) + [None] * 2
-        words, reason = _words(r[0]), _s(r[1])
+        r = list(r) + [None] * 3
+        words, reason, hidden = _words(r[0]), _s(r[1]), _s(r[2]).lower() == "да"
         if not words and not reason:
             continue
         if not words:
             errors.append(f"Образни_изключения, ред {i}: попълнете Думи")
             continue
-        exclusions.append({"words": words, "reason": reason or "изключено"})
+        exclusions.append({"words": words, "reason": reason or "изключено", "hidden": hidden})
 
     ws = wb["Образни_правила"]
     header = [_s(c) for c in next(ws.iter_rows(min_row=1, max_row=1, values_only=True))]

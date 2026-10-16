@@ -120,7 +120,7 @@ test('съседни области: гръдни прешлени = гръбн�
 test('изключения: ребра, КТ-асистирана ангиография, интервенции под УЗ контрол', () => {
   assert.deepEqual(verdicts(rec('РЕНТГЕНОГРАФИЯ НА РЕБРА'), '89.1'), ['no']);
   assert.deepEqual(verdicts(rec('КТ-АСИСТИРАНА АОРТОГРАФИЯ БЕЗ КОНТРАСТ С ВЕНОЗНА МАНИПУЛАЦИЯ'), '90.1'), ['no']);
-  assert.deepEqual(verdicts(rec('ДРЕНАЖИ ПОД УЗ КОНТРОЛ'), '90.1'), ['no']);
+  assert.deepEqual(verdicts(rec('ДРЕНАЖИ ПОД УЗ КОНТРОЛ'), '90.1'), [], 'интервенциите не се показват');
   assert.deepEqual(verdicts(rec('ПЛЕВРАЛНА ПУНКЦИЯ ПОД УЗ КОНТРОЛ'), '90.1'), []);
 });
 
@@ -228,4 +228,43 @@ test('и трите пътеки имат ред „Още 2 диагности�
     assert.equal(r.count, 2);
   }
   assert.equal(KP['89.1'].requirements.find(x => x.imaging).keys.join(), 'Урина (процедура)');
+});
+
+// ---- реален файл „Пътечки.txt“ (16.10.2026) ----
+test('съкращението ТБС и „КТ на крайници“ се разпознават', () => {
+  for (const kp of ['89.1', '90.1', '91']) assert.deepEqual(verdicts(rec('Рентгенография на ТБС: Ро-данни за фрактура'), kp), ['ok'], kp);
+  assert.deepEqual(verdicts(rec('КТ на крайници - нативно'), '89.1'), ['no']);
+  assert.deepEqual(verdicts(rec('КТ на крайници - нативно'), '90.1'), ['ok']);
+  assert.deepEqual(verdicts(rec('КТ на крайници - нативно'), '91'), ['ok']);
+});
+
+test('ред БЕЗ заглавка „Лаб.№“, но с разпознато изследване и област, се брои; същият ред два пъти = един', () => {
+  const line = 'Ехография на коремни органи: черен дроб - хомогенен, неувеличен; жлъчен мехур - без конкременти.\r';
+  const r = pool(line + line, '90.1').row;
+  assert.equal(r.imaging.length, 1);
+  assert.equal(r.imaging[0].verdict, 'ok');
+  assert.equal(r.found, 1);
+  assert.equal(pool(line, '91').row.imaging[0].verdict, 'no');
+});
+
+test('ред без заглавка, започващ с „КТ данни…“, не дава запис (няма област) – без жълт шум', () => {
+  assert.deepEqual(pool('КТ данни за тромбоза, без находки.\rКТ-данни за ТБК.\r', '90.1').row.imaging, []);
+  assert.deepEqual(pool('Костни структури на скенираните нива - изразени остеофити.\r', '90.1').row.imaging, []);
+});
+
+test('непопълнен шаблон „ЕхоКГ: ...............“ не е извършено изследване', () => {
+  assert.deepEqual(pool('ЕхоКГ: ...............\r', '89.1').row.imaging, []);
+  assert.deepEqual(pool(rec('ЕхоКГ: ...................'), '89.1').row.imaging, []);
+  assert.deepEqual(verdicts(rec('ЕхоКГ: ЛК по Симпсън – ТДО 73 мл'), '89.1'), ['ok']);
+});
+
+test('редове с CR (стар Mac формат) се разделят правилно', () => {
+  const text = 'Лаб.№ 1 Дата 01.10.2026 КТ на главен мозък - нативно\rКостни структури - без лезии.\rЛаб.№ 2 Дата 01.10.2026 КТ на торакс - нативно\r';
+  assert.deepEqual(verdicts(text, '90.1'), ['no', 'ok']);
+});
+
+test('речник: ANA HEp2 се намира', () => {
+  const kp = { id: 'КП Т', days: '', requirements: [{ label: 'ANA', keys: ['ANA'], count: 1, type: 'задължително', note: '' }] };
+  const r = E.checkPathway('Лаб.№ 5 Дата 08.10.2026 ANA HEp2 Разреждане - 1/80 ; ANA HEp2 Интензитет - +', kp, data.dictionary, compiled);
+  assert.equal(r.results[0].status, 'ok');
 });

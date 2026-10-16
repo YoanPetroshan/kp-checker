@@ -137,7 +137,7 @@
     return {
       methods: flattenWords(cfg.methods || [], function (m) { return m.name; }),
       zones: flattenWords(cfg.zones || [], function (z) { return { name: z.name, group: z.group || '' }; }),
-      exclusions: flattenWords(cfg.exclusions || [], function (x) { return x.reason; }),
+      exclusions: flattenWords(cfg.exclusions || [], function (x) { return { reason: x.reason, hidden: !!x.hidden }; }),
       rules: rules
     };
   }
@@ -174,7 +174,10 @@
     methods.sort(function (a, b) { return a.start - b.start || b.len - a.len; });
     var method = methods[0].ref;
     var excl = findImagingWords(tokens, imaging.exclusions);
-    if (excl.length) return { status: 'no', method: method, zones: [], reason: excl[0].ref };
+    if (excl.length) {
+      if (excl[0].ref.hidden) return { status: 'none' };   // напр. интервенции – не се показват
+      return { status: 'no', method: method, zones: [], reason: excl[0].ref.reason };
+    }
     var zones = resolveZones(findImagingWords(tokens, imaging.zones)).map(function (z) { return z.ref; });
     if (!zones.length) return { status: 'check', method: method, zones: [], reason: 'не е разпозната област' };
     var verdicts = zones.map(function (z) { return zoneVerdict(imaging, method, z, kp); });
@@ -211,6 +214,7 @@
       var limit = i + 1 < headers.length ? headers[i + 1].start : text.length;
       var title = extractTitle(text, from, limit).replace(/\s+$/, '');
       if (!title) return;
+      if (isEmptyTemplate(text, from + title.length, limit)) return;
       var c = classifyImagingTitle(title, kp, imaging);
       if (c.status === 'none') return;
       c.title = title;
@@ -218,7 +222,42 @@
       c.end = from + title.length;
       records.push(c);
     });
+
+    // Редове БЕЗ заглавка „Лаб.№“ (напр. „Ехография на коремни органи: черен дроб - …“): заглавието е в
+    // началото на реда. Тук се иска разпозната област (иначе редове с находка, започващи с „КТ данни…“,
+    // биха давали жълти фалшиви записи) и един и същ ред, поставен два пъти, се брои веднъж.
+    var lineRe = /[^\r\n]+/g;
+    var seenLines = {};
+    var lm;
+    while ((lm = lineRe.exec(text)) !== null) {
+      var line = lm[0];
+      if (/^[^\r\n]{0,80}?Лаб\.?\s*(?:№|No\.?)\s*\d+/i.test(line)) continue;   // редът има заглавка
+      var lead = line.search(/\S/);
+      if (lead < 0) continue;
+      var lineEnd = lm.index + line.length;
+      var lineTitle = extractTitle(text, lm.index + lead, lineEnd).replace(/\s+$/, '');
+      if (!lineTitle) continue;
+      var lineKey = normalizeImaging(line).replace(/\s+/g, ' ').trim();
+      if (seenLines[lineKey]) continue;
+      if (isEmptyTemplate(text, lm.index + lead + lineTitle.length, lineEnd)) continue;
+      var lc = classifyImagingTitle(lineTitle, kp, imaging);
+      if (lc.status === 'none' || !lc.zones || !lc.zones.length) continue;
+      seenLines[lineKey] = true;
+      lc.title = lineTitle;
+      lc.start = lm.index + lead;
+      lc.end = lc.start + lineTitle.length;
+      records.push(lc);
+    }
+    records.sort(function (a, b) { return a.start - b.start; });
     return records;
+  }
+
+  // „ЕхоКГ: ...............“ – непопълнен шаблон, не е извършено изследване. Само след името има
+  // двоеточие/точки без нито една буква или цифра. (Гол заглавие без нищо след него остава валидно.)
+  function isEmptyTemplate(text, from, limit) {
+    var nl = text.slice(from, limit).search(/[\r\n]/);
+    var rest = text.slice(from, nl >= 0 ? from + nl : limit);
+    return rest.replace(/\s+/g, '').length > 0 && !/[\p{L}\p{N}]/u.test(rest);
   }
 
   function kpCodeOf(pathway) {
