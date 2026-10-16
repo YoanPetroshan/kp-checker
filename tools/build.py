@@ -5,6 +5,7 @@
 """
 import datetime
 import json
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -59,8 +60,8 @@ def load_config(path):
 
     pathways, index = [], {}
     for i, row in enumerate(wb["Пътеки"].iter_rows(min_row=2, values_only=True), start=2):
-        row = list(row) + [None] * 9
-        kp, days, label, keys_raw, count_raw, typ, note, manual_raw, depends_raw = (_s(v) for v in row[:9])
+        row = list(row) + [None] * 10
+        kp, days, label, keys_raw, count_raw, typ, note, manual_raw, depends_raw, value_raw = (_s(v) for v in row[:10])
         if not kp:
             if label or keys_raw:
                 errors.append(f"Пътеки, ред {i}: попълнете КП")
@@ -76,6 +77,13 @@ def load_config(path):
         for k in depends_on_keys:
             if k not in dictionary:
                 errors.append(f"Пътеки, ред {i}: ключ „{k}“ в „Зависи от“ го няма в листа Речник")
+        value_check = None
+        if value_raw:
+            vm = re.fullmatch(r"Глюкоза\s*(<|<=)\s*(\d+(?:[.,]\d+)?)", value_raw)
+            if vm:
+                value_check = {"measure": "glucose", "op": vm.group(1), "limit": float(vm.group(2).replace(",", "."))}
+            else:
+                errors.append(f"Пътеки, ред {i}: „Числова проверка“ „{value_raw}“ – допустимо е само „Глюкоза < число“ или „Глюкоза <= число“")
         try:
             count_val = float(count_raw) if count_raw else 1
             if count_val != int(count_val):
@@ -99,6 +107,8 @@ def load_config(path):
             index[kp]["days"] = days
         req = {"label": label, "keys": keys, "count": count, "type": typ, "note": note,
                "manualCheck": manual_raw.lower() == "да", "dependsOnKeys": depends_on_keys}
+        if value_check:
+            req["valueCheck"] = value_check
         if imaging_row:
             req["imaging"] = True
         if group_row:

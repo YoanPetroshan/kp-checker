@@ -1,6 +1,6 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-10-16 12:26",
+ "generatedAt": "2026-10-16 12:27",
  "version": "2.0",
  "dictionary": {
   "Рентгенография на бял дроб": {
@@ -2578,9 +2578,14 @@ window.KP_DATA = {
      "keys": [],
      "count": 1,
      "type": "задължително",
-     "note": "Изисква ръчна проверка",
+     "note": "",
      "manualCheck": false,
-     "dependsOnKeys": []
+     "dependsOnKeys": [],
+     "valueCheck": {
+      "measure": "glucose",
+      "op": "<",
+      "limit": 12.0
+     }
     },
     {
      "label": "Урина",

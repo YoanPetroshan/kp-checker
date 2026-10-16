@@ -285,6 +285,33 @@
     return m ? m[1] : '';
   }
 
+  // Последната серумна глюкоза в текста (най-долу = най-нова): "Глюкоза - 6.0 mmol/L".
+  // Урината ("Глюкоза - урина - тест-лента - Neg") не съвпада, защото след "Глюкоза - " няма число.
+  function lastGlucose(text) {
+    var re = /Глюкоза\s*-\s*(\d+(?:[.,]\d+)?)\s*(mmol\/L|mg\/dL)?/g;
+    var m, last = null;
+    while ((m = re.exec(text)) !== null) last = m;
+    if (!last) return null;
+    var v = parseFloat(last[1].replace(',', '.'));
+    var unit = last[2] || 'mmol/L';
+    return { mmol: unit === 'mg/dL' ? v / 18.016 : v, text: last[1] + ' ' + unit };
+  }
+
+  // Числова проверка на изискване: { measure: 'glucose', op: '<', limit: 12 }.
+  // Липсва измерване -> липсва (червено); стойност извън границата -> червено.
+  function checkValue(text, req) {
+    var vc = req.valueCheck;
+    var g = lastGlucose(text);
+    var ok = !!g && (vc.op === '<' ? g.mmol < vc.limit : g.mmol <= vc.limit);
+    var note = g ? 'Последна глюкоза: ' + g.text + ' (' + (ok ? '' : 'не е ') + vc.op + ' ' + vc.limit + ')'
+      : 'Не е намерена стойност на глюкоза в текста';
+    return {
+      label: req.label, keys: req.keys, required: 1, found: ok ? 1 : 0, type: req.type,
+      note: req.note || '', manualCheck: false, matchedTerms: [], missingTerms: [],
+      valueNote: note, status: ok ? 'ok' : 'missing'
+    };
+  }
+
   function checkPathway(text, pathway, dictionary, compiled, imaging) {
     var matches = findMatches(text, compiled);
     var imagingRecords = null;
@@ -313,6 +340,10 @@
       // (напр. "резултат от биопсия" се проверява само ако изобщо е взета биопсия). Ако
       // условието не е изпълнено, редът изобщо не участва в тази проверка.
       if (req.dependsOnKeys && req.dependsOnKeys.length && maxFound(req.dependsOnKeys) === 0) {
+        return;
+      }
+      if (req.valueCheck) {
+        results.push(checkValue(text, req));
         return;
       }
       var seen = {};
@@ -478,6 +509,7 @@
     checkPathway: checkPathway,
     lastCreatinine: lastCreatinine,
     egfr: egfr,
+    lastGlucose: lastGlucose,
     bmi: bmi
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

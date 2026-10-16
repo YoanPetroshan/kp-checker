@@ -8,7 +8,7 @@ import openpyxl
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import build  # noqa: E402
 
-HEADER_P = ["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка", "Ръчна проверка", "Зависи от"]
+HEADER_P = ["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка", "Ръчна проверка", "Зависи от", "Числова проверка"]
 
 
 def make_xlsx(dictionary_rows, pathway_rows):
@@ -57,6 +57,24 @@ class LoadConfigTest(unittest.TestCase):
         )
         req = build.load_config(p)["pathways"][0]["requirements"][0]
         self.assertEqual(req["dependsOnKeys"], ["ФГС с биопсия"])
+
+    def test_value_check_parsed(self):
+        p = make_xlsx(
+            [("ЕКГ", "ЕКГ")],
+            [("КП 1", "", "Захар <12", "", 1, "задължително", "", "", "", "Глюкоза < 12")],
+        )
+        req = build.load_config(p)["pathways"][0]["requirements"][0]
+        self.assertEqual(req["valueCheck"], {"measure": "glucose", "op": "<", "limit": 12.0})
+
+    def test_value_check_bad_format_reports_row(self):
+        p = make_xlsx(
+            [("ЕКГ", "ЕКГ")],
+            [("КП 1", "", "X", "", 1, "задължително", "", "", "", "Натрий > 3")],
+        )
+        with self.assertRaises(build.ConfigError) as ctx:
+            build.load_config(p)
+        self.assertIn("ред 2", str(ctx.exception))
+        self.assertIn("Числова проверка", str(ctx.exception))
 
     def test_depends_on_unknown_key_reports_row(self):
         p = make_xlsx(

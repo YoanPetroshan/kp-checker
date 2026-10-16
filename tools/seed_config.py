@@ -147,7 +147,7 @@ PATHWAYS = [
         "ПВ", "Фибриноген", SED, "Албумин в урина",
     ]),
     ("КП 71 – Дебело черво", "3 дни", [
-        ("Урокултура", "Урокултура", 1, M, "Трябва да е до 48 часа", True),
+        "Ехо корем",
         "ФКС", "ЕКГ", "ПКК", "Глюкоза", "Креатинин", SED,
     ]),
     ("КП 72.1 – Кървене от ГИТ", "", [
@@ -186,7 +186,7 @@ PATHWAYS = [
         RTG, ("Ехо корем", UZ, 1, M, ""), "ЕКГ", "КЗП", "ПКК", "Гликиран хемоглобин",
         "АСАТ", "АЛАТ", "ГГТ", AF, "Креатинин", "Натрий", "Калий", "Холестерол", TG,
         ("Изследване на урина", URINE_KEYS, 1, M, ""),
-        ("Последна кръвна захар <12", "", 1, M, "Изисква ръчна проверка"),
+        ("Последна кръвна захар <12", "", 1, M, "", False, "", "Глюкоза < 12"),
     ]),
     ("КП 84 – Пиелонефрит", "3 дни", [
         ("Ехо корем", UZ, 1, M, ""), "СУЕ", "ПКК", "ДКК", "Глюкоза", "Креатинин", "CRP", SED,
@@ -230,6 +230,8 @@ def normalize_row(row):
         row = row + (False,)
     if len(row) == 6:
         row = row + ("",)  # Зависи от – празно = изискването важи винаги
+    if len(row) == 7:
+        row = row + ("",)  # Числова проверка – празно = обикновено изискване
     return row
 
 
@@ -259,12 +261,12 @@ def main(dictionary_path):
     dv_mode.add(f"C2:C{ws.max_row + 200}")
 
     wp = wb.create_sheet("Пътеки")
-    wp.append(["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка", "Ръчна проверка", "Зависи от"])
+    wp.append(["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка", "Ръчна проверка", "Зависи от", "Числова проверка"])
     for kp, days, rows in PATHWAYS:
         for row in rows:
-            label, keys, count, typ, note, manual_check, depends_on = normalize_row(row)
-            wp.append([kp, days, label, keys, count, typ, note, "да" if manual_check else "", depends_on])
-    for col, width in zip("ABCDEFGHI", (24, 8, 40, 55, 7, 14, 55, 15, 30)):
+            label, keys, count, typ, note, manual_check, depends_on, value_check = normalize_row(row)
+            wp.append([kp, days, label, keys, count, typ, note, "да" if manual_check else "", depends_on, value_check])
+    for col, width in zip("ABCDEFGHIJ", (24, 8, 40, 55, 7, 14, 55, 15, 30, 20)):
         wp.column_dimensions[col].width = width
     wp.freeze_panes = "A2"
     dv = DataValidation(type="list", formula1='"задължително,условно"', allow_blank=True)
