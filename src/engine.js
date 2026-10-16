@@ -135,7 +135,7 @@
     var rules = {};
     (cfg.rules || []).forEach(function (r) { rules[r.method + '|' + r.zone] = r.verdicts; });
     return {
-      methods: flattenWords(cfg.methods || [], function (m) { return m.name; }),
+      methods: flattenWords(cfg.methods || [], function (m) { return { name: m.name, procedure: m.kind === 'процедура', noZone: !!m.noZone }; }),
       zones: flattenWords(cfg.zones || [], function (z) { return { name: z.name, group: z.group || '' }; }),
       exclusions: flattenWords(cfg.exclusions || [], function (x) { return { reason: x.reason, hidden: !!x.hidden }; }),
       rules: rules
@@ -172,20 +172,40 @@
     var methods = findImagingWords(tokens, imaging.methods).filter(function (m) { return m.start < METHOD_WINDOW; });
     if (!methods.length) return { status: 'none' };
     methods.sort(function (a, b) { return a.start - b.start || b.len - a.len; });
-    var method = methods[0].ref;
-    var excl = findImagingWords(tokens, imaging.exclusions);
+    var method = methods[0].ref.name;
+    var procedure = methods[0].ref.procedure;      // не-образна процедура (ЕМГ, биопсия, аспирация…)
+    var noZone = methods[0].ref.noZone;            // методът сам е изследването (ЕМГ, капилароскопия…)
+    var excl = procedure ? [] : findImagingWords(tokens, imaging.exclusions);
     if (excl.length) {
       if (excl[0].ref.hidden) return { status: 'none' };   // напр. интервенции – не се показват
       return { status: 'no', method: method, zones: [], reason: excl[0].ref.reason };
     }
     var zones = resolveZones(findImagingWords(tokens, imaging.zones)).map(function (z) { return z.ref; });
-    if (!zones.length) return { status: 'check', method: method, zones: [], reason: 'не е разпозната област' };
+    // Методи „без област“ (ЕМГ, капилароскопия…): самото име е изследването; другите думи в заглавието
+    // (напр. „… на долни крайници“) не са област на изследването.
+    if (noZone) zones = [{ name: method, group: '' }];
+    if (!zones.length) {
+      // Правило „<метод>|(без област)“ – какво значи изследването без назована област (напр. „Сцинтиграфия“).
+      var bare = imaging.rules[method + '|(без област)'];
+      if (bare) {
+        var bv = bare[kp] || 'no';
+        if (bv === 'no' && procedure) return { status: 'none' };
+        return { status: bv, method: method, zones: [], key: method + '|', reason: bv === 'check' ? 'област за ръчна проверка' : bv === 'no' ? 'не е в таблицата на пътеката' : '' };
+      }
+      // процедура без област (напр. „Биопсични процедури под УЗ контрол“) – не се показва;
+      // образно изследване без област (напр. „Доплерово УЗ“) – ръчна проверка
+      return procedure ? { status: 'none' } : { status: 'check', method: method, zones: [], reason: 'не е разпозната област' };
+    }
     var verdicts = zones.map(function (z) { return zoneVerdict(imaging, method, z, kp); });
     var status = verdicts.indexOf('ok') >= 0 ? 'ok' : verdicts.indexOf('check') >= 0 ? 'check' : 'no';
+    // Процедури, които не са в таблицата на пътеката (напр. плеврална пункция, биопсия на стомах), не се показват.
+    if (procedure && status === 'no') return { status: 'none' };
     var okZones = [];
     zones.forEach(function (z, i) { if (verdicts[i] === 'ok') okZones.push(z.name); });
     var specific = okZones.filter(function (n) { return !GENERIC_ZONES[n]; });
     if (specific.length) okZones = specific;
+    // „Бял дроб и сърце“ е същата рентгенография като „гръдна клетка“ – една процедура, не две
+    if (okZones.indexOf('гръден кош') >= 0) okZones = okZones.filter(function (n) { return n !== 'сърце'; });
     okZones = okZones.filter(function (n, i) { return okZones.indexOf(n) === i; }).sort();
     return {
       status: status,

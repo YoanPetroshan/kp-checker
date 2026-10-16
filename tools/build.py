@@ -132,14 +132,19 @@ def load_imaging(wb, errors):
 
     methods, zones, exclusions, rules = [], [], [], []
     for i, r in enumerate(wb["Образни_методи"].iter_rows(min_row=2, values_only=True), start=2):
-        name, words = _s(r[0]), _words(r[1] if len(r) > 1 else None)
+        r = list(r) + [None] * 4
+        name, words, kind, no_zone = _s(r[0]), _words(r[1]), _s(r[2]) or "образно", _s(r[3]).lower() == "да"
         if not name and not words:
             continue
         if not name or not words:
             errors.append(f"Образни_методи, ред {i}: трябва да има и Метод, и Думи")
             continue
-        methods.append({"name": name, "words": words})
+        if kind not in ("образно", "процедура"):
+            errors.append(f"Образни_методи, ред {i}: Вид „{kind}“ трябва да е „образно“ или „процедура“")
+            continue
+        methods.append({"name": name, "words": words, "kind": kind, "noZone": no_zone})
     method_names = {m["name"] for m in methods}
+    no_zone_methods = {m["name"] for m in methods if m["noZone"]}   # за тях областта е самото име на метода
 
     groups = set()
     for i, r in enumerate(wb["Образни_области"].iter_rows(min_row=2, values_only=True), start=2):
@@ -178,7 +183,7 @@ def load_imaging(wb, errors):
         if method not in method_names:
             errors.append(f"Образни_правила, ред {i}: метод „{method}“ го няма в Образни_методи")
             continue
-        if zone not in zone_names and zone not in groups:
+        if zone not in zone_names and zone not in groups and zone not in no_zone_methods and zone != "(без област)":
             errors.append(f"Образни_правила, ред {i}: област/група „{zone}“ я няма в Образни_области")
             continue
         verdicts = {}
