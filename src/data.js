@@ -1,7 +1,7 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-10-14 14:18",
- "version": "1.33",
+ "generatedAt": "2026-10-16 10:59",
+ "version": "1.34",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -1418,14 +1418,14 @@ window.KP_DATA = {
    "days": "3 дни",
    "requirements": [
     {
-     "label": "Урокултура",
+     "label": "Ехо корем",
      "keys": [
-      "Урокултура"
+      "Ехо корем"
      ],
      "count": 1,
      "type": "задължително",
-     "note": "Трябва да е до 48 часа",
-     "manualCheck": true,
+     "note": "",
+     "manualCheck": false,
      "dependsOnKeys": []
     },
     {
