@@ -22,16 +22,18 @@ test('data.js: 21 пътеки и всеки ключ съществува в р
   }
 });
 
-test('data.js: ПКК, ДКК, КГА и Обща урина са в режим „всички“, останалите – „някой“', () => {
+test('data.js: ПКК, ДКК, КГА, Обща урина и Урина са в режим „всички“, останалите – „някой“', () => {
   const data = loadData();
   for (const [key, entry] of Object.entries(data.dictionary)) {
-    const expected = ['ПКК', 'ДКК', 'КГА', 'Обща урина'].includes(key) ? 'all' : 'any';
+    const expected = ['ПКК', 'ДКК', 'КГА', 'Обща урина', 'Урина'].includes(key) ? 'all' : 'any';
     assert.equal(entry.mode, expected, key);
   }
   assert.equal(data.dictionary['ДКК'].terms.length, 10);
   assert.equal(data.dictionary['КГА'].terms.length, 8);
   assert.ok(!data.dictionary['КГА'].terms.includes('pH'));
   assert.equal(data.dictionary['Обща урина'].terms.length, 6);
+  assert.equal(data.dictionary['ПКК'].terms.length, 8);
+  assert.equal(data.dictionary['Урина'].terms.length, 7);
 });
 
 test('реален текст (01.10.2026, КП 72.1/76.1): пакет "Обща урина" с всички 6 компонента е пълен', () => {
@@ -126,7 +128,7 @@ test('КП 29 – СН: ПКК без Тромбоцити се отчита к�
   const r = E.checkPathway('Левкоцити (WBC) 7.2\nЕритроцити (RBC) 4.6', kp, data.dictionary, C)
     .results.find(x => x.label === 'ПКК');
   assert.equal(r.status, 'missing');
-  assert.deepEqual(r.missingTerms, ['Тромбоцити (PLT)']);
+  assert.deepEqual(r.missingTerms, ['Хемоглобин (HGB)', 'Хематокрит (HCT)', 'Тромбоцити (PLT)', 'MCV', 'MCH', 'MCHC']);
 });
 
 test('КП 29 – СН: пълен синтетичен текст е „пълен“, без ЕхоКГ – не е', () => {
@@ -137,7 +139,8 @@ test('КП 29 – СН: пълен синтетичен текст е „пъл�
     'Рентгенография на гръдна клетка - без патология',
     'ЕхоКГ: ФИ 45%',
     'ЕКГ - синусов ритъм', 'ЕКГ контролно - синусов ритъм',
-    'Левкоцити (WBC) 7.2', 'Еритроцити (RBC) 4.6', 'Тромбоцити (PLT) 240',
+    'Левкоцити (WBC) 7.2', 'Еритроцити (RBC) 4.6', 'Хемоглобин (HGB) 140', 'Хематокрит (HCT) 0.45',
+    'Тромбоцити (PLT) 240', 'MCV 90', 'MCH 30', 'MCHC 330',
     'Креатинин 90', 'Аспартат аминотрансфераза (ASAT) 25', 'Аланин аминотрансфераза (ALAT) 30',
     'Натрий 140', 'Калий 4.2',
   ].join('\n');

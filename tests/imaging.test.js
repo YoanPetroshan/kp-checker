@@ -193,7 +193,7 @@ test('маркиране в текста: заглавието на образн
 test('контролно: 0 = липсва, 1 = само веднъж (control), 2 = ок', () => {
   const req = { label: 'ПКК', keys: ['ПКК'], count: 2, type: 'контролно', note: '' };
   const kp = { id: 'КП Т', days: '', requirements: [req] };
-  const one = 'Левкоцити (WBC) 1 Еритроцити (RBC) 2 Тромбоцити (PLT) 3';
+  const one = 'Левкоцити (WBC) 1 Еритроцити (RBC) 2 Хемоглобин (HGB) 3 Хематокрит (HCT) 4 Тромбоцити (PLT) 5 MCV 6 MCH 7 MCHC 8';
   const run = t => E.checkPathway(t, kp, data.dictionary, compiled);
   assert.equal(run('').results[0].status, 'missing');
   assert.equal(run(one).results[0].status, 'control');
@@ -202,16 +202,23 @@ test('контролно: 0 = липсва, 1 = само веднъж (control),
   assert.equal(run(one + ' ' + one).results[0].status, 'ok');
 });
 
-test('КП 90.1: контролни ПКК/CRP/АСАТ/АЛАТ/креатинин; Ехо корем и „Рентгенографско изследване“ вече не са отделни редове', () => {
-  const labels = KP['90.1'].requirements.map(r => r.label);
+test('КП 90.1: контролно ПКК ×2; CRP само „зависи от CRP“ ×2; креатинин/АСАТ/АЛАТ ×1 задължителни; Ехо корем, РФ и „Рентгенографско изследване“ не са отделни редове', () => {
+  const rs = KP['90.1'].requirements;
+  const labels = rs.map(r => r.label);
   assert.ok(!labels.includes('Ехо корем'));
   assert.ok(!labels.includes('Рентгенографско изследване'));
-  for (const l of ['ПКК', 'CRP', 'АСАТ', 'АЛАТ', 'Креатинин']) {
-    const r = KP['90.1'].requirements.find(x => x.label === l);
-    assert.equal(r.type, 'контролно', l);
-    assert.equal(r.count, 2, l);
+  assert.ok(!labels.includes('Ревматоиден фактор (РФ)'));
+  const pkk = rs.find(x => x.label === 'ПКК');
+  assert.equal(pkk.type, 'контролно');
+  assert.equal(pkk.count, 2);
+  for (const l of ['Креатинин', 'АСАТ', 'АЛАТ', 'Глюкоза']) {
+    const r = rs.find(x => x.label === l);
+    assert.equal(r.type, 'задължително', l);
+    assert.equal(r.count, 1, l);
   }
-  assert.equal(KP['90.1'].requirements.find(x => x.label === 'Глюкоза').type, 'задължително');
+  const crp = rs.find(x => x.keys.join() === 'CRP');
+  assert.equal(crp.dependsOnKeys.join(), 'CRP');
+  assert.equal(crp.count, 2);
 });
 
 test('и трите пътеки имат ред „Още 2 диагностични процедури“', () => {

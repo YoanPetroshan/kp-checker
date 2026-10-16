@@ -271,6 +271,28 @@
           else if (entry.mode === 'all') missingTerms.push(term);
         });
       });
+      if (req.group) {
+        // „@група“: поне N от ключовете на реда трябва да са намерени (всеки ключ = 1 процедура).
+        var groupFound = 0;
+        req.keys.forEach(function (key) {
+          var entry = dictionary[key] || { mode: 'any', terms: [] };
+          if (keyCount(entry, termCounts) > 0) groupFound += 1;
+        });
+        var gstatus = groupFound >= req.count ? 'ok' : groupFound > 0 ? 'partial' : 'missing';
+        results.push({
+          label: req.label,
+          keys: req.keys,
+          required: req.count,
+          found: groupFound,
+          type: req.type,
+          note: req.note || '',
+          manualCheck: !!req.manualCheck,
+          matchedTerms: matchedTerms,
+          missingTerms: [],
+          status: gstatus
+        });
+        return;
+      }
       if (req.imaging) {
         // „Още N диагностични процедури“: различни валидни образни изследвания + ключове от речника
         // (напр. урина), всяко ключово изследване е 1 процедура.

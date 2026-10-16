@@ -1,7 +1,7 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-10-13 12:08",
- "version": "2.0-sandbox",
+ "generatedAt": "2026-10-16 12:03",
+ "version": "2.1-sandbox",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -70,14 +70,6 @@ window.KP_DATA = {
    "mode": "any",
    "terms": [
     "Глюкоза - профил"
-   ]
-  },
-  "ПКК": {
-   "mode": "all",
-   "terms": [
-    "Левкоцити (WBC)",
-    "Еритроцити (RBC)",
-    "Тромбоцити (PLT)"
    ]
   },
   "ДКК": {
@@ -209,12 +201,6 @@ window.KP_DATA = {
     "Желязо"
    ]
   },
-  "ТЖСК": {
-   "mode": "any",
-   "terms": [
-    "UIBC-ненаситен (латентен) желязосвързващ капацитет"
-   ]
-  },
   "CRP": {
    "mode": "any",
    "terms": [
@@ -261,12 +247,6 @@ window.KP_DATA = {
    "mode": "any",
    "terms": [
     "APTT"
-   ]
-  },
-  "Тропонин": {
-   "mode": "any",
-   "terms": [
-    "Високочувствителен тропонин"
    ]
   },
   "Билирубин – общ": {
@@ -440,6 +420,63 @@ window.KP_DATA = {
     "Урина - левкоцити",
     "Посявка на урина"
    ]
+  },
+  "ПКК": {
+   "mode": "all",
+   "terms": [
+    "Левкоцити (WBC)",
+    "Еритроцити (RBC)",
+    "Хемоглобин (HGB)",
+    "Хематокрит (HCT)",
+    "Тромбоцити (PLT)",
+    "MCV",
+    "MCH",
+    "MCHC"
+   ]
+  },
+  "ТЖСК": {
+   "mode": "any",
+   "terms": [
+    "ЖСК"
+   ]
+  },
+  "eGFR": {
+   "mode": "any",
+   "terms": [
+    "eGFR"
+   ]
+  },
+  "Хемокултура": {
+   "mode": "any",
+   "terms": [
+    "Микробиологично изследване на хемокултура"
+   ]
+  },
+  "Урина": {
+   "mode": "all",
+   "terms": [
+    "pH - урина - тест-лента",
+    "Глюкоза - урина",
+    "Кетотела - урина - тест-лента",
+    "Уробилиноген - урина - тест-лента",
+    "Билирубин - урина",
+    "Кръв - урина",
+    "Урина - левкоцити"
+   ]
+  },
+  "Тропонин": {
+   "mode": "any",
+   "terms": [
+    "Високочувствителен тропонин I"
+   ]
+  },
+  "ЕКГ или Холтер": {
+   "mode": "any",
+   "terms": [
+    "ЕКГ",
+    "Холтер",
+    "холтер"
+   ]
   }
  },
  "pathways": [
@@ -572,7 +609,7 @@ window.KP_DATA = {
   },
   {
    "id": "КП 31 – ендокардит",
-   "days": "",
+   "days": "28 дни",
    "requirements": [
     {
      "label": "ЕхоКГ",
@@ -661,6 +698,28 @@ window.KP_DATA = {
      "note": "",
      "manualCheck": false,
      "dependsOnKeys": []
+    },
+    {
+     "label": "ЕКГ",
+     "keys": [
+      "ЕКГ"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Хемокултури (2 бр.)",
+     "keys": [
+      "Хемокултура"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
     }
    ]
   },
@@ -672,17 +731,6 @@ window.KP_DATA = {
      "label": "ЕхоКГ",
      "keys": [
       "ЕхоКГ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ЕКГ",
-     "keys": [
-      "ЕКГ"
      ],
      "count": 1,
      "type": "задължително",
@@ -727,6 +775,28 @@ window.KP_DATA = {
      "label": "Калий",
      "keys": [
       "Калий"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ЕКГ (или Холтер)",
+     "keys": [
+      "ЕКГ или Холтер"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "eGFR",
+     "keys": [
+      "eGFR"
      ],
      "count": 1,
      "type": "задължително",
@@ -1017,28 +1087,6 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "ПКК",
-     "keys": [
-      "ПКК"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ДКК",
-     "keys": [
-      "ДКК"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
      "label": "Глюкоза",
      "keys": [
       "Глюкоза"
@@ -1094,13 +1142,35 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "КАП",
+     "label": "ПКК (2 бр. – с контрола)",
+     "keys": [
+      "ПКК"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ДКК (2 бр. – с контрола)",
+     "keys": [
+      "ДКК"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "КГА (при показания)",
      "keys": [
       "КГА"
      ],
      "count": 1,
-     "type": "задължително",
-     "note": "Открива се по стойностите (pCO2, pO2 …), не по заглавен текст",
+     "type": "условно",
+     "note": "Само при показания (тежка пневмония)",
      "manualCheck": false,
      "dependsOnKeys": []
     }
@@ -1110,17 +1180,6 @@ window.KP_DATA = {
    "id": "КП 42 – Бронхиектазии",
    "days": "6 дни",
    "requirements": [
-    {
-     "label": "Рентгенография на бял дроб (2 бр.)",
-     "keys": [
-      "Рентгенография на бял дроб"
-     ],
-     "count": 2,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
     {
      "label": "Микробиология на храчка (2 бр.)",
      "keys": [
@@ -1144,22 +1203,33 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "ПКК",
+     "label": "Рентгенография на бял дроб (1 валидно; 2 = зелено)",
+     "keys": [
+      "Рентгенография на бял дроб"
+     ],
+     "count": 2,
+     "type": "контролно",
+     "note": "Контролна рентгенография – задължителна при абсцес",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "ПКК (2 бр. – с контрола)",
      "keys": [
       "ПКК"
      ],
-     "count": 1,
+     "count": 2,
      "type": "задължително",
      "note": "",
      "manualCheck": false,
      "dependsOnKeys": []
     },
     {
-     "label": "ДКК",
+     "label": "ДКК (2 бр. – с контрола)",
      "keys": [
       "ДКК"
      ],
-     "count": 1,
+     "count": 2,
      "type": "задължително",
      "note": "",
      "manualCheck": false,
@@ -1183,31 +1253,20 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "СУЕ",
+     "label": "КГА + контролен КГА",
      "keys": [
-      "СУЕ"
+      "КГА"
      ],
-     "count": 1,
+     "count": 2,
      "type": "задължително",
-     "note": "",
-     "manualCheck": false,
+     "note": "Контролен КГА 60 мин след започване на кислородна терапия – проверете часа ръчно",
+     "manualCheck": true,
      "dependsOnKeys": []
     },
     {
      "label": "ПКК",
      "keys": [
       "ПКК"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ДКК",
-     "keys": [
-      "ДКК"
      ],
      "count": 1,
      "type": "задължително",
@@ -1282,14 +1341,35 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "КАП + контролен КАП",
+     "label": "Урина",
      "keys": [
-      "КГА"
+      "Урина"
      ],
-     "count": 2,
+     "count": 1,
      "type": "задължително",
-     "note": "Трябва да е до 1 час след първия",
-     "manualCheck": true,
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Третата диагностична – една от",
+     "keys": [
+      "Микробиология на храчка",
+      "СУЕ",
+      "ДКК",
+      "ПКК",
+      "Глюкоза",
+      "Креатинин",
+      "Натрий",
+      "Калий",
+      "Калций",
+      "Фосфор",
+      "Урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "Третата основна диагностична процедура по избор от списъка",
+     "manualCheck": false,
      "dependsOnKeys": []
     }
    ]
@@ -1420,9 +1500,31 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Албумин в урина",
+     "label": "ДКК",
      "keys": [
-      "Албумин в урина"
+      "ДКК"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Урина",
+     "keys": [
+      "Урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Ехо корем",
+     "keys": [
+      "Ехо корем"
      ],
      "count": 1,
      "type": "задължително",
@@ -1436,17 +1538,6 @@ window.KP_DATA = {
    "id": "КП 71 – Дебело черво",
    "days": "3 дни",
    "requirements": [
-    {
-     "label": "Урокултура",
-     "keys": [
-      "Урокултура"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "Трябва да е до 48 часа",
-     "manualCheck": true,
-     "dependsOnKeys": []
-    },
     {
      "label": "ФКС",
      "keys": [
@@ -1503,9 +1594,31 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Урина – седимент",
+     "label": "ДКК",
      "keys": [
-      "Урина – седимент"
+      "ДКК"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Урина",
+     "keys": [
+      "Урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Ехо корем",
+     "keys": [
+      "Ехо корем"
      ],
      "count": 1,
      "type": "задължително",
@@ -1870,13 +1983,24 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Общ белтък в урина",
+     "label": "Урина",
      "keys": [
-      "Общ белтък в урина"
+      "Урина"
      ],
      "count": 1,
      "type": "задължително",
      "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Пета диагностична – една от",
+     "keys": [
+      "ФГС"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "Една от: ендоскопия, ендоскопски УЗ, КТ/МРТ корем, контрастна рентгенография. Засега е разпознат само ФГС – останалите (ключове) предстоят",
      "manualCheck": false,
      "dependsOnKeys": []
     }
@@ -2077,6 +2201,28 @@ window.KP_DATA = {
      "label": "Урина – седимент",
      "keys": [
       "Урина – седимент"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Урина",
+     "keys": [
+      "Урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Албумин в урина",
+     "keys": [
+      "Албумин в урина"
      ],
      "count": 1,
      "type": "задължително",
@@ -2306,53 +2452,9 @@ window.KP_DATA = {
    "days": "3 дни",
    "requirements": [
     {
-     "label": "Рентгенография на бял дроб",
-     "keys": [
-      "Рентгенография на бял дроб"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Ехо корем",
-     "keys": [
-      "Ехо корем"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ЕКГ",
-     "keys": [
-      "ЕКГ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
      "label": "КЗП",
      "keys": [
       "КЗП"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ПКК",
-     "keys": [
-      "ПКК"
      ],
      "count": 1,
      "type": "задължително",
@@ -2471,10 +2573,18 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Изследване на урина",
+     "label": "Последна кръвна захар <12",
+     "keys": [],
+     "count": 1,
+     "type": "задължително",
+     "note": "Изисква ръчна проверка",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Урина",
      "keys": [
-      "Урина – седимент",
-      "Специфично тегло на урина"
+      "Урина"
      ],
      "count": 1,
      "type": "задължително",
@@ -2483,13 +2593,40 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Последна кръвна захар <12",
-     "keys": [],
+     "label": "Албумин в урина",
+     "keys": [
+      "Албумин в урина"
+     ],
      "count": 1,
      "type": "задължително",
-     "note": "Изисква ръчна проверка",
+     "note": "",
      "manualCheck": false,
      "dependsOnKeys": []
+    },
+    {
+     "label": "Общ белтък в урина",
+     "keys": [
+      "Общ белтък в урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Още 2 диагностични – поне 2 от: рентген / ехо корем / ЕКГ",
+     "keys": [
+      "Рентгенография на бял дроб",
+      "Ехо корем",
+      "ЕКГ"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "Другите диагностични от списъка (ЕМГ, ОГТТ, глюкагонов тест и др.) още не се разпознават",
+     "manualCheck": false,
+     "dependsOnKeys": [],
+     "group": true
     }
    ]
   },
@@ -2498,20 +2635,20 @@ window.KP_DATA = {
    "days": "3 дни",
    "requirements": [
     {
-     "label": "Ехо корем",
+     "label": "Урокултура",
      "keys": [
-      "Ехо корем"
+      "Урокултура"
      ],
      "count": 1,
      "type": "задължително",
-     "note": "",
-     "manualCheck": false,
+     "note": "Трябва да е до 48 часа",
+     "manualCheck": true,
      "dependsOnKeys": []
     },
     {
-     "label": "СУЕ",
+     "label": "Урина – седимент",
      "keys": [
-      "СУЕ"
+      "Урина – седимент"
      ],
      "count": 1,
      "type": "задължително",
@@ -2553,73 +2690,6 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Креатинин",
-     "keys": [
-      "Креатинин"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "CRP",
-     "keys": [
-      "CRP"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Урина – седимент",
-     "keys": [
-      "Урина – седимент"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Урокултура",
-     "keys": [
-      "Урокултура"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "Трябва да е до 48 часа",
-     "manualCheck": true,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Контролно ПКК",
-     "keys": [
-      "ПКК"
-     ],
-     "count": 2,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Контролна урина",
-     "keys": [
-      "Урина – седимент",
-      "Специфично тегло на урина"
-     ],
-     "count": 2,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
      "label": "Контролна урокултура",
      "keys": [
       "Урокултура"
@@ -2629,6 +2699,63 @@ window.KP_DATA = {
      "note": "Контрола само при положителен резултат",
      "manualCheck": false,
      "dependsOnKeys": []
+    },
+    {
+     "label": "Глюкоза в урина",
+     "keys": [
+      "Глюкоза в урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Общ белтък в урина",
+     "keys": [
+      "Общ белтък в урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролно ПКК (2 бр.)",
+     "keys": [
+      "ПКК"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "Контрола до края на престоя (алгоритъм)",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролен седимент (2 бр.)",
+     "keys": [
+      "Урина – седимент"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "Контрола до края на престоя (алгоритъм)",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролно CRP (ако има CRP)",
+     "keys": [
+      "CRP"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "CRP не е задължително, но ако има – трябва и контролно",
+     "manualCheck": false,
+     "dependsOnKeys": [
+      "CRP"
+     ]
     }
    ]
   },
@@ -2640,17 +2767,6 @@ window.KP_DATA = {
      "label": "Ехо корем",
      "keys": [
       "Ехо корем"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "СУЕ",
-     "keys": [
-      "СУЕ"
      ],
      "count": 1,
      "type": "задължително",
@@ -2857,6 +2973,17 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
+     "label": "Урина",
+     "keys": [
+      "Урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
      "label": "Урина – седимент",
      "keys": [
       "Урина – седимент"
@@ -2868,13 +2995,46 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Урокултура",
+     "label": "Общ белтък в урина",
      "keys": [
-      "Урокултура"
+      "Общ белтък в урина"
      ],
      "count": 1,
      "type": "задължително",
      "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Специфично тегло на урина",
+     "keys": [
+      "Специфично тегло на урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролно ПКК (2 бр.)",
+     "keys": [
+      "ПКК"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "Контрола до края на престоя (алгоритъм)",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролен седимент (2 бр.)",
+     "keys": [
+      "Урина – седимент"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "Контрола до края на престоя (алгоритъм)",
      "manualCheck": false,
      "dependsOnKeys": []
     }
@@ -2884,28 +3044,6 @@ window.KP_DATA = {
    "id": "КП 88 – ХБН",
    "days": "3 дни",
    "requirements": [
-    {
-     "label": "Ехо корем",
-     "keys": [
-      "Ехо корем"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "СУЕ",
-     "keys": [
-      "СУЕ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
     {
      "label": "ПКК",
      "keys": [
@@ -2921,28 +3059,6 @@ window.KP_DATA = {
      "label": "ДКК",
      "keys": [
       "ДКК"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "АСАТ",
-     "keys": [
-      "АСАТ"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "АЛАТ",
-     "keys": [
-      "АЛАТ"
      ],
      "count": 1,
      "type": "задължително",
@@ -2976,17 +3092,6 @@ window.KP_DATA = {
      "label": "Калий",
      "keys": [
       "Калий"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Хлориди",
-     "keys": [
-      "Хлориди"
      ],
      "count": 1,
      "type": "задължително",
@@ -3050,28 +3155,6 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Холестерол",
-     "keys": [
-      "Холестерол"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Триглицериди (ТГ/ТГЦ)",
-     "keys": [
-      "Триглицериди (ТГ/ТГЦ)"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
      "label": "Желязо (Fe)",
      "keys": [
       "Желязо (Fe)"
@@ -3105,13 +3188,47 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Урокултура",
+     "label": "Общ белтък в урина",
      "keys": [
-      "Урокултура"
+      "Общ белтък в урина"
      ],
      "count": 1,
      "type": "задължително",
      "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Образно – една от",
+     "keys": [
+      "Ехо корем",
+      "Рентгенография на бял дроб"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "Една от трите диагностични е задължително образно (УЗ/рентген). Рентген и УЗ на пикочни пътища – ключове предстоят",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролно ПКК (2 бр.)",
+     "keys": [
+      "ПКК"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "Контрола до края на престоя (алгоритъм)",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролен седимент (2 бр.)",
+     "keys": [
+      "Урина – седимент"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "Контрола до края на престоя (алгоритъм)",
      "manualCheck": false,
      "dependsOnKeys": []
     }
@@ -3210,39 +3327,6 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Ревматоиден фактор (РФ)",
-     "keys": [
-      "Ревматоиден фактор (РФ)"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Фибриноген",
-     "keys": [
-      "Фибриноген"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ANA",
-     "keys": [
-      "ANA"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
      "label": "Още 2 диагностични процедури",
      "keys": [
       "Урина (процедура)"
@@ -3253,6 +3337,30 @@ window.KP_DATA = {
      "manualCheck": false,
      "dependsOnKeys": [],
      "imaging": true
+    },
+    {
+     "label": "Контролно ПКК (2 бр.)",
+     "keys": [
+      "ПКК"
+     ],
+     "count": 2,
+     "type": "контролно",
+     "note": "Ако е патологично променено, се изисква контрола",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролно CRP (ако има CRP)",
+     "keys": [
+      "CRP"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "CRP не е задължително, но ако има – трябва и контролно",
+     "manualCheck": false,
+     "dependsOnKeys": [
+      "CRP"
+     ]
     }
    ]
   },
@@ -3298,9 +3406,9 @@ window.KP_DATA = {
      "keys": [
       "Креатинин"
      ],
-     "count": 2,
-     "type": "контролно",
-     "note": "Ако е патологично променено, се изисква контрола",
+     "count": 1,
+     "type": "задължително",
+     "note": "",
      "manualCheck": false,
      "dependsOnKeys": []
     },
@@ -3309,9 +3417,9 @@ window.KP_DATA = {
      "keys": [
       "АСАТ"
      ],
-     "count": 2,
-     "type": "контролно",
-     "note": "Ако е патологично променено, се изисква контрола",
+     "count": 1,
+     "type": "задължително",
+     "note": "",
      "manualCheck": false,
      "dependsOnKeys": []
     },
@@ -3320,33 +3428,24 @@ window.KP_DATA = {
      "keys": [
       "АЛАТ"
      ],
-     "count": 2,
-     "type": "контролно",
-     "note": "Ако е патологично променено, се изисква контрола",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "CRP",
-     "keys": [
-      "CRP"
-     ],
-     "count": 2,
-     "type": "контролно",
-     "note": "Ако е патологично променено, се изисква контрола",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "Ревматоиден фактор (РФ)",
-     "keys": [
-      "Ревматоиден фактор (РФ)"
-     ],
      "count": 1,
      "type": "задължително",
      "note": "",
      "manualCheck": false,
      "dependsOnKeys": []
+    },
+    {
+     "label": "Контролно CRP (ако има CRP)",
+     "keys": [
+      "CRP"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "CRP не е задължително, но ако има – трябва и контролно",
+     "manualCheck": false,
+     "dependsOnKeys": [
+      "CRP"
+     ]
     },
     {
      "label": "Още 2 диагностични процедури",
@@ -3364,28 +3463,6 @@ window.KP_DATA = {
    "id": "КП 91 – Артрози",
    "days": "2 дни",
    "requirements": [
-    {
-     "label": "ПКК",
-     "keys": [
-      "ПКК"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "ДКК",
-     "keys": [
-      "ДКК"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
     {
      "label": "Глюкоза",
      "keys": [
@@ -3431,28 +3508,6 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Ревматоиден фактор (РФ)",
-     "keys": [
-      "Ревматоиден фактор (РФ)"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
-     "label": "AST",
-     "keys": [
-      "AST"
-     ],
-     "count": 1,
-     "type": "задължително",
-     "note": "Точното изписване в програмата не е потвърдено – провери и коригирай при нужда",
-     "manualCheck": false,
-     "dependsOnKeys": []
-    },
-    {
      "label": "Още 2 диагностични процедури",
      "keys": [],
      "count": 2,
@@ -3461,6 +3516,30 @@ window.KP_DATA = {
      "manualCheck": false,
      "dependsOnKeys": [],
      "imaging": true
+    },
+    {
+     "label": "ПКК – контрола (2 бр.)",
+     "keys": [
+      "ПКК"
+     ],
+     "count": 2,
+     "type": "контролно",
+     "note": "Ако е патологично променено, се изисква контрола",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Контролно CRP (ако има CRP)",
+     "keys": [
+      "CRP"
+     ],
+     "count": 2,
+     "type": "задължително",
+     "note": "CRP не е задължително, но ако има – трябва и контролно",
+     "manualCheck": false,
+     "dependsOnKeys": [
+      "CRP"
+     ]
     }
    ]
   }
