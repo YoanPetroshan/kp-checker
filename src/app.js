@@ -44,6 +44,20 @@
   var VERDICT_ICON = { ok: '✔', no: '✘', check: '?' };
   var VERDICT_TEXT = { ok: 'брои се', no: 'не се брои', check: 'проверете ръчно' };
 
+  var themeSelect = document.getElementById('theme-select');
+  (function initTheme() {
+    var saved = '';
+    try { saved = localStorage.getItem('kp-theme') || ''; } catch (e) { /* private mode – игнорира се */ }
+    if (!/^(teal|indigo|dark)$/.test(saved)) saved = '';
+    themeSelect.value = saved;
+  })();
+  themeSelect.addEventListener('change', function () {
+    var v = themeSelect.value;
+    if (v) document.documentElement.setAttribute('data-theme', v);
+    else document.documentElement.removeAttribute('data-theme');
+    try { localStorage.setItem('kp-theme', v); } catch (e) { /* private mode – игнорира се */ }
+  });
+
   var dataInfo = document.getElementById('data-info');
   dataInfo.textContent = 'Version ' + (data.version || '?');
   dataInfo.title = 'Настройки от ' + data.generatedAt;

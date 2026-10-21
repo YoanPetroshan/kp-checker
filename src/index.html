@@ -5,12 +5,21 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Проверка на КП</title>
+<script>try{var t=localStorage.getItem("kp-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <style>/*__STYLES__*/</style>
 </head>
 <body>
 <header>
   <h1>Проверка на клинична пътека</h1>
-  <span id="data-info"></span>
+  <div class="hdr-right">
+    <select id="theme-select" aria-label="Тема" title="Цветова тема">
+      <option value="">Класическа</option>
+      <option value="teal">Тюркоаз</option>
+      <option value="indigo">Индиго</option>
+      <option value="dark">Тъмна</option>
+    </select>
+    <span id="data-info"></span>
+  </div>
 </header>
 <main>
   <div class="left">
