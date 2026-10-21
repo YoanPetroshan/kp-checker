@@ -272,7 +272,7 @@
   var cpOut = document.getElementById('cp-out');
 
   function updateChildPugh() {
-    var r = engine.childPugh(num(cpBili), num(cpAlb), num(cpInr), num(cpAsc), num(cpEnc));
+    var r = engine.childPughFromPoints(num(cpBili), num(cpAlb), num(cpInr), num(cpAsc), num(cpEnc));
     if (r.missing) {
       cpOut.textContent = 'Липсва: ' + r.missing.join(', ') + '.';
     } else {
@@ -280,23 +280,30 @@
     }
   }
 
-  // Билирубин, албумин и INR се взимат от текста (последни стойности); асцит и
-  // енцефалопатия се избират ръчно. Всички полета остават редактируеми.
+  // Билирубин, албумин и INR: от текста се взема последната стойност и се избира
+  // съответната категория в менюто. Асцит и енцефалопатия се избират ръчно. Всичко може да се сменя.
   function fillChildPugh(text) {
     var l = engine.childPughLabs(text);
     var from = [], absent = [];
-    [['билирубин', cpBili, l.bili], ['албумин', cpAlb, l.albumin], ['INR', cpInr, l.inr]].forEach(function (x) {
-      if (x[2]) { x[1].value = String(Math.round(x[2].value * 100) / 100); from.push(x[0] + ' ' + x[2].text); }
-      else absent.push(x[0]);
+    [['билирубин', cpBili, l.bili, engine.cpBiliPoints, 'µmol/L'],
+     ['албумин', cpAlb, l.albumin, engine.cpAlbuminPoints, 'g/L'],
+     ['INR', cpInr, l.inr, engine.cpInrPoints, '']].forEach(function (x) {
+      var pts = x[2] ? x[3](x[2].value) : null;
+      if (pts) {
+        x[1].value = String(pts);
+        from.push(x[0] + ' ' + x[2].text + ' → ' + x[1].options[x[1].selectedIndex].text);
+      } else {
+        absent.push(x[0]);
+      }
     });
     var parts = [];
     if (from.length) parts.push('Взето от текста (последно): ' + from.join('; '));
-    if (absent.length) parts.push('Не са намерени: ' + absent.join(', ') + ' – въведете ръчно');
+    if (absent.length) parts.push('Не са намерени: ' + absent.join(', ') + ' – изберете ръчно');
     cpSrc.textContent = parts.join('. ');
     updateChildPugh();
   }
 
-  [cpBili, cpAlb, cpInr].forEach(function (i) { i.addEventListener('input', function () { cpSrc.textContent = ''; updateChildPugh(); }); });
+  [cpBili, cpAlb, cpInr].forEach(function (i) { i.addEventListener('change', function () { cpSrc.textContent = ''; updateChildPugh(); }); });
   cpAsc.addEventListener('change', updateChildPugh);
   cpEnc.addEventListener('change', updateChildPugh);
 

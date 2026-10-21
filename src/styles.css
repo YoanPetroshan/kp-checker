@@ -80,3 +80,6 @@ mark { background: #ffe27a; border-radius: 2px; }
 .imaging-list .img-ok .img-icon { color: var(--ok); }
 .imaging-list .img-no { color: var(--bad); } .imaging-list .img-no .img-icon { color: var(--bad); }
 .imaging-list .img-check { color: var(--warn); } .imaging-list .img-check .img-icon { color: var(--warn); }
+.calc-row + .calc-row { margin-top: 10px; }
+.calc-row.cols3 label, .calc-row.cols2 label { flex: 1 1 0; min-width: 0; }
+.calc-row select { text-overflow: ellipsis; }

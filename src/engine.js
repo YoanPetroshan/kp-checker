@@ -514,22 +514,26 @@
     };
   }
 
-  // Child-Pugh: сбор на точки (билирубин, албумин, INR, асцит, енцефалопатия). ascites и
-  // encephalopathy са 1 (няма), 2 (лек / степен 1–2) или 3 (умерен / степен 3–4).
+  // Точки (1–3) за всеки лабораторен показател по стойност; границите са по mdcalc.
+  function cpBiliPoints(v) { return !(v > 0) ? null : v < 34.2 ? 1 : v <= 51.3 ? 2 : 3; }
+  function cpAlbuminPoints(v) { return !(v > 0) ? null : v > 35 ? 1 : v >= 28 ? 2 : 3; }
+  function cpInrPoints(v) { return !(v > 0) ? null : v < 1.7 ? 1 : v <= 2.3 ? 2 : 3; }
+
+  // Child-Pugh: сбор на 5 точкови стойности (всяка 1, 2 или 3): билирубин, албумин, INR,
+  // асцит (няма / лек / умерен), енцефалопатия (няма / степен 1–2 / степен 3–4).
   // Клас: 5–6 = A, 7–9 = B, 10–15 = C. Ако нещо липсва – връща { missing: [...] }.
-  function childPugh(bili, albumin, inr, ascites, enceph) {
+  function childPughFromPoints(pb, pa, pi, asc, enc) {
+    var names = ['билирубин', 'албумин', 'INR', 'асцит', 'енцефалопатия'];
+    var pts = [pb, pa, pi, asc, enc];
     var missing = [];
-    if (!(bili > 0)) missing.push('билирубин');
-    if (!(albumin > 0)) missing.push('албумин');
-    if (!(inr > 0)) missing.push('INR');
-    if (!(ascites >= 1 && ascites <= 3)) missing.push('асцит');
-    if (!(enceph >= 1 && enceph <= 3)) missing.push('енцефалопатия');
+    pts.forEach(function (p, i) { if (!(p >= 1 && p <= 3)) missing.push(names[i]); });
     if (missing.length) return { missing: missing };
-    var pb = bili < 34.2 ? 1 : bili <= 51.3 ? 2 : 3;
-    var pa = albumin > 35 ? 1 : albumin >= 28 ? 2 : 3;
-    var pi = inr < 1.7 ? 1 : inr <= 2.3 ? 2 : 3;
-    var score = pb + pa + pi + ascites + enceph;
+    var score = pts[0] + pts[1] + pts[2] + pts[3] + pts[4];
     return { score: score, cls: score <= 6 ? 'A' : score <= 9 ? 'B' : 'C' };
+  }
+
+  function childPugh(bili, albumin, inr, ascites, enceph) {
+    return childPughFromPoints(cpBiliPoints(bili), cpAlbuminPoints(albumin), cpInrPoints(inr), ascites, enceph);
   }
 
   function bmi(kg, cm) {
@@ -550,6 +554,10 @@
     lastGlucose: lastGlucose,
     childPughLabs: childPughLabs,
     childPugh: childPugh,
+    childPughFromPoints: childPughFromPoints,
+    cpBiliPoints: cpBiliPoints,
+    cpAlbuminPoints: cpAlbuminPoints,
+    cpInrPoints: cpInrPoints,
     bmi: bmi
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

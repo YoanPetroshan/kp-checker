@@ -40,12 +40,14 @@
     </div>
     <div class="calc-box">
       <h3>Child-Pugh <span class="formula">(сбор на точките)</span></h3>
-      <div class="calc-row">
-        <label>Билирубин общ (µmol/L)<input id="cp-bili" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label>Албумин (g/L)<input id="cp-alb" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label>INR<input id="cp-inr" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label>Асцит<select id="cp-asc"><option value="">—</option><option value="1">Няма</option><option value="2">Лек</option><option value="3">Умерен</option></select></label>
-        <label>Енцефалопатия<select id="cp-enc"><option value="">—</option><option value="1">Няма</option><option value="2">Степен 1–2</option><option value="3">Степен 3–4</option></select></label>
+      <div class="calc-row cols3">
+        <label>Билирубин общ<select id="cp-bili"><option value="">—</option><option value="1">&lt;34,2 µmol/L (1 т.)</option><option value="2">34,2–51,3 µmol/L (2 т.)</option><option value="3">&gt;51,3 µmol/L (3 т.)</option></select></label>
+        <label>Албумин<select id="cp-alb"><option value="">—</option><option value="1">&gt;35 g/L (1 т.)</option><option value="2">28–35 g/L (2 т.)</option><option value="3">&lt;28 g/L (3 т.)</option></select></label>
+        <label>INR<select id="cp-inr"><option value="">—</option><option value="1">&lt;1,7 (1 т.)</option><option value="2">1,7–2,3 (2 т.)</option><option value="3">&gt;2,3 (3 т.)</option></select></label>
+      </div>
+      <div class="calc-row cols2">
+        <label>Асцит<select id="cp-asc"><option value="">—</option><option value="1">Няма (1 т.)</option><option value="2">Лек (2 т.)</option><option value="3">Умерен (3 т.)</option></select></label>
+        <label>Енцефалопатия<select id="cp-enc"><option value="">—</option><option value="1">Няма (1 т.)</option><option value="2">Степен 1–2 (2 т.)</option><option value="3">Степен 3–4 (3 т.)</option></select></label>
       </div>
       <p class="calc-src" id="cp-src"></p>
       <p class="calc-result" id="cp-out">Попълнете всички полета.</p>

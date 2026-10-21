@@ -261,3 +261,20 @@ test('Child-Pugh: липсващи полета не дават клас', () =>
   assert.deepEqual(E.childPugh(10, 40, 1.1, NaN, NaN).missing, ['асцит', 'енцефалопатия']);
   assert.deepEqual(E.childPugh(NaN, 40, 1.1, 1, 1).missing, ['билирубин']);
 });
+
+test('Child-Pugh: категория по стойност и сбор от избрани точки', () => {
+  assert.equal(E.cpBiliPoints(32.2), 1);
+  assert.equal(E.cpBiliPoints(34.2), 2);
+  assert.equal(E.cpBiliPoints(51.3), 2);
+  assert.equal(E.cpBiliPoints(51.4), 3);
+  assert.equal(E.cpAlbuminPoints(35), 2);
+  assert.equal(E.cpAlbuminPoints(35.1), 1);
+  assert.equal(E.cpAlbuminPoints(27.9), 3);
+  assert.equal(E.cpInrPoints(1.69), 1);
+  assert.equal(E.cpInrPoints(2.3), 2);
+  assert.equal(E.cpInrPoints(2.31), 3);
+  assert.equal(E.cpBiliPoints(null), null);
+  assert.deepEqual(E.childPughFromPoints(1, 2, 1, 3, 1), { score: 8, cls: 'B' });
+  assert.deepEqual(E.childPughFromPoints(3, 3, 3, 3, 3), { score: 15, cls: 'C' });
+  assert.deepEqual(E.childPughFromPoints(1, 1, 1, null, 2).missing, ['асцит']);
+});
