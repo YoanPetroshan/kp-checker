@@ -48,7 +48,7 @@
   (function initTheme() {
     var saved = '';
     try { saved = localStorage.getItem('kp-theme') || ''; } catch (e) { /* private mode – игнорира се */ }
-    if (!/^(teal|indigo|dark)$/.test(saved)) saved = '';
+    if (!/^(teal|indigo|graphite|sand|dark)$/.test(saved)) saved = '';
     themeSelect.value = saved;
   })();
   themeSelect.addEventListener('change', function () {
