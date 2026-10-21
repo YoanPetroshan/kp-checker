@@ -494,6 +494,44 @@
     return { value: Math.round(v), stage: stage };
   }
 
+  // Последна стойност по шаблон (най-долу в текста = най-нова). Групи: 1 = число, 2 = мерна единица.
+  function lastMatch(text, re) {
+    var m, last = null;
+    while ((m = re.exec(text)) !== null) last = m;
+    return last;
+  }
+  function toNum(s) { return parseFloat(String(s).replace(',', '.')); }
+
+  // Лабораторни стойности за Child-Pugh: { bili (µmol/L), albumin (g/L), inr } – липсващите са null.
+  function childPughLabs(text) {
+    var b = lastMatch(text, /Билирубин\s*[-–]\s*общ\s*-\s*(\d+(?:[.,]\d+)?)\s*(umol\/L|µmol\/L|μmol\/L|mg\/dL)?/g);
+    var a = lastMatch(text, /Албумин(?:\s*-\s*серум)?\s*-\s*(\d+(?:[.,]\d+)?)\s*(g\/L|g\/dL)?/g);
+    var i = lastMatch(text, /INR\s*-\s*(\d+(?:[.,]\d+)?)/g);
+    return {
+      bili: b ? { value: toNum(b[1]) * (b[2] === 'mg/dL' ? 17.1 : 1), text: b[1] + ' ' + (b[2] || 'umol/L') } : null,
+      albumin: a ? { value: toNum(a[1]) * (a[2] === 'g/dL' ? 10 : 1), text: a[1] + ' ' + (a[2] || 'g/L') } : null,
+      inr: i ? { value: toNum(i[1]), text: i[1] } : null
+    };
+  }
+
+  // Child-Pugh: сбор на точки (билирубин, албумин, INR, асцит, енцефалопатия). ascites и
+  // encephalopathy са 1 (няма), 2 (лек / степен 1–2) или 3 (умерен / степен 3–4).
+  // Клас: 5–6 = A, 7–9 = B, 10–15 = C. Ако нещо липсва – връща { missing: [...] }.
+  function childPugh(bili, albumin, inr, ascites, enceph) {
+    var missing = [];
+    if (!(bili > 0)) missing.push('билирубин');
+    if (!(albumin > 0)) missing.push('албумин');
+    if (!(inr > 0)) missing.push('INR');
+    if (!(ascites >= 1 && ascites <= 3)) missing.push('асцит');
+    if (!(enceph >= 1 && enceph <= 3)) missing.push('енцефалопатия');
+    if (missing.length) return { missing: missing };
+    var pb = bili < 34.2 ? 1 : bili <= 51.3 ? 2 : 3;
+    var pa = albumin > 35 ? 1 : albumin >= 28 ? 2 : 3;
+    var pi = inr < 1.7 ? 1 : inr <= 2.3 ? 2 : 3;
+    var score = pb + pa + pi + ascites + enceph;
+    return { score: score, cls: score <= 6 ? 'A' : score <= 9 ? 'B' : 'C' };
+  }
+
   function bmi(kg, cm) {
     if (!(kg > 0) || !(cm > 0)) return null;
     var v = kg / Math.pow(cm / 100, 2);
@@ -510,6 +548,8 @@
     lastCreatinine: lastCreatinine,
     egfr: egfr,
     lastGlucose: lastGlucose,
+    childPughLabs: childPughLabs,
+    childPugh: childPugh,
     bmi: bmi
   };
   if (typeof module === 'object' && module.exports) module.exports = api;

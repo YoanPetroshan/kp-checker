@@ -39,6 +39,18 @@
       <p class="calc-result" id="egfr-out">Въведете възраст и пол.</p>
     </div>
     <div class="calc-box">
+      <h3>Child-Pugh <span class="formula">(сбор на точките)</span></h3>
+      <div class="calc-row">
+        <label>Билирубин общ (µmol/L)<input id="cp-bili" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Албумин (g/L)<input id="cp-alb" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>INR<input id="cp-inr" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Асцит<select id="cp-asc"><option value="">—</option><option value="1">Няма</option><option value="2">Лек</option><option value="3">Умерен</option></select></label>
+        <label>Енцефалопатия<select id="cp-enc"><option value="">—</option><option value="1">Няма</option><option value="2">Степен 1–2</option><option value="3">Степен 3–4</option></select></label>
+      </div>
+      <p class="calc-src" id="cp-src"></p>
+      <p class="calc-result" id="cp-out">Попълнете всички полета.</p>
+    </div>
+    <div class="calc-box">
       <h3>BMI <span class="formula">(тегло ÷ височина²)</span></h3>
       <div class="calc-row">
         <label>Тегло (kg)<input id="bmi-kg" type="number" min="0" step="any" inputmode="decimal"></label>

@@ -233,3 +233,31 @@ test('глюкоза <12: ок под 12, червено при 12 и повеч
   assert.equal(run('нищо').status, 'missing');
   assert.ok(run('Глюкоза - 6.0 mmol/L').valueNote.includes('6.0 mmol/L'));
 });
+
+test('Child-Pugh: стойности от текста (последни; урината не се бърка)', () => {
+  const t = 'Билирубин-общ - 9.0 umol/L; Албумин - серум - 30.0 g/L; INR - 1.2 {INR}; Албумин в урина - 71.8 mg/L; ' +
+    'Протромбиново време INR - 1.14 {INR}; Билирубин-общ - 40.5 umol/L; Албумин - серум - 34.3 g/L';
+  const l = E.childPughLabs(t);
+  assert.equal(l.bili.value, 40.5);
+  assert.equal(l.albumin.value, 34.3);
+  assert.equal(l.inr.value, 1.14);
+  const none = E.childPughLabs('Албумин в урина - 71.8 mg/L; Билирубин - урина - Neg');
+  assert.equal(none.bili, null);
+  assert.equal(none.albumin, null);
+  assert.equal(none.inr, null);
+});
+
+test('Child-Pugh: точки, граници и класове', () => {
+  assert.deepEqual(E.childPugh(10, 40, 1.1, 1, 1), { score: 5, cls: 'A' });
+  assert.deepEqual(E.childPugh(10, 40, 1.1, 2, 1), { score: 6, cls: 'A' });
+  assert.deepEqual(E.childPugh(34.2, 35, 1.7, 1, 1), { score: 8, cls: 'B' });   // 2+2+2+1+1
+  assert.deepEqual(E.childPugh(51.3, 28, 2.3, 1, 1), { score: 8, cls: 'B' });   // горни граници на 2 т.
+  assert.deepEqual(E.childPugh(10, 30, 1.8, 2, 2), { score: 9, cls: 'B' });     // 1+2+2+2+2
+  assert.deepEqual(E.childPugh(60, 30, 1.8, 2, 2), { score: 11, cls: 'C' });    // 3+2+2+2+2
+  assert.deepEqual(E.childPugh(51.4, 27.9, 2.4, 3, 3), { score: 15, cls: 'C' });
+});
+
+test('Child-Pugh: липсващи полета не дават клас', () => {
+  assert.deepEqual(E.childPugh(10, 40, 1.1, NaN, NaN).missing, ['асцит', 'енцефалопатия']);
+  assert.deepEqual(E.childPugh(NaN, 40, 1.1, 1, 1).missing, ['билирубин']);
+});

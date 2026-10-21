@@ -252,6 +252,7 @@
       egfrSrc.textContent = 'Креатинин не е намерен в текста – въведете ръчно.';
     }
     updateEgfr();
+    fillChildPugh(text);
   }
 
   crIn.addEventListener('input', function () { egfrSrc.textContent = ''; updateEgfr(); });
@@ -260,6 +261,44 @@
   raceIn.addEventListener('change', updateEgfr);
   kgIn.addEventListener('input', updateBmi);
   cmIn.addEventListener('input', updateBmi);
+
+  // ---- Child-Pugh ----
+  var cpBili = document.getElementById('cp-bili');
+  var cpAlb = document.getElementById('cp-alb');
+  var cpInr = document.getElementById('cp-inr');
+  var cpAsc = document.getElementById('cp-asc');
+  var cpEnc = document.getElementById('cp-enc');
+  var cpSrc = document.getElementById('cp-src');
+  var cpOut = document.getElementById('cp-out');
+
+  function updateChildPugh() {
+    var r = engine.childPugh(num(cpBili), num(cpAlb), num(cpInr), num(cpAsc), num(cpEnc));
+    if (r.missing) {
+      cpOut.textContent = 'Липсва: ' + r.missing.join(', ') + '.';
+    } else {
+      cpOut.textContent = 'Child-Pugh = ' + r.score + ' т. (клас ' + r.cls + ')';
+    }
+  }
+
+  // Билирубин, албумин и INR се взимат от текста (последни стойности); асцит и
+  // енцефалопатия се избират ръчно. Всички полета остават редактируеми.
+  function fillChildPugh(text) {
+    var l = engine.childPughLabs(text);
+    var from = [], absent = [];
+    [['билирубин', cpBili, l.bili], ['албумин', cpAlb, l.albumin], ['INR', cpInr, l.inr]].forEach(function (x) {
+      if (x[2]) { x[1].value = String(Math.round(x[2].value * 100) / 100); from.push(x[0] + ' ' + x[2].text); }
+      else absent.push(x[0]);
+    });
+    var parts = [];
+    if (from.length) parts.push('Взето от текста (последно): ' + from.join('; '));
+    if (absent.length) parts.push('Не са намерени: ' + absent.join(', ') + ' – въведете ръчно');
+    cpSrc.textContent = parts.join('. ');
+    updateChildPugh();
+  }
+
+  [cpBili, cpAlb, cpInr].forEach(function (i) { i.addEventListener('input', function () { cpSrc.textContent = ''; updateChildPugh(); }); });
+  cpAsc.addEventListener('change', updateChildPugh);
+  cpEnc.addEventListener('change', updateChildPugh);
 
   function run() {
     if (textarea.value.trim()) fillCreatinine(textarea.value);
@@ -331,6 +370,9 @@
     crIn.value = '';
     egfrSrc.textContent = '';
     updateEgfr();
+    cpBili.value = ''; cpAlb.value = ''; cpInr.value = '';
+    cpSrc.textContent = '';
+    updateChildPugh();
     hideOutput();
     textarea.focus();
   });
