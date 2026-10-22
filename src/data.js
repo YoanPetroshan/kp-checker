@@ -1,7 +1,7 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-10-22 09:21",
- "version": "2.9",
+ "generatedAt": "2026-10-22 09:24",
+ "version": "3.0",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -2751,6 +2751,17 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
+     "label": "Урина (общо изследване)",
+     "keys": [
+      "Обща урина"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
      "label": "Контролно ПКК (2 бр.)",
      "keys": [
       "ПКК"
@@ -2762,9 +2773,9 @@ window.KP_DATA = {
      "dependsOnKeys": []
     },
     {
-     "label": "Контролен седимент (2 бр.)",
+     "label": "Контролна урина (2 бр.)",
      "keys": [
-      "Урина – седимент"
+      "Обща урина"
      ],
      "count": 2,
      "type": "задължително",
