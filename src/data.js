@@ -1,7 +1,7 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-10-21 15:26",
- "version": "2.6",
+ "generatedAt": "2026-10-22 09:07",
+ "version": "2.7",
  "dictionary": {
   "Рентгенография на бял дроб": {
    "mode": "any",
@@ -2688,6 +2688,17 @@ window.KP_DATA = {
      "label": "Глюкоза",
      "keys": [
       "Глюкоза"
+     ],
+     "count": 1,
+     "type": "задължително",
+     "note": "",
+     "manualCheck": false,
+     "dependsOnKeys": []
+    },
+    {
+     "label": "Креатинин",
+     "keys": [
+      "Креатинин"
      ],
      "count": 1,
      "type": "задължително",
