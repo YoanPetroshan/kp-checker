@@ -72,8 +72,8 @@
     if (req.keys.length === 0) return 'manual';
     if (found >= req.count) return 'ok';
     if (req.type === 'условно') return 'conditional';
-    // „Контролно“: 0 = липсва (червено), 1 = само веднъж (жълто – контрола при патологична стойност).
-    if (req.type === 'контролно') return found > 0 ? 'control' : 'missing';
+    // „Контролно“ е задължително като всичко останало: 0 и 1 са червено (жълто се ползва само
+    // когато може и да минава, но трябва ръчна проверка).
     return found > 0 ? 'partial' : 'missing';
   }
 

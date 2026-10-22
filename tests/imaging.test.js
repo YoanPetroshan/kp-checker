@@ -190,15 +190,15 @@ test('маркиране в текста: заглавието на образн
   assert.equal(CT_THORAX.slice(m[0].start, m[0].end), 'КТ на торакс');
 });
 
-test('контролно: 0 = липсва, 1 = само веднъж (control), 2 = ок', () => {
+test('контролно: 0 и 1 = червено, 2 = ок', () => {
   const req = { label: 'ПКК', keys: ['ПКК'], count: 2, type: 'контролно', note: '' };
   const kp = { id: 'КП Т', days: '', requirements: [req] };
   const one = 'Левкоцити (WBC) 1 Еритроцити (RBC) 2 Хемоглобин (HGB) 3 Хематокрит (HCT) 4 Тромбоцити (PLT) 5 MCV 6 MCH 7 MCHC 8';
   const run = t => E.checkPathway(t, kp, data.dictionary, compiled);
   assert.equal(run('').results[0].status, 'missing');
-  assert.equal(run(one).results[0].status, 'control');
-  assert.equal(run(one).summary.complete, true);
-  assert.equal(run(one).summary.control, 1);
+  assert.equal(run(one).results[0].status, 'partial');
+  assert.equal(run(one).summary.complete, false);
+  assert.equal(run(one).summary.control, 0);
   assert.equal(run(one + ' ' + one).results[0].status, 'ok');
 });
 
