@@ -26,8 +26,12 @@
 <main>
   <div class="left">
   <section class="input">
-    <label for="kp-select">Клинична пътека</label>
-    <select id="kp-select"></select>
+    <label for="kp-input">Клинична пътека</label>
+    <div class="kp-combo">
+      <input id="kp-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="kp-list" placeholder="Номер или име на пътека (напр. 71)">
+      <ul id="kp-list" role="listbox" hidden></ul>
+    </div>
+    <select id="kp-select" hidden></select>
     <label for="source-text">Текст от лекарската програма</label>
     <textarea id="source-text" spellcheck="false" autocomplete="off" placeholder="Поставете текста тук (Ctrl+V), после натиснете „Провери“ или Ctrl+Enter"></textarea>
     <div class="actions">
@@ -43,8 +47,8 @@
       <div class="calc-row">
         <label>Креатинин (µmol/L)<input id="egfr-cr" type="number" min="0" step="any" inputmode="decimal"></label>
         <label>Възраст (год.)<input id="egfr-age" type="number" min="1" max="120" step="1" inputmode="numeric"></label>
-        <label>Пол<select id="egfr-sex"><option value="">—</option><option value="M">Мъж</option><option value="F">Жена</option></select></label>
-        <label>Раса<select id="egfr-race"><option value="">Европеидна</option><option value="B">Негроидна</option></select></label>
+        <label>Пол<select id="egfr-sex" class="seg"><option value="">—</option><option value="M" data-short="Мъж">Мъж</option><option value="F" data-short="Жена">Жена</option></select></label>
+        <label>Раса<select id="egfr-race" class="seg"><option value="E" data-short="Европеидна">Европеидна</option><option value="B" data-short="Негроидна">Негроидна</option></select></label>
       </div>
       <p class="calc-src" id="egfr-src"></p>
       <p class="calc-result" id="egfr-out">Въведете възраст и пол.</p>
@@ -52,13 +56,13 @@
     <div class="calc-box">
       <h3>Child-Pugh <span class="formula">(сбор на точките)</span></h3>
       <div class="calc-row cols3">
-        <label>Билирубин общ<select id="cp-bili"><option value="">—</option><option value="1">&lt;34,2 µmol/L (1 т.)</option><option value="2">34,2–51,3 µmol/L (2 т.)</option><option value="3">&gt;51,3 µmol/L (3 т.)</option></select></label>
-        <label>Албумин<select id="cp-alb"><option value="">—</option><option value="1">&gt;35 g/L (1 т.)</option><option value="2">28–35 g/L (2 т.)</option><option value="3">&lt;28 g/L (3 т.)</option></select></label>
-        <label>INR<select id="cp-inr"><option value="">—</option><option value="1">&lt;1,7 (1 т.)</option><option value="2">1,7–2,3 (2 т.)</option><option value="3">&gt;2,3 (3 т.)</option></select></label>
+        <label>Билирубин (µmol/L)<select id="cp-bili" class="seg"><option value="">—</option><option value="1" data-short="&lt;34,2">&lt;34,2 µmol/L (1 т.)</option><option value="2" data-short="34,2–51,3">34,2–51,3 µmol/L (2 т.)</option><option value="3" data-short="&gt;51,3">&gt;51,3 µmol/L (3 т.)</option></select></label>
+        <label>Албумин (g/L)<select id="cp-alb" class="seg"><option value="">—</option><option value="1" data-short="&gt;35">&gt;35 g/L (1 т.)</option><option value="2" data-short="28–35">28–35 g/L (2 т.)</option><option value="3" data-short="&lt;28">&lt;28 g/L (3 т.)</option></select></label>
+        <label>INR<select id="cp-inr" class="seg"><option value="">—</option><option value="1" data-short="&lt;1,7">&lt;1,7 (1 т.)</option><option value="2" data-short="1,7–2,3">1,7–2,3 (2 т.)</option><option value="3" data-short="&gt;2,3">&gt;2,3 (3 т.)</option></select></label>
       </div>
       <div class="calc-row cols2">
-        <label>Асцит<select id="cp-asc"><option value="">—</option><option value="1">Няма (1 т.)</option><option value="2">Лек (2 т.)</option><option value="3">Умерен (3 т.)</option></select></label>
-        <label>Енцефалопатия<select id="cp-enc"><option value="">—</option><option value="1">Няма (1 т.)</option><option value="2">Степен 1–2 (2 т.)</option><option value="3">Степен 3–4 (3 т.)</option></select></label>
+        <label>Асцит<select id="cp-asc" class="seg"><option value="">—</option><option value="1" data-short="Няма">Няма (1 т.)</option><option value="2" data-short="Лек">Лек (2 т.)</option><option value="3" data-short="Умерен">Умерен (3 т.)</option></select></label>
+        <label>Енцефалопатия (степен)<select id="cp-enc" class="seg"><option value="">—</option><option value="1" data-short="Няма">Няма (1 т.)</option><option value="2" data-short="1–2">Степен 1–2 (2 т.)</option><option value="3" data-short="3–4">Степен 3–4 (3 т.)</option></select></label>
       </div>
       <p class="calc-src" id="cp-src"></p>
       <p class="calc-result" id="cp-out">Попълнете всички полета.</p>

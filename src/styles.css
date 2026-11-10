@@ -96,3 +96,18 @@ mark { background: var(--mark); color: var(--text); border-radius: 2px; }
 .calc-row select { text-overflow: ellipsis; }
 .hdr-right { display: flex; align-items: center; gap: 12px; }
 #theme-select { width: auto; margin: 0; padding: 4px 8px; font-size: 13px; border-color: var(--accent); }
+.kp-combo { position: relative; margin-bottom: 14px; }
+.kp-combo input { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+#kp-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 4px; list-style: none; max-height: 50vh; overflow: auto; background: var(--panel); border: 1px solid var(--accent); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+#kp-list li { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+#kp-list li.active { background: var(--accent); color: var(--on-accent); }
+#kp-list li.empty { color: var(--muted); cursor: default; }
+select.seg { display: none; }
+.seg-group { display: flex; width: 100%; height: 38px; margin-top: 4px; }
+.seg-group button { flex: 1 1 0; min-width: 0; height: 100%; padding: 0 2px; margin: 0 0 0 -1px; border-radius: 0; font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--field); color: var(--accent); border: 1px solid var(--accent); }
+.seg-group button:first-child { margin-left: 0; border-radius: 6px 0 0 6px; }
+.seg-group button:last-child { border-radius: 0 6px 6px 0; }
+.seg-group button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.calc-row.cols3 { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.calc-row.cols3 label, .calc-row.cols2 label { white-space: nowrap; }
+.calc-row.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

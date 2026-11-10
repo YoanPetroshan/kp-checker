@@ -64,7 +64,112 @@
 
   select.appendChild(new Option('— изберете пътека —', ''));
   data.pathways.forEach(function (p, i) {
-    select.appendChild(new Option(p.id + (p.days ? '  (' + p.days + ')' : ''), String(i)));
+    select.appendChild(new Option(pathwayLabel(p), String(i)));
+  });
+
+  function pathwayLabel(p) { return p.id + (p.days ? '  (' + p.days + ')' : ''); }
+
+  // ---- Избор на пътека: поле за писане + списък ----
+  // Клик/фокус отваря целия списък и маркира текста, за да може веднага да се пише.
+  // „71“ + Enter избира КП 71; „72“ избира най-близкото – КП 72.1; ↑/↓ сменят избора, Esc затваря.
+  var kpInput = document.getElementById('kp-input');
+  var kpList = document.getElementById('kp-list');
+  var kpShown = [];
+  var kpActive = 0;
+
+  function pathwayNum(id) {
+    var m = /КП\s*([\d.]+)/.exec(id);
+    return m ? m[1] : '';
+  }
+
+  function kpMatches(raw) {
+    var q = raw.trim().toLowerCase().replace(/^кп\s*/, '');
+    var all = data.pathways.map(function (p, i) { return i; });
+    if (!q) return all;
+    var numeric = /^[\d.]+$/.test(q);
+    var exact = [], prefix = [], text = [];
+    data.pathways.forEach(function (p, i) {
+      var n = pathwayNum(p.id);
+      if (numeric) {
+        if (n === q) exact.push(i);
+        else if (n.indexOf(q) === 0) prefix.push(i);
+      }
+      if (p.id.toLowerCase().indexOf(q) >= 0) text.push(i);
+    });
+    var out = exact.concat(prefix);
+    // за число – само номерата; ако няма такива, пада на търсене в името
+    if (!numeric || !out.length) {
+      text.forEach(function (i) { if (out.indexOf(i) < 0) out.push(i); });
+    }
+    return out;
+  }
+
+  function renderKpList() {
+    kpList.innerHTML = '';
+    if (!kpShown.length) {
+      kpList.appendChild(el('li', 'empty', 'Няма такава пътека'));
+      return;
+    }
+    kpShown.forEach(function (idx, pos) {
+      var li = el('li', pos === kpActive ? 'active' : '', pathwayLabel(data.pathways[idx]));
+      li.setAttribute('role', 'option');
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); chooseKp(idx); });
+      kpList.appendChild(li);
+    });
+    var act = kpList.querySelector('.active');
+    if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+  }
+
+  function openKpList(query) {
+    kpShown = kpMatches(query);
+    kpActive = 0;
+    renderKpList();
+    kpList.hidden = false;
+    kpInput.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeKpList() {
+    kpList.hidden = true;
+    kpInput.setAttribute('aria-expanded', 'false');
+  }
+
+  function syncKpInput() {
+    kpInput.value = select.value === '' ? '' : pathwayLabel(data.pathways[Number(select.value)]);
+  }
+
+  function chooseKp(idx) {
+    select.value = String(idx);
+    syncKpInput();
+    closeKpList();
+    select.dispatchEvent(new Event('change'));
+    textarea.focus();
+  }
+
+  kpInput.addEventListener('focus', function () { kpInput.select(); openKpList(''); });
+  kpInput.addEventListener('click', function () { if (kpList.hidden) { kpInput.select(); openKpList(''); } });
+  kpInput.addEventListener('input', function () { openKpList(kpInput.value); });
+  kpInput.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (kpList.hidden) { openKpList(''); return; }
+      if (!kpShown.length) return;
+      kpActive = (kpActive + (e.key === 'ArrowDown' ? 1 : -1) + kpShown.length) % kpShown.length;
+      renderKpList();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (!kpList.hidden && kpShown.length) chooseKp(kpShown[kpActive]);
+    } else if (e.key === 'Escape') {
+      closeKpList();
+      syncKpInput();
+    }
+  });
+  kpInput.addEventListener('blur', function () {
+    closeKpList();
+    if (kpInput.value.trim() === '' && select.value !== '') {
+      select.value = '';
+      select.dispatchEvent(new Event('change'));
+    }
+    syncKpInput();
   });
 
   function escapeHtml(s) {
@@ -242,6 +347,37 @@
 
   function num(input) { return parseFloat(String(input.value).replace(',', '.')); }
 
+  // ---- Бутони за избор вместо падащи менюта (полета с 2–3 възможности) ----
+  // Скритото <select class="seg"> остава източникът на стойността; бутоните го отразяват.
+  var segs = [];
+  Array.prototype.forEach.call(document.querySelectorAll('select.seg'), function (sel) {
+    var group = el('div', 'seg-group');
+    group.setAttribute('role', 'group');
+    var buttons = [];
+    Array.prototype.forEach.call(sel.options, function (opt) {
+      if (opt.value === '' && opt.text === '—') return;
+      var b = el('button', '', opt.getAttribute('data-short') || opt.text);
+      b.type = 'button';
+      b.title = opt.text;
+      b.addEventListener('click', function () {
+        sel.value = (sel.value === opt.value && opt.value !== 'E') ? '' : opt.value;
+        sel.dispatchEvent(new Event('change'));
+      });
+      buttons.push({ btn: b, value: opt.value });
+      group.appendChild(b);
+    });
+    sel.parentNode.appendChild(group);
+    segs.push({ sel: sel, buttons: buttons });
+  });
+
+  function syncSegs() {
+    segs.forEach(function (g) {
+      g.buttons.forEach(function (x) { x.btn.setAttribute('aria-pressed', String(g.sel.value === x.value)); });
+    });
+  }
+
+  syncSegs();
+
   function updateEgfr() {
     var r = engine.egfr(num(crIn), num(ageIn), sexIn.value, raceIn.value === 'B');
     if (r) {
@@ -249,6 +385,7 @@
     } else {
       egfrOut.textContent = 'Въведете креатинин, възраст и пол.';
     }
+    syncSegs();
   }
 
   function updateBmi() {
@@ -292,6 +429,7 @@
     } else {
       cpOut.textContent = 'Child-Pugh = ' + r.score + ' т. (клас ' + r.cls + ')';
     }
+    syncSegs();
   }
 
   // Билирубин, албумин и INR: от текста се взема последната стойност и се избира
@@ -325,7 +463,7 @@
     if (textarea.value.trim()) fillCreatinine(textarea.value);
     if (select.value === '') {
       showMessage('Изберете клинична пътека.');
-      select.focus();
+      kpInput.focus();
       return;
     }
     var text = textarea.value;
@@ -375,6 +513,7 @@
       btn.appendChild(el('span', 'state', state));
       btn.addEventListener('click', function () {
         select.value = String(row.index);
+        syncKpInput();
         allResultsWrap.hidden = true;
         run();
       });
