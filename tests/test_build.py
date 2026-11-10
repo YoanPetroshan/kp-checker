@@ -168,6 +168,18 @@ class LoadConfigTest(unittest.TestCase):
         self.assertIn("Брой", str(ctx.exception))
 
 
+class LiteBuildTest(unittest.TestCase):
+    def test_lite_has_no_genz_or_images(self):
+        data_js = build.render_data_js({"dictionary": {}, "pathways": []}, "2026-01-01 00:00", "9.9")
+        full = build.build_html(data_js)
+        lite = build.build_html(data_js, lite=True)
+        self.assertIn('id="genz-toggle"', full)
+        self.assertNotIn('id="genz-toggle"', lite)
+        self.assertNotIn('id="genz-overlay"', lite)
+        self.assertNotIn("data:image", lite)
+        self.assertIn("window.KP_MEMES = {ok: [], missing: []}", lite)
+
+
 class RenderTest(unittest.TestCase):
     def test_data_js_escapes_script_close(self):
         js = build.render_data_js({"dictionary": {"x": {"mode": "any", "terms": ["</script>"]}}, "pathways": []}, "2026-09-27 10:00", "1.23")

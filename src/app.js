@@ -198,6 +198,7 @@
 
   function hideGenz() {
     if (genzHideTimer) { clearTimeout(genzHideTimer); genzHideTimer = null; }
+    if (!genzOverlay) return;
     genzOverlay.hidden = true;
     genzImage.src = '';
   }
@@ -216,6 +217,7 @@
   }
 
   function setGenz(on) {
+    if (!genzToggle) return;
     genzOn = on;
     genzToggle.classList.toggle('on', on);
     genzToggle.textContent = 'Gen Z mode: ' + (on ? 'On' : 'Off');
@@ -224,11 +226,12 @@
   }
 
   (function initGenz() {
+    if (!genzToggle) return;
     var saved = false;
     try { saved = localStorage.getItem('kp-genz') === '1'; } catch (e) { /* private mode – игнорира се */ }
     setGenz(saved);
   })();
-  genzToggle.addEventListener('click', function () { setGenz(!genzOn); });
+  if (genzToggle) genzToggle.addEventListener('click', function () { setGenz(!genzOn); });
 
   function showMessage(text) {
     hideOutput();

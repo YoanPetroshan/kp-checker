@@ -17,6 +17,7 @@ CONFIG = ROOT / "Настройки.xlsx"
 SRC = ROOT / "src"
 DIST = ROOT / "dist"
 OUT_HTML = DIST / "Proverka_KP.html"
+OUT_HTML_LITE = DIST / "Proverka_KP_bez_GenZ.html"
 INSTRUCTIONS = ROOT / "docs" / "ИНСТРУКЦИЯ.txt"
 TYPES = ("задължително", "условно", "контролно")
 MODES = {"": "any", "някой": "any", "всички": "all"}
@@ -213,10 +214,15 @@ def render_data_js(config, generated_at, version):
     return "/* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */\nwindow.KP_DATA = " + body + ";\n"
 
 
-def build_html(data_js):
+def build_html(data_js, lite=False):
     html = (SRC / "index.html").read_text(encoding="utf-8")
     memes_path = SRC / "memes.js"
     memes_js = memes_path.read_text(encoding="utf-8") if memes_path.exists() else "window.KP_MEMES = {ok: [], missing: []};\n"
+    if lite:
+        # Вариант без снимки и без бутона „Gen Z mode“.
+        memes_js = "window.KP_MEMES = {ok: [], missing: []};\n"
+        html = re.sub(r'<button id="genz-toggle".*?</button>\s*', "", html, flags=re.S)
+        html = re.sub(r'<div id="genz-overlay".*?</div>\s*', "", html, flags=re.S)
     parts = {
         "/*__STYLES__*/": (SRC / "styles.css").read_text(encoding="utf-8"),
         "/*__DATA__*/": data_js,
@@ -246,10 +252,11 @@ def main():
     (SRC / "data.js").write_text(data_js, encoding="utf-8")
     DIST.mkdir(exist_ok=True)
     OUT_HTML.write_text(build_html(data_js), encoding="utf-8")
+    OUT_HTML_LITE.write_text(build_html(data_js, lite=True), encoding="utf-8")
     if INSTRUCTIONS.exists():
         shutil.copy(INSTRUCTIONS, DIST / INSTRUCTIONS.name)
     n_req = sum(len(p["requirements"]) for p in config["pathways"])
-    print(f"OK: v{version}, {len(config['dictionary'])} ключа, {len(config['pathways'])} пътеки, {n_req} изисквания → {OUT_HTML.relative_to(ROOT)}")
+    print(f"OK: v{version}, {len(config['dictionary'])} ключа, {len(config['pathways'])} пътеки, {n_req} изисквания → {OUT_HTML.relative_to(ROOT)}, {OUT_HTML_LITE.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
