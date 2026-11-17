@@ -238,6 +238,22 @@ def build_html(data_js, lite=False):
 
 
 VERSION_FILE = ROOT / "VERSION"
+SITE_DIR = DIST / "site"
+MAX_HOST_FILE = 2 * 1024 * 1024  # безплатният хостинг нулира файлове над 2 MB
+
+
+def build_site(version, stamp):
+    """Папка за качване на сайта: страница за изтегляне + пълното приложение."""
+    SITE_DIR.mkdir(exist_ok=True)
+    size = OUT_HTML.stat().st_size
+    if size > MAX_HOST_FILE:
+        print(f"ВНИМАНИЕ: {OUT_HTML.name} е {size / 1048576:.2f} MB – над лимита от 2 MB на хостинга.", file=sys.stderr)
+    page = (SRC / "site.html").read_text(encoding="utf-8")
+    for key, val in {"{{VERSION}}": version, "{{FILE}}": OUT_HTML.name,
+                     "{{SIZE}}": f"{size / 1048576:.1f} MB", "{{DATE}}": stamp[:10]}.items():
+        page = page.replace(key, val)
+    (SITE_DIR / "index.html").write_text(page, encoding="utf-8")
+    shutil.copy(OUT_HTML, SITE_DIR / OUT_HTML.name)
 
 
 def main():
@@ -253,6 +269,7 @@ def main():
     DIST.mkdir(exist_ok=True)
     OUT_HTML.write_text(build_html(data_js), encoding="utf-8")
     OUT_HTML_LITE.write_text(build_html(data_js, lite=True), encoding="utf-8")
+    build_site(version, stamp)
     if INSTRUCTIONS.exists():
         shutil.copy(INSTRUCTIONS, DIST / INSTRUCTIONS.name)
     n_req = sum(len(p["requirements"]) for p in config["pathways"])

@@ -7,6 +7,7 @@ import openpyxl
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import build  # noqa: E402
+import deploy_ftp  # noqa: E402,F401
 
 HEADER_P = ["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка", "Ръчна проверка", "Зависи от", "Числова проверка"]
 
@@ -191,3 +192,19 @@ class RenderTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DeployTest(unittest.TestCase):
+    def test_upload_sends_every_file_in_binary_mode(self):
+        import deploy_ftp
+        from unittest import mock
+        d = Path(tempfile.mkdtemp())
+        (d / "index.html").write_text("a", encoding="utf-8")
+        (d / "Proverka_KP.html").write_text("bb", encoding="utf-8")
+        ftp = mock.MagicMock()
+        deploy_ftp.upload(ftp, "/", sorted(d.glob("*")))
+        cmds = [c.args[0] for c in ftp.storbinary.call_args_list]
+        self.assertEqual(cmds, ["STOR Proverka_KP.html", "STOR index.html"])
+        ftp.cwd.assert_not_called()
+        deploy_ftp.upload(ftp, "/www", [d / "index.html"])
+        ftp.cwd.assert_called_with("/www")
