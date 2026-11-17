@@ -5,13 +5,17 @@
   python3 tools/deploy_ftp.py                      # пита за парола
   python3 tools/deploy_ftp.py --host kp.free.bg --user kp.free.bg --dir /
 
-Паролата НЕ се записва никъде: пита се при всяко пускане (или се взема от променливата
-FTP_PASSWORD). Опитва се защитена връзка (FTPS); ако хостингът не я поддържа, продължава
-с обикновен FTP и предупреждава.
+Паролата НЕ се записва в проекта. Взема се (по ред): от променливата FTP_PASSWORD, от Keychain
+на macOS (запис „kp-free-bg“ за потребител „kp.free.bg“), иначе се пита в терминала.
+Записване в Keychain (паролата се пише в терминала, не в командата):
+  security add-generic-password -s kp-free-bg -a kp.free.bg -w
+Опитва се защитена връзка (FTPS); ако хостингът не я поддържа, продължава с обикновен FTP
+и предупреждава. С --check само се свързва и показва папката, без да качва нищо.
 """
 import argparse
 import getpass
 import os
+import subprocess
 import sys
 from ftplib import FTP, FTP_TLS, error_perm
 from pathlib import Path
@@ -33,6 +37,16 @@ def connect(host, user, password):
         return ftp, False
 
 
+def keychain_password(user, service="kp-free-bg"):
+    """Паролата от Keychain на macOS или None (не се отпечатва никъде)."""
+    try:
+        out = subprocess.run(["security", "find-generic-password", "-s", service, "-a", user, "-w"],
+                             capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() or None if out.returncode == 0 else None
+
+
 def upload(ftp, remote_dir, files):
     if remote_dir not in ("", "/"):
         ftp.cwd(remote_dir)
@@ -47,16 +61,18 @@ def main(argv=None):
     ap.add_argument("--host", default="kp.free.bg")
     ap.add_argument("--user", default="kp.free.bg")
     ap.add_argument("--dir", default="/", help="папка на сървъра (по подразбиране коренът)")
+    ap.add_argument("--check", action="store_true", help="само проба на връзката, без качване")
     args = ap.parse_args(argv)
 
     files = sorted(p for p in SITE.glob("*") if p.is_file()) if SITE.exists() else []
-    if not files:
+    if not files and not args.check:
         sys.exit("Няма dist/site/ – първо пуснете: .venv/bin/python tools/build.py")
-    for p in files:
+    for p in ([] if args.check else files):
         if p.stat().st_size > MAX_BYTES:
             sys.exit(f"{p.name} е над 2 MB – хостингът ще го нулира. Не качвам.")
 
-    password = os.environ.get("FTP_PASSWORD") or getpass.getpass(f"Парола за {args.user}@{args.host}: ")
+    password = os.environ.get("FTP_PASSWORD") or keychain_password(args.user) \
+        or getpass.getpass(f"Парола за {args.user}@{args.host}: ")
     try:
         ftp, secure = connect(args.host, args.user, password)
     except Exception as e:
@@ -64,6 +80,11 @@ def main(argv=None):
     if not secure:
         print("Забележка: хостингът не поддържа защитен FTP – паролата е изпратена в чист вид.")
     try:
+        if args.check:
+            print("Връзката е успешна. Съдържание на папката:")
+            for name in ftp.nlst(args.dir if args.dir not in ("", "/") else "."):
+                print("  ", name)
+            return
         upload(ftp, args.dir, files)
     except error_perm as e:
         sys.exit(f"Грешка при качване: {e}")
