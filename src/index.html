@@ -12,6 +12,7 @@
 <header>
   <h1>Проверка на клинична пътека</h1>
   <div class="hdr-right">
+    <button id="reqs-btn" type="button" class="hdr-btn" title="Какво се изисква и по какви думи се търси във всяка пътека">Провери изисквания</button>
     <a id="download-link" class="dl-btn" href="Proverka_KP.html" download="Proverka_KP.html" title="Изтегляне на приложението за работа без интернет" hidden>⬇ Изтегли</a>
     <select id="theme-select" aria-label="Тема" title="Цветова тема">
       <option value="">Светла</option>
@@ -21,7 +22,7 @@
       <option value="graphite">Графит</option>
       <option value="sand">Пясъчна</option>
     </select>
-    <span id="data-info"></span>
+    <button id="data-info" type="button" class="ver-btn" title="Покажи промените по версии"></button>
   </div>
 </header>
 <main>
@@ -90,6 +91,12 @@
     <div id="highlighted" hidden></div>
   </section>
 </main>
+<div id="modal" class="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" type="button" class="secondary" aria-label="Затвори">✕</button></div>
+    <div id="modal-body" class="modal-body"></div>
+  </div>
+</div>
 <button id="genz-toggle" type="button" title="Gen Z mode">Gen Z mode: изкл.</button>
 <div id="genz-overlay" hidden><img id="genz-image" alt=""></div>
 <script>/*__DATA__*/</script>

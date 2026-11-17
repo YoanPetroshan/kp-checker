@@ -208,8 +208,27 @@ def load_imaging(wb, errors):
     return {"methods": methods, "zones": zones, "exclusions": exclusions, "rules": rules}
 
 
+def parse_changelog(path):
+    """CHANGELOG.md → [{version, title, lines:[{bullet, text}]}], най-новите първи (както във файла)."""
+    if not path.exists():
+        return []
+    out = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^##\s+(\S+)\s+[—-]\s+(.*)$", raw)
+        if m:
+            out.append({"version": m.group(1), "title": m.group(2).strip(), "lines": []})
+            continue
+        if not out or not raw.strip():
+            continue
+        bullet = raw.lstrip().startswith(("- ", "* "))
+        text = raw.lstrip()[2:] if bullet else raw.strip()
+        text = text.replace("**", "").replace("`", "")
+        out[-1]["lines"].append({"bullet": bullet, "text": text})
+    return out
+
+
 def render_data_js(config, generated_at, version):
-    payload = {"generatedAt": generated_at, "version": version, **config}
+    payload = {"generatedAt": generated_at, "version": version, "changelog": parse_changelog(ROOT / "CHANGELOG.md"), **config}
     body = json.dumps(payload, ensure_ascii=False, indent=1).replace("</", "<\\/")
     return "/* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */\nwindow.KP_DATA = " + body + ";\n"
 

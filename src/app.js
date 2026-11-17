@@ -59,7 +59,7 @@
   });
 
   var dataInfo = document.getElementById('data-info');
-  dataInfo.textContent = 'Version ' + (data.version || '?');
+  dataInfo.textContent = 'Версия ' + (data.version || '?');
   dataInfo.title = 'Настройки от ' + data.generatedAt;
 
   select.appendChild(new Option('— изберете пътека —', ''));
@@ -587,5 +587,76 @@
     if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
     if (select.value === '') hideOutput();
     else if (textarea.value.trim()) run();
+  });
+
+  // ---- Прозорец: промени по версии и „Провери изисквания“ ----
+  var modal = document.getElementById('modal');
+  var modalTitle = document.getElementById('modal-title');
+  var modalBody = document.getElementById('modal-body');
+  function openModal(title) { modalTitle.textContent = title; modalBody.innerHTML = ''; modal.hidden = false; modalBody.scrollTop = 0; }
+  function closeModal() { modal.hidden = true; }
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+  dataInfo.addEventListener('click', function () {
+    openModal('Промени по версии');
+    (data.changelog || []).forEach(function (v) {
+      var box = el('div', 'cl-ver');
+      box.appendChild(el('h3', '', v.version + ' — ' + v.title));
+      var ul = null;
+      v.lines.forEach(function (l) {
+        if (l.bullet) { if (!ul) { ul = el('ul'); box.appendChild(ul); } ul.appendChild(el('li', '', l.text)); }
+        else { ul = null; box.appendChild(el('p', '', l.text)); }
+      });
+      modalBody.appendChild(box);
+    });
+    if (!(data.changelog || []).length) modalBody.appendChild(el('p', '', 'Няма записани промени.'));
+  });
+
+  function termsOf(key) {
+    var d = data.dictionary[key];
+    if (!d) return key.charAt(0) === '@' ? '(група процедури – виж бележката)' : '';
+    return (d.mode === 'all' ? 'всички от: ' : 'някое от: ') + d.terms.join('; ');
+  }
+  function typeText(t) { return t === 'контролно' ? 'задължително (контрола)' : t; }
+
+  function renderRequirements(idx) {
+    var p = data.pathways[idx];
+    var box = el('div');
+    var table = el('table', 'rq-table');
+    var head = el('tr');
+    ['Изискване', 'Тип', 'Брой', 'Как се търси', 'Бележка'].forEach(function (h) { head.appendChild(el('th', '', h)); });
+    table.appendChild(head);
+    p.requirements.forEach(function (r) {
+      var tr = el('tr');
+      tr.appendChild(el('td', '', r.label));
+      tr.appendChild(el('td', 'rq-type ' + (r.type === 'условно' ? 't-cond' : 't-mand'), typeText(r.type)));
+      tr.appendChild(el('td', '', String(r.count || 1)));
+      var td = el('td', 'rq-terms');
+      (r.keys || []).forEach(function (k) { td.appendChild(el('div', '', termsOf(k))); });
+      tr.appendChild(td);
+      var note = r.note || '';
+      if (r.valueCheck) note = (note ? note + '. ' : '') + 'Проверява се стойността.';
+      if (r.dependsOnKeys && r.dependsOnKeys.length) note = (note ? note + '. ' : '') + 'Зависи от: ' + r.dependsOnKeys.join(', ') + '.';
+      tr.appendChild(el('td', '', note));
+      table.appendChild(tr);
+    });
+    box.appendChild(table);
+    return box;
+  }
+
+  document.getElementById('reqs-btn').addEventListener('click', function () {
+    openModal('Провери изисквания');
+    modalBody.appendChild(el('p', 'rq-hint', 'Какво изисква всяка пътека и по какви думи програмата го търси в текста. Ако липсва термин или има грешка в изискване – кажете, за да се поправи.'));
+    var sel = el('select');
+    data.pathways.forEach(function (p, i) { var o = el('option', '', p.id + (p.days ? '  (' + p.days + ')' : '')); o.value = String(i); sel.appendChild(o); });
+    sel.value = select.value === '' ? '0' : select.value;
+    var holder = el('div');
+    function show() { holder.innerHTML = ''; holder.appendChild(renderRequirements(Number(sel.value))); }
+    sel.addEventListener('change', show);
+    modalBody.appendChild(sel);
+    modalBody.appendChild(holder);
+    show();
   });
 })();
