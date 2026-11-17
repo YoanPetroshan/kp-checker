@@ -137,12 +137,36 @@
     kpInput.value = select.value === '' ? '' : pathwayLabel(data.pathways[Number(select.value)]);
   }
 
+  // Избор на пътека от списъка: ако в клипборда има текст, който е различен от текущия,
+  // той се поставя в полето и проверката тръгва веднъж – с новия текст. Ако клипбордът не може
+  // да се прочете (разрешение, стар браузър), избира се само пътеката и се показва подсказка.
   function chooseKp(idx) {
     select.value = String(idx);
     syncKpInput();
     closeKpList();
-    select.dispatchEvent(new Event('change'));
     textarea.focus();
+    var before = textarea.value;
+    var reading = null;
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) reading = navigator.clipboard.readText();
+    } catch (e) { reading = null; }
+    if (!reading) {
+      select.dispatchEvent(new Event('change'));
+      return;
+    }
+    reading.then(function (clip) {
+      // потребителят е сменил пътеката или е поставил/пренаписал текста междувременно – не пипаме
+      if (select.value !== String(idx) || textarea.value !== before) return;
+      var text = typeof clip === 'string' ? clip : '';
+      if (text.trim() && text.trim() !== before.trim()) textarea.value = text;
+      select.dispatchEvent(new Event('change'));
+    }, function () {
+      if (select.value !== String(idx) || textarea.value !== before) return;
+      select.dispatchEvent(new Event('change'));
+      if (!textarea.value.trim()) {
+        showMessage('Клипбордът не може да се прочете автоматично – поставете текста с Ctrl+V.');
+      }
+    });
   }
 
   kpInput.addEventListener('focus', function () { kpInput.select(); openKpList(''); });

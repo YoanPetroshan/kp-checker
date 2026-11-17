@@ -25,7 +25,8 @@ section { background: var(--panel); border: 1px solid var(--border); border-radi
 label { display: block; font-weight: 600; margin: 0 0 6px; }
 select, textarea { width: 100%; font: inherit; background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin-bottom: 14px; }
 textarea { height: 27.5vh; min-height: 120px; resize: vertical; font-family: Consolas, monospace; font-size: 14px; }
-.actions { display: flex; gap: 10px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#check-all-btn { flex: 1 1 auto; }
 button { font: inherit; font-weight: 600; padding: 10px 22px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
 button.secondary { background: var(--field); color: var(--accent); }
 button.wide { display: block; width: 100%; margin-top: 10px; }
@@ -108,6 +109,7 @@ select.seg { display: none; }
 .seg-group button:first-child { margin-left: 0; border-radius: 6px 0 0 6px; }
 .seg-group button:last-child { border-radius: 0 6px 6px 0; }
 .seg-group button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.calc-row.cols3 { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.calc-row.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .calc-row.cols3 label, .calc-row.cols2 label { white-space: nowrap; }
 .calc-row.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.calc-row.cols3 .seg-group button, #egfr-race ~ .seg-group button { flex: 1 1 auto; padding: 0 3px; }
