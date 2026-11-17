@@ -243,15 +243,18 @@ MAX_HOST_FILE = 2 * 1024 * 1024  # безплатният хостинг нул�
 
 
 def build_site(version, stamp):
-    """Папка за качване на сайта: страница за изтегляне + пълното приложение."""
+    """Папка за качване на сайта: index.html е самото приложение (с бутон „Изтегли“ горе),
+    а Proverka_KP.html е същото приложение без бутона – за изтегляне."""
     SITE_DIR.mkdir(exist_ok=True)
     size = OUT_HTML.stat().st_size
     if size > MAX_HOST_FILE:
         print(f"ВНИМАНИЕ: {OUT_HTML.name} е {size / 1048576:.2f} MB – над лимита от 2 MB на хостинга.", file=sys.stderr)
-    page = (SRC / "site.html").read_text(encoding="utf-8")
-    for key, val in {"{{VERSION}}": version, "{{FILE}}": OUT_HTML.name,
-                     "{{SIZE}}": f"{size / 1048576:.1f} MB", "{{DATE}}": stamp[:10]}.items():
-        page = page.replace(key, val)
+    app = OUT_HTML.read_text(encoding="utf-8")
+    marker = 'title="Изтегляне на приложението за работа без интернет" hidden>'
+    if marker not in app:
+        raise ConfigError("няма бутон за изтегляне в src/index.html")
+    page = app.replace(marker, marker.replace(" hidden>", ">"))
+    page = page.replace('href="Proverka_KP.html"', f'href="Proverka_KP.html?v={version}"')
     (SITE_DIR / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(OUT_HTML, SITE_DIR / OUT_HTML.name)
 
