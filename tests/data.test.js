@@ -70,7 +70,7 @@ test('реален текст (Пътеки текст изследвания.od
   // Реални редове: първият рентген казва "гръден кош", вторият (контролен) "торакс" – различни синоними.
   const text = 'Рентгенография на гръден кош в легнало положение, AP проекция. Намалена прозрачност…\n'
     + 'Рентгенография на торакс - AP- проекция, легнало положение, асиметрична. Сравнение с Ро-графия…';
-  const r = E.checkPathway(text, kp, data.dictionary, C).results.find(x => x.label === 'Рентгенография на бял дроб (2 бр.)');
+  const r = E.checkPathway(text, kp, data.dictionary, C, E.compileImaging(data.imaging)).results.find(x => x.label.startsWith('Рентгенография на бял дроб'));
   assert.equal(r.found, 2, 'двата различни синонима трябва да се съберат, не да се вземе максимумът');
   assert.equal(r.status, 'ok');
 });

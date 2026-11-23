@@ -23,6 +23,7 @@ TYPES = ("задължително", "условно", "контролно")
 MODES = {"": "any", "някой": "any", "всички": "all"}
 IMAGING_KEY = "@образно"          # в „Ключове“: реда е „още N процедури“ от образните (+ другите ключове в реда)
 GROUP_KEY = "@група"              # в „Ключове“: „поне N от групата“ – всеки намерен ключ от реда е 1 процедура
+CHEST_KEY = "@гръден-кош"       # в „Ключове“: първо рентген, после рентген или КТ на гръден кош – по записи „Лаб.№“
 VERDICTS = {"✔": "ok", "✖": "no", "?": "check", "": "no"}
 
 
@@ -70,7 +71,8 @@ def load_config(path):
         keys = [k.strip() for k in keys_raw.split("|") if k.strip()]
         imaging_row = IMAGING_KEY in keys
         group_row = GROUP_KEY in keys
-        keys = [k for k in keys if k not in (IMAGING_KEY, GROUP_KEY)]
+        chest_row = CHEST_KEY in keys
+        keys = [k for k in keys if k not in (IMAGING_KEY, GROUP_KEY, CHEST_KEY)]
         for k in keys:
             if k not in dictionary:
                 errors.append(f"Пътеки, ред {i}: ключ „{k}“ го няма в листа Речник")
@@ -114,6 +116,8 @@ def load_config(path):
             req["imaging"] = True
         if group_row:
             req["group"] = True
+        if chest_row:
+            req["chest"] = True
         index[kp]["requirements"].append(req)
 
     imaging = load_imaging(wb, errors)

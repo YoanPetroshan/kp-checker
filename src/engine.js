@@ -24,8 +24,12 @@
     return compiled;
   }
 
+  // Датата в картона понякога е залепена за името („…17.11.2026РЕНТГЕНОГРАФИЯ…“) – това не е част от думата.
+  var DATE_BEFORE = /\d{1,2}[.\/]\d{1,2}[.\/]\d{2,4}$/;
+
   function hasBoundary(text, start, end, term) {
-    if (WORD_CHAR.test(term.charAt(0)) && start > 0 && WORD_CHAR.test(text.charAt(start - 1))) return false;
+    if (WORD_CHAR.test(term.charAt(0)) && start > 0 && WORD_CHAR.test(text.charAt(start - 1))
+        && !(/\p{N}/u.test(text.charAt(start - 1)) && !/\p{N}/u.test(term.charAt(0)) && DATE_BEFORE.test(text.slice(Math.max(0, start - 12), start)))) return false;
     if (WORD_CHAR.test(term.charAt(term.length - 1)) && end < text.length && WORD_CHAR.test(text.charAt(end))) return false;
     return true;
   }
@@ -380,6 +384,36 @@
           matchedTerms: matchedTerms,
           missingTerms: [],
           status: gstatus
+        });
+        return;
+      }
+      if (req.chest) {
+        // Рентгенография на бял дроб: първо трябва да има рентген, останалите (до броя) могат да са рентген
+        // или КТ (скенер) на гръден кош. Брои се по записи „Лаб.№“ (един запис = едно изследване), затова
+        // главните букви, залепената дата и повторно поставеният текст не влияят.
+        var chestRecs = (imaging ? scanImaging(text, kpCodeOf(pathway), imaging) : []).filter(function (r) {
+          return r.status === 'ok' && (r.method === 'рентген' || r.method === 'КТ');
+        });
+        chestRecs.forEach(function (r) { imagingSpans.push({ key: 'образно', start: r.start, end: r.end }); });
+        var xrays = chestRecs.filter(function (r) { return r.method === 'рентген'; }).length;
+        var cts = chestRecs.length - xrays;
+        var cstatus = xrays >= 1 && chestRecs.length >= req.count ? 'ok' : chestRecs.length > 0 ? 'partial' : 'missing';
+        var cnote = req.note || '';
+        if (xrays === 0 && cts > 0) cnote = (cnote ? cnote + ' ' : '') + 'Има КТ, но първо трябва да има рентгенография.';
+        results.push({
+          label: req.label,
+          keys: req.keys,
+          required: req.count,
+          found: chestRecs.length,
+          type: req.type,
+          note: cnote,
+          manualCheck: false,
+          matchedTerms: chestRecs.map(function (r) { return r.title; }),
+          missingTerms: [],
+          status: cstatus,
+          imaging: chestRecs.map(function (r) {
+            return { title: r.title, verdict: r.status, reason: '', zones: r.zones || [] };
+          })
         });
         return;
       }

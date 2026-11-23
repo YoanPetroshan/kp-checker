@@ -635,6 +635,8 @@
       tr.appendChild(el('td', '', String(r.count || 1)));
       var td = el('td', 'rq-terms');
       (r.keys || []).forEach(function (k) { td.appendChild(el('div', '', termsOf(k))); });
+      if (r.chest) td.appendChild(el('div', '', 'по записи „Лаб.№“: рентгенография на гръден кош/бял дроб; от втората нататък може и КТ (скенер) на гръден кош'));
+      if (r.imaging) td.appendChild(el('div', '', 'различни образни изследвания и процедури по таблицата на пътеката'));
       tr.appendChild(td);
       var note = r.note || '';
       if (r.valueCheck) note = (note ? note + '. ' : '') + 'Проверява се стойността.';
