@@ -195,3 +195,25 @@ section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .se
 /* Gen Z бутонът – долу вляво, за да не застъпва калкулаторите */
 #genz-toggle { left: 16px; right: auto; }
 #genz-overlay { left: 16px; right: auto; }
+
+/* ==== v3.14 – екстра контраст (бутон „Контраст“ горе; помни се в браузъра) ==== */
+.hdr-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+:root[data-contrast="high"] {
+  --panel: #fff; --field: #fff; --text: #000; --muted: #1a1a1a; --border: #4a4a4a;
+  --ok: #0a4f1f; --ok-bg: #c6ecd3; --bad: #7d0f0a; --bad-bg: #f8cdc8; --warn: #4d3200; --warn-bg: #ffe08a;
+  --info-bg: #dbe3f2; --mark: #ffd400; --focus: #000;
+}
+:root[data-contrast="high"][data-theme="dark"] {
+  --bg: #000; --panel: #0d1117; --field: #000; --text: #fff; --muted: #e6e6e6; --border: #a0aec0;
+  --ok: #8dffb8; --ok-bg: #0f3d22; --bad: #ffb3ad; --bad-bg: #4a1210; --warn: #ffd970; --warn-bg: #4a3a05;
+  --accent: #8cc4ff; --on-accent: #000; --info-bg: #173a66; --mark: #a87d00; --focus: #fff;
+}
+:root[data-contrast="high"] body { font-weight: 500; }
+:root[data-contrast="high"] section.input, :root[data-contrast="high"] section.output, :root[data-contrast="high"] .calc-box { border-width: 2px; border-color: var(--border); }
+:root[data-contrast="high"] textarea, :root[data-contrast="high"] .kp-combo input,
+:root[data-contrast="high"] .calc-row input, :root[data-contrast="high"] .seg-group button { border-width: 2px; border-color: var(--border); }
+:root[data-contrast="high"] .result, :root[data-contrast="high"] .kp-match { box-shadow: inset 0 0 0 1px currentColor; }
+:root[data-contrast="high"] .result .label, :root[data-contrast="high"] .result .state, :root[data-contrast="high"] .kp-match .state { font-weight: 700; }
+:root[data-contrast="high"] .formula, :root[data-contrast="high"] .calc-src, :root[data-contrast="high"] .calc-row label { color: var(--text); }
+:root[data-contrast="high"] .calc-result { color: var(--text); }
+:root[data-contrast="high"] .summary li { border: 1px solid currentColor; }

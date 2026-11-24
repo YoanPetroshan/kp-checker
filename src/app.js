@@ -58,6 +58,20 @@
     try { localStorage.setItem('kp-theme', v); } catch (e) { /* private mode – игнорира се */ }
   });
 
+  // Екстра контраст – изключен по подразбиране, изборът се помни (както темата).
+  var contrastBtn = document.getElementById('contrast-btn');
+  function syncContrast() {
+    contrastBtn.setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-contrast') === 'high'));
+  }
+  syncContrast();
+  contrastBtn.addEventListener('click', function () {
+    var on = document.documentElement.getAttribute('data-contrast') !== 'high';
+    if (on) document.documentElement.setAttribute('data-contrast', 'high');
+    else document.documentElement.removeAttribute('data-contrast');
+    try { if (on) localStorage.setItem('kp-contrast', 'high'); else localStorage.removeItem('kp-contrast'); } catch (e) { /* private mode – игнорира се */ }
+    syncContrast();
+  });
+
   var dataInfo = document.getElementById('data-info');
   dataInfo.textContent = 'Версия ' + (data.version || '?');
   dataInfo.title = 'Настройки от ' + data.generatedAt;
