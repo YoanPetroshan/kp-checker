@@ -141,3 +141,57 @@ select.seg { display: none; }
 .cl-ver h3 { margin: 0 0 4px; font-size: 16px; }
 .cl-ver ul { margin: 4px 0 0 20px; padding: 0; }
 .cl-ver p { margin: 4px 0; }
+
+/* ==== v3.10 – оформление „три колони“: въвеждане | резултат | калкулатори ==== */
+/* B „Три колони“ – въвеждане | резултат | калкулатори; присъдата е банер с плочки */
+main { grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.3fr) 380px; gap: 20px; }
+.left { display: contents; }
+section.input { grid-column: 1; grid-row: 1; align-self: start; }
+section.output { grid-column: 2; grid-row: 1 / span 2; }
+section.calc { grid-column: 3; grid-row: 1 / span 2; align-self: start; background: transparent; border: 0; padding: 0; }
+.calc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 4px 0 10px; }
+.calc-box { background: var(--panel); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+.calc-row input, .calc-row select { border-color: var(--border); }
+.seg-group button { border-color: var(--border); color: var(--text); }
+.seg-group button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); position: relative; }
+textarea { height: 36vh; }
+#check-btn { flex: 1 1 100%; padding: 14px; font-size: 18px; }
+#clear-btn, #check-all-btn { background: transparent; border-color: var(--border); color: var(--text); font-weight: 500; flex: 1 1 0; }
+.summary { padding: 20px; margin-bottom: 16px; border-radius: 10px; }
+.summary strong { display: block; font-size: 26px; line-height: 1.2; }
+.summary ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0 0; }
+.summary li { background: var(--panel); color: var(--bad); border-radius: 999px; padding: 3px 12px; font-weight: 600; font-size: 15px; }
+.summary p { margin-top: 10px; }
+#results { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.result { margin: 0; padding: 10px 12px; grid-template-columns: 22px 1fr; border-radius: 8px; align-content: start; }
+.result .state { grid-column: 2; font-size: 13px; }
+.result .details, .imaging-list { grid-column: 1 / -1; }
+.result:has(.imaging-list) { grid-column: 1 / -1; }
+@media (max-width: 1250px) {
+  main { grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.2fr); }
+  section.calc { grid-column: 1; grid-row: 2; }
+}
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+  section.input, section.output, section.calc { grid-column: 1; grid-row: auto; }
+}
+
+/* липсващите са вече в банера като етикети – не ги повтаряме като плочки */
+.summary.missing ~ #results .result.missing { display: none; }
+section.calc .calc-row.cols3, section.calc .calc-row.cols2 { grid-template-columns: 1fr; }
+section.calc .calc-row label { white-space: normal; }
+/* телефон/тесен екран: резултатът веднага след бутона, калкулаторите най-отдолу */
+@media (max-width: 900px) { .left { display: contents; } section.input { order: 1; } section.output { order: 2; } section.calc { order: 3; } }
+/* eGFR: полетата се подравняват по долния ръб, дори етикетът да е на два реда */
+.calc-row { align-items: flex-end; }
+/* Child-Pugh компактно: етикет вляво, бутони вдясно – един ред на показател */
+section.calc .calc-row.cols3, section.calc .calc-row.cols2 { display: grid; grid-template-columns: 1fr; gap: 6px; }
+section.calc .calc-row.cols3 + .calc-row.cols2 { margin-top: 6px; }
+section.calc .calc-row.cols3 label, section.calc .calc-row.cols2 label { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 10px; font-size: 13px; line-height: 1.25; white-space: normal; }
+section.calc .calc-row.cols3 .seg-group, section.calc .calc-row.cols2 .seg-group { margin-top: 0; height: 34px; }
+section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .seg-group button { font-size: 12.5px; padding: 0 2px; }
+/* Child-Pugh: трите бутона са с равна ширина във всеки ред – разделителите са на една линия */
+section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .seg-group button { flex: 1 1 0; width: 0; }
+/* Gen Z бутонът – долу вляво, за да не застъпва калкулаторите */
+#genz-toggle { left: 16px; right: auto; }
+#genz-overlay { left: 16px; right: auto; }
