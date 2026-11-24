@@ -47,8 +47,8 @@
     <div class="calc-box">
       <h3>eGFR <span class="formula">(MDRD, Levey 2006)</span></h3>
       <div class="calc-row">
-        <label>Креатинин (µmol/L)<input id="egfr-cr" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label>Възраст (год.)<input id="egfr-age" type="number" min="1" max="120" step="1" inputmode="numeric"></label>
+        <label>Креатинин<input id="egfr-cr" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Възраст<input id="egfr-age" type="number" min="1" max="120" step="1" inputmode="numeric"></label>
         <label>Пол<select id="egfr-sex" class="seg"><option value="">—</option><option value="M" data-short="Мъж">Мъж</option><option value="F" data-short="Жена">Жена</option></select></label>
         <label>Раса<select id="egfr-race" class="seg"><option value="E" data-short="Европеидна">Европеидна</option><option value="B" data-short="Негроидна">Негроидна</option></select></label>
       </div>
@@ -58,13 +58,13 @@
     <div class="calc-box">
       <h3>Child-Pugh <span class="formula">(сбор на точките)</span></h3>
       <div class="calc-row cols3">
-        <label>Билирубин (µmol/L)<select id="cp-bili" class="seg"><option value="">—</option><option value="1" data-short="&lt;34,2">&lt;34,2 µmol/L (1 т.)</option><option value="2" data-short="34,2–51,3">34,2–51,3 µmol/L (2 т.)</option><option value="3" data-short="&gt;51,3">&gt;51,3 µmol/L (3 т.)</option></select></label>
-        <label>Албумин (g/L)<select id="cp-alb" class="seg"><option value="">—</option><option value="1" data-short="&gt;35">&gt;35 g/L (1 т.)</option><option value="2" data-short="28–35">28–35 g/L (2 т.)</option><option value="3" data-short="&lt;28">&lt;28 g/L (3 т.)</option></select></label>
+        <label>Билирубин<select id="cp-bili" class="seg"><option value="">—</option><option value="1" data-short="&lt;34,2">&lt;34,2 µmol/L (1 т.)</option><option value="2" data-short="34,2–51,3">34,2–51,3 µmol/L (2 т.)</option><option value="3" data-short="&gt;51,3">&gt;51,3 µmol/L (3 т.)</option></select></label>
+        <label>Албумин<select id="cp-alb" class="seg"><option value="">—</option><option value="1" data-short="&gt;35">&gt;35 g/L (1 т.)</option><option value="2" data-short="28–35">28–35 g/L (2 т.)</option><option value="3" data-short="&lt;28">&lt;28 g/L (3 т.)</option></select></label>
         <label>INR<select id="cp-inr" class="seg"><option value="">—</option><option value="1" data-short="&lt;1,7">&lt;1,7 (1 т.)</option><option value="2" data-short="1,7–2,3">1,7–2,3 (2 т.)</option><option value="3" data-short="&gt;2,3">&gt;2,3 (3 т.)</option></select></label>
       </div>
       <div class="calc-row cols2">
         <label>Асцит<select id="cp-asc" class="seg"><option value="">—</option><option value="1" data-short="Няма">Няма (1 т.)</option><option value="2" data-short="Лек">Лек (2 т.)</option><option value="3" data-short="Умерен">Умерен (3 т.)</option></select></label>
-        <label>Енцефалопатия (степен)<select id="cp-enc" class="seg"><option value="">—</option><option value="1" data-short="Няма">Няма (1 т.)</option><option value="2" data-short="1–2">Степен 1–2 (2 т.)</option><option value="3" data-short="3–4">Степен 3–4 (3 т.)</option></select></label>
+        <label>Енцефалопатия<select id="cp-enc" class="seg"><option value="">—</option><option value="1" data-short="Няма">Няма (1 т.)</option><option value="2" data-short="1–2">Степен 1–2 (2 т.)</option><option value="3" data-short="3–4">Степен 3–4 (3 т.)</option></select></label>
       </div>
       <p class="calc-src" id="cp-src"></p>
       <p class="calc-result" id="cp-out">Попълнете всички полета.</p>
@@ -72,8 +72,8 @@
     <div class="calc-box">
       <h3>BMI <span class="formula">(тегло ÷ височина²)</span></h3>
       <div class="calc-row">
-        <label>Тегло (kg)<input id="bmi-kg" type="number" min="0" step="any" inputmode="decimal"></label>
-        <label>Височина (cm)<input id="bmi-cm" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Тегло<input id="bmi-kg" type="number" min="0" step="any" inputmode="decimal"></label>
+        <label>Височина<input id="bmi-cm" type="number" min="0" step="any" inputmode="decimal"></label>
       </div>
       <p class="calc-result" id="bmi-out">Въведете тегло и височина.</p>
     </div>
