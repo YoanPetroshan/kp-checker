@@ -25,13 +25,15 @@ test('data.js: 21 пътеки и всеки ключ съществува в р
 test('data.js: ПКК, ДКК, КГА, Обща урина и Урина са в режим „всички“, останалите – „някой“', () => {
   const data = loadData();
   for (const [key, entry] of Object.entries(data.dictionary)) {
-    const expected = ['ПКК', 'ДКК', 'КГА', 'Обща урина', 'Урина'].includes(key) ? 'all' : 'any';
+    const expected = ['ПКК', 'ДКК', 'КГА', 'Обща урина', 'Обща урина (КП 84)', 'Урина'].includes(key) ? 'all' : 'any';
     assert.equal(entry.mode, expected, key);
   }
   assert.equal(data.dictionary['ДКК'].terms.length, 10);
   assert.equal(data.dictionary['КГА'].terms.length, 8);
   assert.ok(!data.dictionary['КГА'].terms.includes('pH'));
   assert.equal(data.dictionary['Обща урина'].terms.length, 6);
+  assert.equal(data.dictionary['Обща урина (КП 84)'].terms.length, 5);
+  assert.ok(!data.dictionary['Обща урина (КП 84)'].terms.includes('Албумин в урина'));
   assert.equal(data.dictionary['ПКК'].terms.length, 8);
   assert.equal(data.dictionary['Урина'].terms.length, 7);
 });

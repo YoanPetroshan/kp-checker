@@ -42,14 +42,38 @@ test('Урина (КП 71): стандартната тест-лента от о
   assert.ok(!kp('КП 71').requirements.some(r => r.keys.includes('Урокултура')));
 });
 
-test('КП 84: общ белтък и глюкоза в урина отделно; контролно CRP важи само ако има CRP', () => {
-  const none = run('КП 84', URINA);
-  assert.equal(row(none, 'Общ белтък в урина').status, 'ok');
-  assert.equal(row(none, 'Глюкоза в урина').status, 'ok');
-  assert.equal(row(none, 'Контролно CRP (ако има CRP)'), undefined);
-  const one = run('КП 84', 'CRP - 12 mg/L;');
-  assert.notEqual(row(one, 'Контролно CRP (ако има CRP)').status, 'ok');
-  assert.equal(row(run('КП 84', 'CRP - 12; CRP - 4;'), 'Контролно CRP (ако има CRP)').status, 'ok');
+test('КП 84: в урината само общо изследване и седимент; без албумин, белтък и глюкоза поотделно', () => {
+  const labels = kp('КП 84').requirements.map(r => r.label);
+  assert.ok(!labels.includes('Общ белтък в урина'));
+  assert.ok(!labels.includes('Глюкоза в урина'));
+  assert.ok(labels.includes('Урина – седимент'));
+  assert.ok(labels.includes('Урина (общо изследване)'));
+});
+
+test('КП 84: албуминът (намерен веднъж) не пречи на контролата; компонентите ×3 = контрола ок', () => {
+  const T = 'Лаб.№ 1 Дата 20.11.2026 Албумин в урина - 12 mg/L; Седимент урина - ЕРИТРОЦИТИ - 4.0; Глюкоза - урина - тест-лента - Neg; Уробилиноген - урина - тест-лента - Normal; pH - урина - тест-лента - 6.0; Кетотела - урина - тест-лента - Neg;\n';
+  const once = run('КП 84', T);
+  assert.equal(row(once, 'Урина (общо изследване)').status, 'ok');
+  assert.notEqual(row(once, 'Контролна урина (2 бр.)').status, 'ok');   // само една проба
+  const twice = run('КП 84', T + T.replace('Лаб.№ 1', 'Лаб.№ 2'));
+  assert.equal(row(twice, 'Контролна урина (2 бр.)').status, 'ok');     // албуминът ×2 не е нужен
+  const three = run('КП 84', (T + T.replace('Албумин в урина - 12 mg/L; ', '')).replace(/Лаб\.№ 1/, 'Лаб.№ 1'));
+  assert.equal(row(three, 'Контролна урина (2 бр.)').status, 'ok');     // албумин ×1, останалото ×2
+});
+
+test('КП 84: ПКК е по преценка (зелено ако има, жълто ако няма), без контролно ПКК; CRP – веднъж', () => {
+  const labels = kp('КП 84').requirements.map(r => r.label);
+  assert.ok(!labels.some(l => l.startsWith('Контролно ПКК')));
+  assert.equal(kp('КП 84').requirements.find(r => r.label === 'ПКК').type, 'условно');
+  assert.equal(row(run('КП 84', PKK), 'ПКК').status, 'ok');
+  assert.equal(row(run('КП 84', 'ЕКГ'), 'ПКК').status, 'conditional');
+  assert.equal(row(run('КП 84', 'CRP - 12 mg/L;'), 'CRP (ако има)').status, 'ok');
+  assert.equal(row(run('КП 84', 'ЕКГ'), 'CRP (ако има)'), undefined);
+});
+
+test('КП 84/88: „Ехография на корем“ (без „органи“) се разпознава', () => {
+  const T = 'Лаб.№ 2056 Дата 20.11.2026 Ехография на корем:  черен дроб - размер 136 мм по ДМКЛ, хомогенна структура.';
+  assert.equal(row(run('КП 84', T), 'Ехо корем').status, 'ok');
 });
 
 test('КП 31: 28 дни; хемокултура ×2; ЕКГ задължително', () => {
