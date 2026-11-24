@@ -1,8 +1,18 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-11-24 12:08",
- "version": "3.11",
+ "generatedAt": "2026-11-24 12:09",
+ "version": "3.12",
  "changelog": [
+  {
+   "version": "3.12",
+   "title": "източник на Child-Pugh",
+   "lines": [
+    {
+     "bullet": true,
+     "text": "До Child-Pugh пише източникът „(Pugh 1973)“, както е при eGFR „(MDRD, Levey 2006)“, вместо „(сбор на точките)“."
+    }
+   ]
+  },
   {
    "version": "3.11",
    "title": "калкулатори без мерни единици в етикетите",
