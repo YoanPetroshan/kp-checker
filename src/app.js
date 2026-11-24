@@ -318,19 +318,9 @@
         state += ' (' + r.found + ' от ' + r.required + ')';
       }
       li.appendChild(el('span', 'state', state));
-      var details = [];
-      // Намерено е поне веднъж, но не достатъчно пъти -> втората (или следваща) контрола липсва.
-      if (r.required > 1 && r.status === 'partial') details.push('Изследването не е повторено');
-      if (r.status === 'control' && !r.note) details.push('Ако е патологично променено, се изисква контрола');
-      if (r.valueNote) details.push(r.valueNote);
-      if (r.matchedTerms.length) details.push('Намерено: ' + r.matchedTerms.join(', '));
-      // Бележка за ръчна проверка на срок (напр. „Трябва да е до 1 час“) има смисъл само
-      // след като автоматичната проверка вече е потвърдила намереното – иначе противоречи
-      // на „Изследването не е повторено“.
-      // Бележката на „контролно“ има смисъл само когато изследването е направено веднъж.
-      var hideControlNote = r.type === 'контролно' && r.status !== 'control';
-      if (r.note && !hideControlNote && !(r.manualCheck && r.status !== 'ok')) details.push(r.note);
-      if (details.length) li.appendChild(el('span', 'details', details.join(' — ')));
+      // На работния екран – само изискването и състоянието му (+ измерената стойност при числова проверка).
+      // Бележките и намерените термини се виждат в „Провери изисквания“.
+      if (r.valueNote) li.appendChild(el('span', 'details', r.valueNote));
       if (r.imaging && r.imaging.length) {
         var ul = el('ul', 'imaging-list');
         r.imaging.forEach(function (rec) {

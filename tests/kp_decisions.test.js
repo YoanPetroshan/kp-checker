@@ -64,9 +64,9 @@ test('КП 84: албуминът (намерен веднъж) не пречи 
 test('КП 84: ПКК е по преценка (зелено ако има, жълто ако няма), без контролно ПКК; CRP – веднъж', () => {
   const labels = kp('КП 84').requirements.map(r => r.label);
   assert.ok(!labels.some(l => l.startsWith('Контролно ПКК')));
-  assert.equal(kp('КП 84').requirements.find(r => r.label === 'ПКК').type, 'условно');
-  assert.equal(row(run('КП 84', PKK), 'ПКК').status, 'ok');
-  assert.equal(row(run('КП 84', 'ЕКГ'), 'ПКК').status, 'conditional');
+  assert.equal(kp('КП 84').requirements.find(r => r.label === 'ПКК (по преценка)').type, 'условно');
+  assert.equal(row(run('КП 84', PKK), 'ПКК (по преценка)').status, 'ok');
+  assert.equal(row(run('КП 84', 'ЕКГ'), 'ПКК (по преценка)').status, 'conditional');
   assert.equal(row(run('КП 84', 'CRP - 12 mg/L;'), 'CRP (ако има)').status, 'ok');
   assert.equal(row(run('КП 84', 'ЕКГ'), 'CRP (ако има)'), undefined);
 });
@@ -102,7 +102,7 @@ test('КП 78: „@група“ – поне 2 от рентген / ехо к�
 
 test('КП 45: КГА ×2 остава ръчна проверка; третата процедура – една от', () => {
   const k = kp('КП 45').requirements;
-  assert.equal(k.find(r => r.label === 'КГА + контролен КГА').manualCheck, true);
+  assert.equal(k.find(r => r.label.startsWith('КГА + контролен КГА')).manualCheck, true);
   assert.equal(row(run('КП 45', 'СУЕ - 12'), 'Третата диагностична – една от').status, 'ok');
 });
 
