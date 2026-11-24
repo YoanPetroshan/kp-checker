@@ -1,8 +1,18 @@
 /* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */
 window.KP_DATA = {
- "generatedAt": "2026-11-24 12:09",
- "version": "3.12",
+ "generatedAt": "2026-11-24 12:11",
+ "version": "3.13",
  "changelog": [
+  {
+   "version": "3.13",
+   "title": "източник на BMI",
+   "lines": [
+    {
+     "bullet": true,
+     "text": "До BMI пише източникът „(Quetelet, WHO 2000)“ вместо формулата: формулата е на Quetelet, а границите 18,5 / 25 / 30 са по класификацията на СЗО от 2000 г."
+    }
+   ]
+  },
   {
    "version": "3.12",
    "title": "източник на Child-Pugh",
