@@ -606,14 +606,24 @@
     return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
   }
 
+  // 24-часов формат: пишат се само цифри, двоеточието се слага само (1038 → 10:38)
+  function fmtTimeInput(v) {
+    var d = v.replace(/\D/g, '').slice(0, 4);
+    return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
+  }
+
   function updateStay() {
     stayOut.innerHTML = '';
+    var complete = stayTime.value.length === 5;
+    var timeOk = !complete || !!engine.parseTime(stayTime.value);
+    stayTime.classList.toggle('bad', !timeOk);
+    var time = complete && timeOk ? stayTime.value : '';
     if (!stayDate.value || select.value === '') return;
     var days = engine.parseDays(data.pathways[Number(select.value)].days);
     if (!days) { stayOut.appendChild(el('div', 'none', 'За тази пътека няма зададени дни.')); return; }
-    var plan = engine.stayPlan(stayDate.value, stayTime.value, days);
+    var plan = engine.stayPlan(stayDate.value, time, days);
     if (!plan) return;
-    stayOut.appendChild(el('div', '', 'Минимален престой ' + plan.expected));
+    stayOut.appendChild(el('div', '', 'Минимален престой до ' + plan.expected));
     if (plan.recommended) stayOut.appendChild(el('div', 'rec', 'Препоръчително изписване ' + plan.recommended));
   }
 
@@ -626,7 +636,7 @@
     stayEdited = stayDate.value !== '';
     if (!stayEdited) syncStayDate(); else updateStay();
   });
-  stayTime.addEventListener('input', updateStay);
+  stayTime.addEventListener('input', function () { stayTime.value = fmtTimeInput(stayTime.value); updateStay(); });
   textarea.addEventListener('input', syncStayDate);
   select.addEventListener('change', syncStayDate);
   window.addEventListener('pagehide', function () { stayDate.value = ''; stayTime.value = ''; });

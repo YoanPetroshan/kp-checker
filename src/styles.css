@@ -228,3 +228,4 @@ section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .se
 .stay-out .rec { background: var(--warn-bg); color: var(--warn); }
 .stay-out .none { background: none; color: var(--muted); font-weight: 400; padding: 0; font-size: 13px; }
 :root[data-contrast="high"] .stay-out div { color: var(--text); }
+.stay-row input.bad { border-color: var(--bad); outline-color: var(--bad); }
