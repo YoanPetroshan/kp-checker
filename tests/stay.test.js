@@ -70,3 +70,18 @@ test('датата на първото изследване се взима от
   assert.equal(E.firstExamDate('Глюкоза - 6.0'), null);
   assert.equal(E.firstExamDate('Лаб.№ 1 Дата 31.02.2026 ЕКГ'), null);
 });
+
+test('ден от седмицата на изписването (в скоби в екрана)', () => {
+  const p = E.stayPlan('17.11.2026', '', 6);            // 23.11.2026 е понеделник
+  assert.equal(p.expectedDow, 'понеделник');
+  assert.equal(p.recommendedDow, null);
+  const q = E.stayPlan('22.11.2026', '', 6);            // събота 28.11 → понеделник 30.11
+  assert.equal(q.expectedDow, 'събота');
+  assert.equal(q.recommendedDow, 'понеделник');
+  assert.equal(E.stayPlan('17.11.2026', '17:30', 6).recommendedDow, 'вторник');   // 24.11.2026
+  assert.equal(E.stayPlan('23.11.2026', '', 6).expectedDow, 'неделя');
+  assert.equal(E.stayPlan('18.11.2026', '', 6).expectedDow, 'вторник');
+  assert.equal(E.stayPlan('18.11.2026', '', 7).expectedDow, 'сряда');
+  assert.equal(E.stayPlan('18.11.2026', '', 8).expectedDow, 'четвъртък');
+  assert.equal(E.stayPlan('18.11.2026', '', 9).expectedDow, 'петък');
+});

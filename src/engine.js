@@ -339,6 +339,8 @@
     return best ? formatDate(new Date(best.d.y, best.d.mo - 1, best.d.d)) : null;
   }
 
+  var DOW_BG = ['неделя', 'понеделник', 'вторник', 'сряда', 'четвъртък', 'петък', 'събота'];
+
   function formatStamp(dt, withTime) {
     return (withTime ? pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()) + ' ' : '') + formatDate(dt) + 'г.';
   }
@@ -368,7 +370,9 @@
     var rec = recommendedDischarge(expected, !!t);
     return {
       expected: formatStamp(expected, !!t),
-      recommended: rec ? formatStamp(rec, true) : null
+      expectedDow: DOW_BG[expected.getDay()],
+      recommended: rec ? formatStamp(rec, true) : null,
+      recommendedDow: rec ? DOW_BG[rec.getDay()] : null
     };
   }
 

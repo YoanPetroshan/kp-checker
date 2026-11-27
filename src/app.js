@@ -683,6 +683,7 @@
 
   var stayCal = document.getElementById('stay-cal');   // скрито родно поле за дата – само за календара
   var stayCalBtn = document.getElementById('stay-cal-btn');
+  var stayDaysEl = document.getElementById('stay-days');
 
   function isoFromBg(d) {                       // „17.11.2026“ → „2026-11-17“ за календара
     var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(d || '');
@@ -703,8 +704,19 @@
     return out;
   }
 
+  // 24-часов формат: пишат се само цифри; щом са въведени двете цифри на часа, двоеточието се слага
+  // само („09“ → „09:“), за да се вижда, че не се пише ръчно. При изтриване не се връща насила.
+  var prevTime = '';
+  function fmtTimeInput(v, deleting) {
+    var d = v.replace(/\D/g, '').slice(0, 4);
+    if (d.length > 2) return d.slice(0, 2) + ':' + d.slice(2);
+    if (d.length === 2 && !deleting) return d + ':';
+    return d;
+  }
+
   function updateStay() {
     stayOut.innerHTML = '';
+    stayDaysEl.textContent = select.value === '' ? '' : (data.pathways[Number(select.value)].days || '');
     stayDate.classList.toggle('bad', stayDate.value.length === 10 && !engine.parseDate(stayDate.value));
     var complete = stayTime.value.length === 5;
     var timeOk = !complete || !!engine.parseTime(stayTime.value);
@@ -715,8 +727,8 @@
     if (!days) { stayOut.appendChild(el('div', 'none', 'За тази пътека няма зададени дни.')); return; }
     var plan = engine.stayPlan(stayDate.value, time, days);
     if (!plan) return;
-    stayOut.appendChild(el('div', '', 'Минимален престой до ' + plan.expected));
-    if (plan.recommended) stayOut.appendChild(el('div', 'rec', 'Препоръчително изписване ' + plan.recommended));
+    stayOut.appendChild(el('div', '', 'Минимален престой до ' + plan.expected + ' (' + plan.expectedDow + ')'));
+    if (plan.recommended) stayOut.appendChild(el('div', 'rec', 'Препоръчително изписване ' + plan.recommended + ' (' + plan.recommendedDow + ')'));
   }
 
   function syncStayDate() {

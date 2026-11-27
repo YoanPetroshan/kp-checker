@@ -291,3 +291,8 @@ header h1 { white-space: nowrap; }
 .date-wrap > button:hover { color: var(--accent); background: var(--info-bg); }
 .date-wrap > button:focus-visible { outline: 2px solid var(--accent); }
 .date-wrap > input[type=date] { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; opacity: 0; pointer-events: none; }
+
+/* v3.30 – продължителност на пътеката горе вдясно в калкулатора */
+.stay-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.stay-days { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.stay-days:empty { display: none; }
