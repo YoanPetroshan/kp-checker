@@ -229,3 +229,10 @@ section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .se
 .stay-out .none { background: none; color: var(--muted); font-weight: 400; padding: 0; font-size: 13px; }
 :root[data-contrast="high"] .stay-out div { color: var(--text); }
 .stay-row input.bad { border-color: var(--bad); outline-color: var(--bad); }
+
+/* v3.20 – „Намерено в текста“ запълва рамката до долния ръб на най-долния калкулатор (без празно място) */
+section.output { display: flex; flex-direction: column; }
+section.output > * { flex: none; }
+section.output > #highlighted { flex: 1 1 0; min-height: 180px; max-height: none; }
+@media (max-width: 900px) { section.output > #highlighted { flex: none; max-height: 40vh; } }
+section.calc .calc-box:last-child { margin-bottom: 0; }   /* рамката на резултата и последният калкулатор свършват на една линия */
