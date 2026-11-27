@@ -645,7 +645,7 @@
     cpBili.value = ''; cpAlb.value = ''; cpInr.value = '';
     cpSrc.textContent = '';
     updateChildPugh();
-    stayEdited = false; stayTime.value = ''; prevTime = ''; syncStayDate();
+    stayEdited = false; stayTime.value = ''; prevTime = ''; prevDate = ''; syncStayDate();
     hideOutput();
     textarea.focus();
   });
@@ -681,24 +681,31 @@
   var stayOut = document.getElementById('stay-out');
   var stayEdited = false;
 
-  function isoFromBg(d) {                       // „17.11.2026“ → „2026-11-17“ за полето с календар
+  var stayCal = document.getElementById('stay-cal');   // скрито родно поле за дата – само за календара
+  var stayCalBtn = document.getElementById('stay-cal-btn');
+
+  function isoFromBg(d) {                       // „17.11.2026“ → „2026-11-17“ за календара
     var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(d || '');
     return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
   }
-
-  // 24-часов формат: пишат се само цифри; щом са въведени двете цифри на часа, двоеточието се слага
-  // само („09“ → „09:“), за да се вижда, че не се пише ръчно. При изтриване не се връща насила.
-  var prevTime = '';
-  function fmtTimeInput(v, deleting) {
-    var d = v.replace(/\D/g, '').slice(0, 4);
-    if (d.length > 2) return d.slice(0, 2) + ':' + d.slice(2);
-    if (d.length === 2 && !deleting) return d + ':';
-    return d;
+  function bgFromIso(d) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || '');
+    return m ? m[3] + '.' + m[2] + '.' + m[1] : '';
+  }
+  // Пишат се само цифри; точките се слагат сами (17112026 → 17.11.2026)
+  var prevDate = '';
+  function fmtDateInput(v, deleting) {
+    var d = v.replace(/\D/g, '').slice(0, 8), out = d.slice(0, 2);
+    if (d.length > 2) out += '.' + d.slice(2, 4);
+    else if (d.length === 2 && !deleting) out += '.';
+    if (d.length > 4) out += '.' + d.slice(4);
+    else if (d.length === 4 && !deleting) out += '.';
+    return out;
   }
 
   function updateStay() {
     stayOut.innerHTML = '';
-    stayDate.classList.toggle('filled', !!stayDate.value);
+    stayDate.classList.toggle('bad', stayDate.value.length === 10 && !engine.parseDate(stayDate.value));
     var complete = stayTime.value.length === 5;
     var timeOk = !complete || !!engine.parseTime(stayTime.value);
     stayTime.classList.toggle('bad', !timeOk);
@@ -713,13 +720,28 @@
   }
 
   function syncStayDate() {
-    if (!stayEdited) stayDate.value = isoFromBg(engine.firstExamDate(textarea.value));
+    if (!stayEdited) { stayDate.value = engine.firstExamDate(textarea.value) || ''; prevDate = stayDate.value; }
     updateStay();
   }
 
   stayDate.addEventListener('input', function () {
+    var deleting = stayDate.value.length < prevDate.length;
+    stayDate.value = fmtDateInput(stayDate.value, deleting);
+    prevDate = stayDate.value;
     stayEdited = stayDate.value !== '';
     if (!stayEdited) syncStayDate(); else updateStay();
+  });
+  stayCalBtn.addEventListener('click', function () {
+    stayCal.value = isoFromBg(stayDate.value);
+    if (stayCal.showPicker) { try { stayCal.showPicker(); return; } catch (e) { /* няма календар */ } }
+    stayDate.focus();
+  });
+  stayCal.addEventListener('change', function () {
+    if (!stayCal.value) return;
+    stayDate.value = bgFromIso(stayCal.value);
+    prevDate = stayDate.value;
+    stayEdited = true;
+    updateStay();
   });
   stayTime.addEventListener('input', function () {
     var deleting = stayTime.value.length < prevTime.length;
