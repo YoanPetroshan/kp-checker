@@ -72,6 +72,77 @@
     syncContrast();
   });
 
+  // Фон – шарка само на най-задния фон. Изборът се помни (както темата); „Сезонен“ сам се сменя по месеца.
+  var BG_OPTIONS = [
+    { id: '', name: 'Обикновен' },
+    { id: 'auto', name: 'Сезонен', note: 'сменя се сам' },
+    { id: 'sakura', name: 'Сакура', note: 'пролет' },
+    { id: 'waves', name: 'Морски вълни', note: 'лято' },
+    { id: 'leaves', name: 'Есенни листа', note: 'есен' },
+    { id: 'snow', name: 'Сняг', note: 'зима' },
+    { id: 'xmas', name: 'Коледа', note: 'декември' },
+    { id: 'stars', name: 'Звездно небе' },
+    { id: 'ecg', name: 'ЕКГ хартия' }
+  ];
+  function seasonalBg(date) {
+    var m = date.getMonth() + 1;
+    return m === 12 ? 'xmas' : m <= 2 ? 'snow' : m <= 5 ? 'sakura' : m <= 8 ? 'waves' : 'leaves';
+  }
+  var bgBtn = document.getElementById('bg-btn');
+  var bgList = document.getElementById('bg-list');
+  var bgChoice = '';
+  try { bgChoice = localStorage.getItem('kp-bg') || ''; } catch (e) { /* private mode – игнорира се */ }
+  if (!BG_OPTIONS.some(function (o) { return o.id === bgChoice; })) bgChoice = '';
+  function applyBg() {
+    var v = bgChoice === 'auto' ? seasonalBg(new Date()) : bgChoice;
+    if (v) document.documentElement.setAttribute('data-bg', v);
+    else document.documentElement.removeAttribute('data-bg');
+    Array.prototype.forEach.call(bgList.children, function (item) {
+      item.setAttribute('aria-checked', String(item.getAttribute('data-bg') === bgChoice));
+    });
+  }
+  BG_OPTIONS.forEach(function (o) {
+    var item = el('button', 'bg-item');
+    item.type = 'button';
+    item.setAttribute('role', 'menuitemradio');
+    item.setAttribute('data-bg', o.id);
+    var sw = el('span', 'bg-sw sw-' + (o.id === 'auto' ? seasonalBg(new Date()) : o.id || 'plain'));
+    sw.setAttribute('aria-hidden', 'true');
+    item.appendChild(sw);
+    item.appendChild(el('span', 'bg-name', o.name));
+    if (o.note) item.appendChild(el('span', 'bg-note', o.note));
+    item.addEventListener('click', function () {
+      bgChoice = o.id;
+      try { if (o.id) localStorage.setItem('kp-bg', o.id); else localStorage.removeItem('kp-bg'); } catch (e) { /* private mode – игнорира се */ }
+      applyBg();
+      closeBgMenu();
+      bgBtn.focus();
+    });
+    bgList.appendChild(item);
+  });
+  function openBgMenu() {
+    bgList.hidden = false;
+    bgBtn.setAttribute('aria-expanded', 'true');
+    var current = bgList.querySelector('[aria-checked="true"]') || bgList.firstChild;
+    current.focus();
+  }
+  function closeBgMenu() {
+    bgList.hidden = true;
+    bgBtn.setAttribute('aria-expanded', 'false');
+  }
+  bgBtn.addEventListener('click', function () { if (bgList.hidden) openBgMenu(); else closeBgMenu(); });
+  bgList.addEventListener('keydown', function (e) {
+    var items = Array.prototype.slice.call(bgList.children);
+    var i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); closeBgMenu(); bgBtn.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+  document.addEventListener('click', function (e) {
+    if (!bgList.hidden && !e.target.closest('.bg-menu')) closeBgMenu();
+  });
+  applyBg();
+
   var dataInfo = document.getElementById('data-info');
   dataInfo.textContent = 'Версия ' + (data.version || '?');
   dataInfo.title = 'Настройки от ' + data.generatedAt;

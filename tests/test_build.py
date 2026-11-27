@@ -177,7 +177,9 @@ class LiteBuildTest(unittest.TestCase):
         self.assertIn('id="genz-toggle"', full)
         self.assertNotIn('id="genz-toggle"', lite)
         self.assertNotIn('id="genz-overlay"', lite)
-        self.assertNotIn("data:image", lite)
+        # без мийм картинките (JPEG/PNG); SVG шарките на фона са позволени
+        self.assertNotIn("data:image/jpeg", lite)
+        self.assertNotIn("data:image/png", lite)
         self.assertIn("window.KP_MEMES = {ok: [], missing: []}", lite)
 
 

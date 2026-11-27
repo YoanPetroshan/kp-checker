@@ -247,7 +247,7 @@ def build_html(data_js, lite=False):
         html = re.sub(r'<button id="genz-toggle".*?</button>\s*', "", html, flags=re.S)
         html = re.sub(r'<div id="genz-overlay".*?</div>\s*', "", html, flags=re.S)
     parts = {
-        "/*__STYLES__*/": (SRC / "styles.css").read_text(encoding="utf-8"),
+        "/*__STYLES__*/": (SRC / "styles.css").read_text(encoding="utf-8") + "\n" + (SRC / "backgrounds.css").read_text(encoding="utf-8"),
         "/*__DATA__*/": data_js,
         "/*__MEMES__*/": memes_js,
         "/*__ENGINE__*/": (SRC / "engine.js").read_text(encoding="utf-8"),
