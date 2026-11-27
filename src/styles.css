@@ -249,3 +249,10 @@ section.output { padding-bottom: 12px; }
 .modal-box.wide .modal-body { flex: 1 1 auto; }
 .zoom-text { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 26px; line-height: 1.45; overflow-wrap: anywhere; }
 #highlighted { cursor: zoom-in; }
+
+/* v3.23 – бутоните в прозореца са без рамка; при отворен прозорец фонът не се скролва */
+.modal-head button, .modal-head button.secondary { border: 0; background: transparent; color: var(--text); box-shadow: none; }
+.modal-head button:hover, .modal-head button.secondary:hover { background: var(--info-bg); color: var(--accent); }
+.modal-head button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+html.modal-open, html.modal-open body { overflow: hidden; }
+.modal, .modal-body { overscroll-behavior: contain; }

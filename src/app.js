@@ -651,8 +651,22 @@
     modalTitle.textContent = title; modalBody.innerHTML = '';
     zoomBox.hidden = true; modalBox.classList.remove('wide');
     modal.hidden = false; modalBody.scrollTop = 0;
+    lockPage(true);
   }
-  function closeModal() { modal.hidden = true; }
+
+  // Докато прозорецът е отворен, страницата зад него не се скролва (без да „подскача“ от изчезналата лента).
+  function lockPage(on) {
+    var root = document.documentElement;
+    if (on) {
+      var bar = window.innerWidth - root.clientWidth;
+      document.body.style.paddingRight = bar > 0 ? bar + 'px' : '';
+      root.classList.add('modal-open');
+    } else {
+      root.classList.remove('modal-open');
+      document.body.style.paddingRight = '';
+    }
+  }
+  function closeModal() { modal.hidden = true; lockPage(false); }
   document.getElementById('modal-close').addEventListener('click', closeModal);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
