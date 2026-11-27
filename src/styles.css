@@ -296,3 +296,8 @@ header h1 { white-space: nowrap; }
 .stay-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .stay-days { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .stay-days:empty { display: none; }
+/* v3.31 – иконата на календара е визуално по средата на полето (без зависимост от полето и отстъпите му) */
+.date-wrap { margin-top: 4px; display: flow-root; }
+.date-wrap > input#stay-date { margin-top: 0; }
+.date-wrap > button { top: 0; bottom: 0; height: auto; }
+.date-wrap > button svg { display: block; }
