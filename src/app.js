@@ -565,7 +565,7 @@
     cpBili.value = ''; cpAlb.value = ''; cpInr.value = '';
     cpSrc.textContent = '';
     updateChildPugh();
-    stayEdited = false; syncStayDate();
+    stayEdited = false; stayTime.value = ''; syncStayDate();
     hideOutput();
     textarea.focus();
   });
@@ -595,46 +595,41 @@
     else if (textarea.value.trim()) run();
   });
 
-  // ---- Престой: първо изследване → предполагаемо / препоръчително изписване ----
-  // Датата се взима от текста (най-ранната „Лаб.№ … Дата …“); може да се поправи ръчно.
+  // ---- Хоспитализиран: час (ръчно) + дата (от текста, може да се промени) → минимален престой ----
+  var stayTime = document.getElementById('stay-time');
   var stayDate = document.getElementById('stay-date');
   var stayOut = document.getElementById('stay-out');
   var stayEdited = false;
 
-  function fmtDateInput(v) {
-    var d = v.replace(/\D/g, '').slice(0, 8), out = d.slice(0, 2);
-    if (d.length > 2) out += '.' + d.slice(2, 4);
-    if (d.length > 4) out += '.' + d.slice(4);
-    return out;
+  function isoFromBg(d) {                       // „17.11.2026“ → „2026-11-17“ за полето с календар
+    var m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(d || '');
+    return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
   }
 
   function updateStay() {
     stayOut.innerHTML = '';
-    var ok = !stayDate.value || engine.parseDate(stayDate.value);
-    stayDate.classList.toggle('bad', !ok);
-    if (!stayDate.value || !ok || select.value === '') return;
+    if (!stayDate.value || select.value === '') return;
     var days = engine.parseDays(data.pathways[Number(select.value)].days);
     if (!days) { stayOut.appendChild(el('div', 'none', 'За тази пътека няма зададени дни.')); return; }
-    var plan = engine.stayPlan(stayDate.value, days);
+    var plan = engine.stayPlan(stayDate.value, stayTime.value, days);
     if (!plan) return;
-    stayOut.appendChild(el('div', '', 'Първо изследване ' + plan.first));
-    stayOut.appendChild(el('div', '', 'Предполагаемо изписване ' + plan.expected));
+    stayOut.appendChild(el('div', '', 'Минимален престой ' + plan.expected));
     if (plan.recommended) stayOut.appendChild(el('div', 'rec', 'Препоръчително изписване ' + plan.recommended));
   }
 
   function syncStayDate() {
-    if (!stayEdited) stayDate.value = engine.firstExamDate(textarea.value) || '';
+    if (!stayEdited) stayDate.value = isoFromBg(engine.firstExamDate(textarea.value));
     updateStay();
   }
 
   stayDate.addEventListener('input', function () {
-    stayDate.value = fmtDateInput(stayDate.value);
     stayEdited = stayDate.value !== '';
     if (!stayEdited) syncStayDate(); else updateStay();
   });
+  stayTime.addEventListener('input', updateStay);
   textarea.addEventListener('input', syncStayDate);
   select.addEventListener('change', syncStayDate);
-  window.addEventListener('pagehide', function () { stayDate.value = ''; });
+  window.addEventListener('pagehide', function () { stayDate.value = ''; stayTime.value = ''; });
 
   // ---- Прозорец: промени по версии и „Провери изисквания“ ----
   var modal = document.getElementById('modal');

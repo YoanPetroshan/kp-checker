@@ -44,14 +44,15 @@
     </div>
   </section>
   <section class="calc">
-  <div class="stay" id="stay">
-    <h2>Престой:</h2>
-    <div class="stay-row">
-      <label for="stay-date">Първо изследване – дата<input id="stay-date" type="text" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="от текста"></label>
-    </div>
-    <div class="stay-out" id="stay-out" aria-live="polite"></div>
-  </div>
     <h2>Калкулатори:</h2>
+    <div class="calc-box" id="stay">
+      <h3>Хоспитализиран</h3>
+      <div class="calc-row stay-row">
+        <label for="stay-time">Час<input id="stay-time" type="time"></label>
+        <label for="stay-date">Дата<input id="stay-date" type="date"></label>
+      </div>
+      <div class="stay-out" id="stay-out" aria-live="polite"></div>
+    </div>
     <div class="calc-box">
       <h3>eGFR <span class="formula">(MDRD, Levey 2006)</span></h3>
       <div class="calc-row">

@@ -218,19 +218,13 @@ section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .se
 :root[data-contrast="high"] .calc-result { color: var(--text); }
 :root[data-contrast="high"] .summary li { border: 1px solid currentColor; }
 
-/* ==== v3.15 – престой: първо изследване → предполагаемо и препоръчително изписване ==== */
-.stay { background: var(--panel); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
-.stay h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; }
-.stay-row { display: grid; grid-template-columns: 1fr; gap: 10px; }
-.stay-row label { font-weight: 400; font-size: 13px; color: var(--muted); margin: 0; }
-.stay-row input { display: block; width: 100%; font: inherit; font-size: 16px; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-top: 4px; height: 38px; background: var(--field); }
-.stay-row input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
-.stay-row input.bad { border-color: var(--bad); }
-.stay-out { margin-top: 10px; display: grid; gap: 4px; font-size: 13.5px; }
+/* ==== v3.16 – калкулатор „Хоспитализиран“: час + дата, минимален престой ==== */
+.stay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stay-row label { flex: none; min-width: 0; }
+.stay-row input { width: 100%; min-width: 0; font-size: 16px; text-align: center; }
+.stay-out { margin-top: 8px; display: grid; gap: 6px; }
 .stay-out:empty { display: none; }
-.stay-out div { padding: 6px 7px; white-space: nowrap; border-radius: 6px; background: var(--info-bg); color: var(--text); font-weight: 600; }
+.stay-out div { padding: 8px 10px; border-radius: 6px; background: var(--info-bg); color: var(--accent); font-weight: 700; font-size: 16px; }
 .stay-out .rec { background: var(--warn-bg); color: var(--warn); }
 .stay-out .none { background: none; color: var(--muted); font-weight: 400; padding: 0; font-size: 13px; }
-:root[data-contrast="high"] .stay { border: 2px solid var(--border); }
-:root[data-contrast="high"] .stay-row input { border-width: 2px; border-color: var(--border); }
-:root[data-contrast="high"] .stay-row label { color: var(--text); }
+:root[data-contrast="high"] .stay-out div { color: var(--text); }

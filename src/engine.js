@@ -297,12 +297,25 @@
     return m ? parseInt(m[1], 10) : 0;
   }
 
-  function parseDate(str) {
-    var m = /^\s*(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{2}|\d{4})\s*г?\.?\s*$/.exec(String(str || ''));
+  function parseTime(str) {
+    var m = /^\s*(\d{1,2})\s*[:.]\s*(\d{2})\s*$/.exec(String(str || ''));
     if (!m) return null;
-    var y = parseInt(m[3], 10);
-    if (m[3].length === 2) y += 2000;
-    var mo = parseInt(m[2], 10), d = parseInt(m[1], 10);
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    return h <= 23 && mi <= 59 ? { h: h, m: mi } : null;
+  }
+
+  // „17.11.2026“, „17.11.26“, „17/11/2026г.“ и „2026-11-17“ (стойността на полето за дата)
+  function parseDate(str) {
+    var s = String(str || '').trim();
+    var iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+    var y, mo, d;
+    if (iso) { y = +iso[1]; mo = +iso[2]; d = +iso[3]; }
+    else {
+      var m = /^(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{2}|\d{4})\s*г?\.?$/.exec(s);
+      if (!m) return null;
+      d = +m[1]; mo = +m[2]; y = +m[3];
+      if (m[3].length === 2) y += 2000;
+    }
     var dt = new Date(y, mo - 1, d);
     return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d ? { y: y, mo: mo, d: d } : null;
   }
@@ -326,25 +339,36 @@
     return best ? formatDate(new Date(best.d.y, best.d.mo - 1, best.d.d)) : null;
   }
 
-  // Препоръчително изписване: ако предполагаемото е събота или неделя → понеделник 08:00.
-  function recommendedDischarge(expected) {
-    var dow = expected.getDay();                    // 0 = неделя, 6 = събота
-    if (dow !== 6 && dow !== 0) return null;
-    return new Date(expected.getFullYear(), expected.getMonth(), expected.getDate() + (dow === 6 ? 2 : 1), 8, 0);
+  function formatStamp(dt, withTime) {
+    return (withTime ? pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()) + ' ' : '') + formatDate(dt) + 'г.';
   }
 
-  // date = „17.11.2026“, days = число. Връща { first, expected, recommended } като текст
-  // или null, ако датата е невалидна или няма дни.
-  function stayPlan(date, days) {
+  // Препоръчително изписване (винаги 08:00 на работен ден): ако е зададен час и е след 16:00 – следващия ден;
+  // ако денят е събота или неделя – понеделник. null, когато не е нужно.
+  function recommendedDischarge(expected, hasTime) {
+    var rec = null;
+    if (hasTime && (expected.getHours() > 16 || (expected.getHours() === 16 && expected.getMinutes() > 0))) {
+      rec = new Date(expected.getFullYear(), expected.getMonth(), expected.getDate() + 1, 8, 0);
+    }
+    var base = rec || expected;
+    var dow = base.getDay();                    // 0 = неделя, 6 = събота
+    if (dow === 6 || dow === 0) {
+      rec = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (dow === 6 ? 2 : 1), 8, 0);
+    }
+    return rec;
+  }
+
+  // date = дата на хоспитализация, time = час (по избор), days = дни на пътеката (по 24 часа).
+  // Връща { expected, recommended } като текст или null при невалидна дата / без дни.
+  function stayPlan(date, time, days) {
     var d = parseDate(date);
-    if (!d || !(days > 0)) return null;
-    var first = new Date(d.y, d.mo - 1, d.d);
-    var expected = new Date(d.y, d.mo - 1, d.d + days);
-    var rec = recommendedDischarge(expected);
+    var t = time ? parseTime(time) : null;
+    if (!d || (time && !t) || !(days > 0)) return null;
+    var expected = new Date(d.y, d.mo - 1, d.d + days, t ? t.h : 0, t ? t.m : 0);
+    var rec = recommendedDischarge(expected, !!t);
     return {
-      first: formatDate(first) + 'г.',
-      expected: formatDate(expected) + 'г.',
-      recommended: rec ? '08:00 ' + formatDate(rec) + 'г.' : null
+      expected: formatStamp(expected, !!t),
+      recommended: rec ? formatStamp(rec, true) : null
     };
   }
 
@@ -640,6 +664,7 @@
     compileDictionary: compileDictionary,
     compileImaging: compileImaging,
     parseDays: parseDays,
+    parseTime: parseTime,
     firstExamDate: firstExamDate,
     parseDate: parseDate,
     recommendedDischarge: recommendedDischarge,
