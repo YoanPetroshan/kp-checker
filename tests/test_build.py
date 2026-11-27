@@ -249,6 +249,18 @@ class RenderTest(unittest.TestCase):
         self.assertIn("1.23", js)
 
 
+class AppPartsTest(unittest.TestCase):
+    def test_parts_are_joined_in_name_order_inside_one_strict_function(self):
+        js = build.app_js()
+        parts = sorted((ROOT / "src" / "app").glob("*.js"))
+        self.assertGreater(len(parts), 1)
+        self.assertTrue(js.startswith("(function () {\n  'use strict';\n"))
+        self.assertTrue(js.endswith("})();\n"))
+        pos = [js.index(p.read_text(encoding="utf-8")) for p in parts]
+        self.assertEqual(pos, sorted(pos))
+        self.assertIn(js, build.build_html("window.KP_DATA = {};\n"))
+
+
 class SettingsStampTest(unittest.TestCase):
     """„Настройки от …“ се сменя само при истинска промяна – иначе src/data.js остава същият."""
 

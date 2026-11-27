@@ -258,6 +258,19 @@ def settings_stamp(config, version, now, path=DATA_JS):
     return stamp if stamp and old == fresh else now
 
 
+APP_DIR = SRC / "app"
+APP_HEAD = "(function () {\n  'use strict';\n"
+APP_TAIL = "})();\n"
+
+
+def app_js():
+    """Екранът: src/app/*.js по реда на имената, в една обща функция (общи променливи, 'use strict')."""
+    parts = sorted(APP_DIR.glob("*.js"))
+    if not parts:
+        raise ConfigError("няма файлове в src/app/")
+    return APP_HEAD + "".join(p.read_text(encoding="utf-8") for p in parts) + APP_TAIL
+
+
 def build_html(data_js, lite=False):
     html = (SRC / "index.html").read_text(encoding="utf-8")
     memes_path = SRC / "memes.js"
@@ -272,7 +285,7 @@ def build_html(data_js, lite=False):
         "/*__DATA__*/": data_js,
         "/*__MEMES__*/": memes_js,
         "/*__ENGINE__*/": (SRC / "engine.js").read_text(encoding="utf-8"),
-        "/*__APP__*/": (SRC / "app.js").read_text(encoding="utf-8"),
+        "/*__APP__*/": app_js(),
     }
     for placeholder, content in parts.items():
         if placeholder not in html:
