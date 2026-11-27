@@ -1,5 +1,6 @@
 import base64
 import hashlib
+import json
 import shutil
 import subprocess
 import sys
@@ -246,6 +247,36 @@ class RenderTest(unittest.TestCase):
         self.assertNotIn("</script>", js)
         self.assertIn("2026-09-27 10:00", js)
         self.assertIn("1.23", js)
+
+
+class SettingsStampTest(unittest.TestCase):
+    """„Настройки от …“ се сменя само при истинска промяна – иначе src/data.js остава същият."""
+
+    CFG = {"dictionary": {"ЕКГ": {"mode": "any", "terms": ["ЕКГ", "</script>"]}},
+           "pathways": [{"id": "КП 1", "days": "", "requirements": []}]}
+
+    def write(self, text):
+        p = Path(tempfile.mkdtemp()) / "data.js"
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def test_same_content_keeps_old_stamp_and_identical_file(self):
+        old = build.render_data_js(self.CFG, "2026-01-02 03:04", "3.3")
+        stamp = build.settings_stamp(self.CFG, "3.3", "2026-12-31 23:59", self.write(old))
+        self.assertEqual(stamp, "2026-01-02 03:04")
+        self.assertEqual(build.render_data_js(self.CFG, stamp, "3.3"), old)
+
+    def test_changed_settings_or_version_get_new_stamp(self):
+        p = self.write(build.render_data_js(self.CFG, "2026-01-02 03:04", "3.3"))
+        self.assertEqual(build.settings_stamp(self.CFG, "3.4", "СЕГА", p), "СЕГА")
+        changed = json.loads(json.dumps(self.CFG))
+        changed["pathways"][0]["days"] = "3 дни"
+        self.assertEqual(build.settings_stamp(changed, "3.3", "СЕГА", p), "СЕГА")
+
+    def test_missing_or_broken_file_gets_new_stamp(self):
+        self.assertEqual(build.settings_stamp(self.CFG, "3.3", "СЕГА", Path(tempfile.mkdtemp()) / "няма.js"), "СЕГА")
+        self.assertEqual(build.settings_stamp(self.CFG, "3.3", "СЕГА", self.write("window.KP_DATA = {счупено;")), "СЕГА")
+        self.assertEqual(build.settings_stamp(self.CFG, "3.3", "СЕГА", self.write("нещо друго")), "СЕГА")
 
 
 if __name__ == "__main__":

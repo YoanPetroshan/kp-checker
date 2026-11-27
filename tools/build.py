@@ -231,10 +231,31 @@ def parse_changelog(path):
     return out
 
 
+DATA_JS = SRC / "data.js"
+DATA_PREFIX = "window.KP_DATA = "
+
+
+def data_payload(config, version):
+    """Съдържанието на data.js без датата „generatedAt“."""
+    return {"version": version, "changelog": parse_changelog(ROOT / "CHANGELOG.md"), **config}
+
+
 def render_data_js(config, generated_at, version):
-    payload = {"generatedAt": generated_at, "version": version, "changelog": parse_changelog(ROOT / "CHANGELOG.md"), **config}
+    payload = {"generatedAt": generated_at, **data_payload(config, version)}
     body = json.dumps(payload, ensure_ascii=False, indent=1).replace("</", "<\\/")
-    return "/* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */\nwindow.KP_DATA = " + body + ";\n"
+    return "/* ГЕНЕРИРАН ФАЙЛ – редактирайте Настройки.xlsx и пуснете tools/build.py */\n" + DATA_PREFIX + body + ";\n"
+
+
+def settings_stamp(config, version, now, path=DATA_JS):
+    """Датата „Настройки от …“ се сменя само когато съдържанието наистина е друго. Така build без
+    промени оставя src/data.js байт по байт същия и git не показва фалшива промяна."""
+    try:
+        old = json.loads(path.read_text(encoding="utf-8").split(DATA_PREFIX, 1)[1].rstrip().rstrip(";"))
+    except (OSError, IndexError, ValueError):
+        return now
+    stamp = old.pop("generatedAt", None)
+    fresh = json.loads(json.dumps(data_payload(config, version), ensure_ascii=False))
+    return stamp if stamp and old == fresh else now
 
 
 def build_html(data_js, lite=False):
@@ -289,9 +310,10 @@ def main():
         print("ГРЕШКИ в Настройки.xlsx:\n" + str(e), file=sys.stderr)
         sys.exit(1)
     version = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "0.0"
-    stamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    stamp = settings_stamp(config, version, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
     data_js = render_data_js(config, stamp, version)
-    (SRC / "data.js").write_text(data_js, encoding="utf-8")
+    if not DATA_JS.exists() or DATA_JS.read_text(encoding="utf-8") != data_js:
+        DATA_JS.write_text(data_js, encoding="utf-8")
     DIST.mkdir(exist_ok=True)
     OUT_HTML.write_text(build_html(data_js), encoding="utf-8")
     OUT_HTML_LITE.write_text(build_html(data_js, lite=True), encoding="utf-8")
