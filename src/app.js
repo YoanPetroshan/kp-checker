@@ -74,8 +74,8 @@
 
   // Фон – шарка само на най-задния фон. Изборът се помни (както темата); „Сезонен“ сам се сменя по месеца.
   var BG_OPTIONS = [
-    { id: '', name: 'Обикновен' },
-    { id: 'auto', name: 'Сезонен', note: 'сменя се сам' },
+    { id: 'auto', name: 'Сезонен', note: 'по подразбиране; сменя се сам' },
+    { id: 'none', name: 'Обикновен' },
     { id: 'sakura', name: 'Сакура', note: 'пролет' },
     { id: 'waves', name: 'Морски вълни', note: 'лято' },
     { id: 'leaves', name: 'Есенни листа', note: 'есен' },
@@ -90,12 +90,12 @@
   }
   var bgBtn = document.getElementById('bg-btn');
   var bgList = document.getElementById('bg-list');
-  var bgChoice = '';
-  try { bgChoice = localStorage.getItem('kp-bg') || ''; } catch (e) { /* private mode – игнорира се */ }
-  if (!BG_OPTIONS.some(function (o) { return o.id === bgChoice; })) bgChoice = '';
+  var bgChoice = 'auto';                       // по подразбиране фонът е сезонен
+  try { bgChoice = localStorage.getItem('kp-bg') || 'auto'; } catch (e) { /* private mode – игнорира се */ }
+  if (!BG_OPTIONS.some(function (o) { return o.id === bgChoice; })) bgChoice = 'auto';
   function applyBg() {
     var v = bgChoice === 'auto' ? seasonalBg(new Date()) : bgChoice;
-    if (v) document.documentElement.setAttribute('data-bg', v);
+    if (v && v !== 'none') document.documentElement.setAttribute('data-bg', v);
     else document.documentElement.removeAttribute('data-bg');
     Array.prototype.forEach.call(bgList.children, function (item) {
       item.setAttribute('aria-checked', String(item.getAttribute('data-bg') === bgChoice));
@@ -106,14 +106,14 @@
     item.type = 'button';
     item.setAttribute('role', 'menuitemradio');
     item.setAttribute('data-bg', o.id);
-    var sw = el('span', 'bg-sw sw-' + (o.id === 'auto' ? seasonalBg(new Date()) : o.id || 'plain'));
+    var sw = el('span', 'bg-sw sw-' + (o.id === 'auto' ? seasonalBg(new Date()) : o.id === 'none' ? 'plain' : o.id));
     sw.setAttribute('aria-hidden', 'true');
     item.appendChild(sw);
     item.appendChild(el('span', 'bg-name', o.name));
     if (o.note) item.appendChild(el('span', 'bg-note', o.note));
     item.addEventListener('click', function () {
       bgChoice = o.id;
-      try { if (o.id) localStorage.setItem('kp-bg', o.id); else localStorage.removeItem('kp-bg'); } catch (e) { /* private mode – игнорира се */ }
+      try { localStorage.setItem('kp-bg', o.id); } catch (e) { /* private mode – игнорира се */ }
       applyBg();
       closeBgMenu();
       bgBtn.focus();
