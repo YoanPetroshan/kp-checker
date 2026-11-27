@@ -236,3 +236,6 @@ section.output > * { flex: none; }
 section.output > #highlighted { flex: 1 1 0; min-height: 180px; max-height: none; }
 @media (max-width: 900px) { section.output > #highlighted { flex: none; max-height: 40vh; } }
 section.calc .calc-box:last-child { margin-bottom: 0; }   /* рамката на резултата и последният калкулатор свършват на една линия */
+/* долният ръб на полето „Намерено в текста“ = долният ръб на сивото поле на най-долния калкулатор */
+section.output { padding-bottom: 12px; }
+@media (max-width: 900px) { section.output { padding-bottom: 16px; } }
