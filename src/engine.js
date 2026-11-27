@@ -289,6 +289,64 @@
     return m ? m[1] : '';
   }
 
+  // ---- Престой: предполагаемо и препоръчително изписване ----
+  // Дните на пътеката са нощувки (6 дни = 6 × 24 часа от първото изследване, в същия час).
+  function parseDays(str) {
+    var m = /(\d+)/.exec(String(str || ''));
+    return m ? parseInt(m[1], 10) : 0;
+  }
+
+  function parseTime(str) {
+    var m = /^\s*(\d{1,2})\s*[:.]\s*(\d{2})\s*$/.exec(String(str || ''));
+    if (!m) return null;
+    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
+    return h <= 23 && mi <= 59 ? { h: h, m: mi } : null;
+  }
+
+  function parseDate(str) {
+    var m = /^\s*(\d{1,2})\s*[.\/-]\s*(\d{1,2})\s*[.\/-]\s*(\d{2}|\d{4})\s*г?\.?\s*$/.exec(String(str || ''));
+    if (!m) return null;
+    var y = parseInt(m[3], 10);
+    if (m[3].length === 2) y += 2000;
+    var mo = parseInt(m[2], 10), d = parseInt(m[1], 10);
+    var dt = new Date(y, mo - 1, d);
+    return dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d ? { y: y, mo: mo, d: d } : null;
+  }
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  function formatStamp(dt) {
+    return pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()) + ' ' +
+      pad2(dt.getDate()) + '.' + pad2(dt.getMonth() + 1) + '.' + dt.getFullYear() + 'г.';
+  }
+
+  // Препоръчително изписване: след 16:00 → следващия ден 08:00; събота/неделя → понеделник 08:00.
+  // null, когато предполагаемото изписване си е удобно.
+  function recommendedDischarge(expected) {
+    var rec = null;
+    var h = expected.getHours(), mi = expected.getMinutes();
+    if (h > 16 || (h === 16 && mi > 0)) {
+      rec = new Date(expected.getFullYear(), expected.getMonth(), expected.getDate() + 1, 8, 0);
+    }
+    var base = rec || expected;
+    var dow = base.getDay();                       // 0 = неделя, 6 = събота
+    if (dow === 6 || dow === 0) {
+      rec = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (dow === 6 ? 2 : 1), 8, 0);
+    }
+    return rec;
+  }
+
+  // time = „10:38“, date = „17.11.2026“, days = число. Връща { first, expected, recommended } като текст
+  // или null, ако нещо липсва/е невалидно.
+  function stayPlan(time, date, days) {
+    var t = parseTime(time), d = parseDate(date);
+    if (!t || !d || !(days > 0)) return null;
+    var first = new Date(d.y, d.mo - 1, d.d, t.h, t.m);
+    var expected = new Date(d.y, d.mo - 1, d.d + days, t.h, t.m);
+    var rec = recommendedDischarge(expected);
+    return { first: formatStamp(first), expected: formatStamp(expected), recommended: rec ? formatStamp(rec) : null };
+  }
+
   // Последната серумна глюкоза в текста (най-долу = най-нова): "Глюкоза - 6.0 mmol/L".
   // Урината ("Глюкоза - урина - тест-лента - Neg") не съвпада, защото след "Глюкоза - " няма число.
   function lastGlucose(text) {
@@ -580,6 +638,11 @@
   var api = {
     compileDictionary: compileDictionary,
     compileImaging: compileImaging,
+    parseDays: parseDays,
+    parseTime: parseTime,
+    parseDate: parseDate,
+    recommendedDischarge: recommendedDischarge,
+    stayPlan: stayPlan,
     scanImaging: scanImaging,
     findMatches: findMatches,
     checkPathway: checkPathway,
