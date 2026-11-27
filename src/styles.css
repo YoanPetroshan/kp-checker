@@ -278,3 +278,7 @@ header h1 { white-space: nowrap; }
 /* v3.27 – празно поле за дата без подсказка „дд.мм.гггг“; знаци за пол в eGFR */
 .stay-row input[type=date]:not(.filled):not(:focus)::-webkit-datetime-edit { color: transparent; }
 #egfr-sex ~ .seg-group button { font-size: 22px; line-height: 1; font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", system-ui, sans-serif; }
+
+/* v3.28 – знаците за пол са рисувани и центрирани в бутона */
+.seg-group button.has-icon { display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; line-height: 0; }
+.seg-group button.has-icon svg { display: block; }

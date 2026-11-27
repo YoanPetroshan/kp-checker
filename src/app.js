@@ -451,6 +451,12 @@
 
   // ---- Бутони за избор вместо падащи менюта (полета с 2–3 възможности) ----
   // Скритото <select class="seg"> остава източникът на стойността; бутоните го отразяват.
+  // Знаците ♂ и ♀ са рисувани (SVG), а не шрифт: така са точно в средата на бутона на всеки компютър.
+  var SEG_ICON_OPEN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var SEG_ICONS = {
+    male: SEG_ICON_OPEN + '<circle cx="9.5" cy="14.5" r="5"/><path d="M13.1 10.9L19.5 4.5M14.5 4.5h5v5"/></svg>',
+    female: SEG_ICON_OPEN + '<circle cx="12" cy="8" r="5"/><path d="M12 13v8M9 18h6"/></svg>'
+  };
   var segs = [];
   Array.prototype.forEach.call(document.querySelectorAll('select.seg'), function (sel) {
     var group = el('div', 'seg-group');
@@ -460,6 +466,8 @@
       if (opt.value === '' && opt.text === '—') return;
       var b = el('button', '', opt.getAttribute('data-short') || opt.text);
       b.title = opt.text; b.setAttribute('aria-label', opt.text);
+      var icon = opt.getAttribute('data-icon');
+      if (icon && SEG_ICONS[icon]) { b.textContent = ''; b.innerHTML = SEG_ICONS[icon]; b.classList.add('has-icon'); }
       b.type = 'button';
       b.title = opt.text;
       b.addEventListener('click', function () {
