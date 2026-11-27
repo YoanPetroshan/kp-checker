@@ -274,3 +274,7 @@ header { flex-wrap: wrap; align-items: center; row-gap: 8px; }
 header h1 { white-space: nowrap; }
 .hdr-right { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .hdr-right .hdr-btn, .hdr-right .dl-btn, .hdr-right .ver-btn, #theme-select { white-space: nowrap; }
+
+/* v3.27 – празно поле за дата без подсказка „дд.мм.гггг“; знаци за пол в eGFR */
+.stay-row input[type=date]:not(.filled):not(:focus)::-webkit-datetime-edit { color: transparent; }
+#egfr-sex ~ .seg-group button { font-size: 22px; line-height: 1; font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", system-ui, sans-serif; }

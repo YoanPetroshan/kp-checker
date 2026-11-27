@@ -459,6 +459,7 @@
     Array.prototype.forEach.call(sel.options, function (opt) {
       if (opt.value === '' && opt.text === '—') return;
       var b = el('button', '', opt.getAttribute('data-short') || opt.text);
+      b.title = opt.text; b.setAttribute('aria-label', opt.text);
       b.type = 'button';
       b.title = opt.text;
       b.addEventListener('click', function () {
@@ -636,7 +637,7 @@
     cpBili.value = ''; cpAlb.value = ''; cpInr.value = '';
     cpSrc.textContent = '';
     updateChildPugh();
-    stayEdited = false; stayTime.value = ''; syncStayDate();
+    stayEdited = false; stayTime.value = ''; prevTime = ''; syncStayDate();
     hideOutput();
     textarea.focus();
   });
@@ -677,14 +678,19 @@
     return m ? m[3] + '-' + m[2] + '-' + m[1] : '';
   }
 
-  // 24-часов формат: пишат се само цифри, двоеточието се слага само (1038 → 10:38)
-  function fmtTimeInput(v) {
+  // 24-часов формат: пишат се само цифри; щом са въведени двете цифри на часа, двоеточието се слага
+  // само („09“ → „09:“), за да се вижда, че не се пише ръчно. При изтриване не се връща насила.
+  var prevTime = '';
+  function fmtTimeInput(v, deleting) {
     var d = v.replace(/\D/g, '').slice(0, 4);
-    return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d;
+    if (d.length > 2) return d.slice(0, 2) + ':' + d.slice(2);
+    if (d.length === 2 && !deleting) return d + ':';
+    return d;
   }
 
   function updateStay() {
     stayOut.innerHTML = '';
+    stayDate.classList.toggle('filled', !!stayDate.value);
     var complete = stayTime.value.length === 5;
     var timeOk = !complete || !!engine.parseTime(stayTime.value);
     stayTime.classList.toggle('bad', !timeOk);
@@ -707,7 +713,12 @@
     stayEdited = stayDate.value !== '';
     if (!stayEdited) syncStayDate(); else updateStay();
   });
-  stayTime.addEventListener('input', function () { stayTime.value = fmtTimeInput(stayTime.value); updateStay(); });
+  stayTime.addEventListener('input', function () {
+    var deleting = stayTime.value.length < prevTime.length;
+    stayTime.value = fmtTimeInput(stayTime.value, deleting);
+    prevTime = stayTime.value;
+    updateStay();
+  });
   textarea.addEventListener('input', syncStayDate);
   select.addEventListener('change', syncStayDate);
   window.addEventListener('pagehide', function () { stayDate.value = ''; stayTime.value = ''; });
