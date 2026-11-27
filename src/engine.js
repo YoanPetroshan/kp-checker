@@ -290,17 +290,11 @@
   }
 
   // ---- Престой: предполагаемо и препоръчително изписване ----
-  // Дните на пътеката са нощувки (6 дни = 6 × 24 часа от първото изследване, в същия час).
+  // Дните на пътеката са нощувки: 6 дни = 6 × 24 часа от първото изследване. Часове в текста няма,
+  // затова се броят само дните.
   function parseDays(str) {
     var m = /(\d+)/.exec(String(str || ''));
     return m ? parseInt(m[1], 10) : 0;
-  }
-
-  function parseTime(str) {
-    var m = /^\s*(\d{1,2})\s*[:.]\s*(\d{2})\s*$/.exec(String(str || ''));
-    if (!m) return null;
-    var h = parseInt(m[1], 10), mi = parseInt(m[2], 10);
-    return h <= 23 && mi <= 59 ? { h: h, m: mi } : null;
   }
 
   function parseDate(str) {
@@ -315,36 +309,43 @@
 
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
-  function formatStamp(dt) {
-    return pad2(dt.getHours()) + ':' + pad2(dt.getMinutes()) + ' ' +
-      pad2(dt.getDate()) + '.' + pad2(dt.getMonth() + 1) + '.' + dt.getFullYear() + 'г.';
+  function formatDate(dt) {
+    return pad2(dt.getDate()) + '.' + pad2(dt.getMonth() + 1) + '.' + dt.getFullYear();
   }
 
-  // Препоръчително изписване: след 16:00 → следващия ден 08:00; събота/неделя → понеделник 08:00.
-  // null, когато предполагаемото изписване си е удобно.
+  // Най-ранната дата от заглавките „Лаб.№ 123 Дата 12.11.2026“ – това е денят на първото изследване.
+  function firstExamDate(text) {
+    var best = null, m;
+    HEADER_RE.lastIndex = 0;
+    while ((m = HEADER_RE.exec(text)) !== null) {
+      var d = parseDate(m[2]);
+      if (!d) continue;
+      var t = new Date(d.y, d.mo - 1, d.d).getTime();
+      if (best === null || t < best.t) best = { t: t, d: d };
+    }
+    return best ? formatDate(new Date(best.d.y, best.d.mo - 1, best.d.d)) : null;
+  }
+
+  // Препоръчително изписване: ако предполагаемото е събота или неделя → понеделник 08:00.
   function recommendedDischarge(expected) {
-    var rec = null;
-    var h = expected.getHours(), mi = expected.getMinutes();
-    if (h > 16 || (h === 16 && mi > 0)) {
-      rec = new Date(expected.getFullYear(), expected.getMonth(), expected.getDate() + 1, 8, 0);
-    }
-    var base = rec || expected;
-    var dow = base.getDay();                       // 0 = неделя, 6 = събота
-    if (dow === 6 || dow === 0) {
-      rec = new Date(base.getFullYear(), base.getMonth(), base.getDate() + (dow === 6 ? 2 : 1), 8, 0);
-    }
-    return rec;
+    var dow = expected.getDay();                    // 0 = неделя, 6 = събота
+    if (dow !== 6 && dow !== 0) return null;
+    return new Date(expected.getFullYear(), expected.getMonth(), expected.getDate() + (dow === 6 ? 2 : 1), 8, 0);
   }
 
-  // time = „10:38“, date = „17.11.2026“, days = число. Връща { first, expected, recommended } като текст
-  // или null, ако нещо липсва/е невалидно.
-  function stayPlan(time, date, days) {
-    var t = parseTime(time), d = parseDate(date);
-    if (!t || !d || !(days > 0)) return null;
-    var first = new Date(d.y, d.mo - 1, d.d, t.h, t.m);
-    var expected = new Date(d.y, d.mo - 1, d.d + days, t.h, t.m);
+  // date = „17.11.2026“, days = число. Връща { first, expected, recommended } като текст
+  // или null, ако датата е невалидна или няма дни.
+  function stayPlan(date, days) {
+    var d = parseDate(date);
+    if (!d || !(days > 0)) return null;
+    var first = new Date(d.y, d.mo - 1, d.d);
+    var expected = new Date(d.y, d.mo - 1, d.d + days);
     var rec = recommendedDischarge(expected);
-    return { first: formatStamp(first), expected: formatStamp(expected), recommended: rec ? formatStamp(rec) : null };
+    return {
+      first: formatDate(first) + 'г.',
+      expected: formatDate(expected) + 'г.',
+      recommended: rec ? '08:00 ' + formatDate(rec) + 'г.' : null
+    };
   }
 
   // Последната серумна глюкоза в текста (най-долу = най-нова): "Глюкоза - 6.0 mmol/L".
@@ -639,7 +640,7 @@
     compileDictionary: compileDictionary,
     compileImaging: compileImaging,
     parseDays: parseDays,
-    parseTime: parseTime,
+    firstExamDate: firstExamDate,
     parseDate: parseDate,
     recommendedDischarge: recommendedDischarge,
     stayPlan: stayPlan,

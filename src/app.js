@@ -491,6 +491,7 @@
   cpEnc.addEventListener('change', updateChildPugh);
 
   function run() {
+    syncStayDate();
     if (textarea.value.trim()) fillCreatinine(textarea.value);
     if (select.value === '') {
       showMessage('Изберете клинична пътека.');
@@ -564,7 +565,7 @@
     cpBili.value = ''; cpAlb.value = ''; cpInr.value = '';
     cpSrc.textContent = '';
     updateChildPugh();
-    stayTime.value = ''; stayDate.value = ''; updateStay();
+    stayEdited = false; syncStayDate();
     hideOutput();
     textarea.focus();
   });
@@ -595,14 +596,13 @@
   });
 
   // ---- Престой: първо изследване → предполагаемо / препоръчително изписване ----
-  var stayTime = document.getElementById('stay-time');
+  // Датата се взима от текста (най-ранната „Лаб.№ … Дата …“); може да се поправи ръчно.
   var stayDate = document.getElementById('stay-date');
   var stayOut = document.getElementById('stay-out');
+  var stayEdited = false;
 
-  function digitsOnly(v) { return v.replace(/\D/g, ''); }
-  function fmtTime(v) { var d = digitsOnly(v).slice(0, 4); return d.length > 2 ? d.slice(0, 2) + ':' + d.slice(2) : d; }
-  function fmtDate(v) {
-    var d = digitsOnly(v).slice(0, 8), out = d.slice(0, 2);
+  function fmtDateInput(v) {
+    var d = v.replace(/\D/g, '').slice(0, 8), out = d.slice(0, 2);
     if (d.length > 2) out += '.' + d.slice(2, 4);
     if (d.length > 4) out += '.' + d.slice(4);
     return out;
@@ -610,25 +610,31 @@
 
   function updateStay() {
     stayOut.innerHTML = '';
-    var tOk = !stayTime.value || engine.parseTime(stayTime.value);
-    var dOk = !stayDate.value || engine.parseDate(stayDate.value);
-    stayTime.classList.toggle('bad', !tOk);
-    stayDate.classList.toggle('bad', !dOk);
-    if (!stayTime.value || !stayDate.value || !tOk || !dOk) return;
-    var days = select.value === '' ? 0 : engine.parseDays(data.pathways[Number(select.value)].days);
-    if (select.value === '') return;
+    var ok = !stayDate.value || engine.parseDate(stayDate.value);
+    stayDate.classList.toggle('bad', !ok);
+    if (!stayDate.value || !ok || select.value === '') return;
+    var days = engine.parseDays(data.pathways[Number(select.value)].days);
     if (!days) { stayOut.appendChild(el('div', 'none', 'За тази пътека няма зададени дни.')); return; }
-    var plan = engine.stayPlan(stayTime.value, stayDate.value, days);
+    var plan = engine.stayPlan(stayDate.value, days);
     if (!plan) return;
     stayOut.appendChild(el('div', '', 'Първо изследване ' + plan.first));
     stayOut.appendChild(el('div', '', 'Предполагаемо изписване ' + plan.expected));
     if (plan.recommended) stayOut.appendChild(el('div', 'rec', 'Препоръчително изписване ' + plan.recommended));
   }
 
-  stayTime.addEventListener('input', function () { stayTime.value = fmtTime(stayTime.value); updateStay(); });
-  stayDate.addEventListener('input', function () { stayDate.value = fmtDate(stayDate.value); updateStay(); });
-  select.addEventListener('change', updateStay);
-  window.addEventListener('pagehide', function () { stayTime.value = ''; stayDate.value = ''; });
+  function syncStayDate() {
+    if (!stayEdited) stayDate.value = engine.firstExamDate(textarea.value) || '';
+    updateStay();
+  }
+
+  stayDate.addEventListener('input', function () {
+    stayDate.value = fmtDateInput(stayDate.value);
+    stayEdited = stayDate.value !== '';
+    if (!stayEdited) syncStayDate(); else updateStay();
+  });
+  textarea.addEventListener('input', syncStayDate);
+  select.addEventListener('change', syncStayDate);
+  window.addEventListener('pagehide', function () { stayDate.value = ''; });
 
   // ---- Прозорец: промени по версии и „Провери изисквания“ ----
   var modal = document.getElementById('modal');
