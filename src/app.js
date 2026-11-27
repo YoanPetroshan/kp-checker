@@ -671,7 +671,7 @@
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
 
-  // ---- Уголемен изглед на „Намерено в текста“: двоен клик; лупи +/−; размерът се помни ----
+  // ---- Уголемен изглед на „Намерено в текста“: клик; лупи +/−; размерът се помни ----
   var HL_KEY = 'kp-hl-size', HL_DEFAULT = 26, HL_MIN = 14, HL_MAX = 56, HL_STEP = 2;
   var hlSize = HL_DEFAULT;
   var zoomText = null;
@@ -698,8 +698,13 @@
     if (window.getSelection) window.getSelection().removeAllRanges();
   }
 
-  hlEl.title = 'Двоен клик – уголемен изглед';
-  hlEl.addEventListener('dblclick', openHighlightZoom);
+  hlEl.title = 'Клик – уголемен изглед';
+  hlEl.addEventListener('click', function () {
+    // ако потребителят е маркирал текст с мишката (за копиране), не отваряме прозореца
+    var sel = window.getSelection ? String(window.getSelection()) : '';
+    if (sel) return;
+    openHighlightZoom();
+  });
   document.getElementById('zoom-in').addEventListener('click', function () { setHlSize(hlSize + HL_STEP); });
   document.getElementById('zoom-out').addEventListener('click', function () { setHlSize(hlSize - HL_STEP); });
   document.addEventListener('keydown', function (e) {
