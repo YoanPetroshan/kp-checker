@@ -1,3 +1,5 @@
+import base64
+import shutil
 import sys
 import tempfile
 import unittest
@@ -5,8 +7,10 @@ from pathlib import Path
 
 import openpyxl
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
 import build  # noqa: E402
+import build_memes  # noqa: E402
 import deploy_ftp  # noqa: E402,F401
 
 HEADER_P = ["КП", "Дни", "Изискване", "Ключове", "Брой", "Тип", "Бележка", "Ръчна проверка", "Зависи от", "Числова проверка"]
@@ -177,10 +181,36 @@ class LiteBuildTest(unittest.TestCase):
         self.assertIn('id="genz-toggle"', full)
         self.assertNotIn('id="genz-toggle"', lite)
         self.assertNotIn('id="genz-overlay"', lite)
-        # без мийм картинките (JPEG/PNG); SVG шарките на фона са позволени
+        # без мийм картинките (JPEG/PNG/WebP); SVG шарките на фона са позволени
         self.assertNotIn("data:image/jpeg", lite)
         self.assertNotIn("data:image/png", lite)
+        self.assertNotIn("data:image/webp", lite)
         self.assertIn("window.KP_MEMES = {ok: [], missing: []}", lite)
+
+
+class MemesTest(unittest.TestCase):
+    def setUp(self):
+        self.src = sorted((ROOT / "assets" / "memes" / "ok").glob("*.jpg"))[:2]
+        self.dir = Path(tempfile.mkdtemp())
+        (self.dir / "ok").mkdir()
+        shutil.copy(self.src[0], self.dir / "ok" / "b.jpg")
+        shutil.copy(self.src[1], self.dir / "ok" / "a.jpg")
+        (self.dir / "ok" / "бележка.txt").write_text("не е картинка", encoding="utf-8")
+
+    def test_without_cwebp_keeps_originals_in_name_order(self):
+        uris = build_memes.load_category("ok", None, self.dir)
+        self.assertEqual(uris, ["data:image/jpeg;base64," + base64.b64encode(p.read_bytes()).decode("ascii") for p in (self.src[1], self.src[0])])
+        self.assertEqual(build_memes.load_category("missing", None, self.dir), [])
+
+    @unittest.skipUnless(shutil.which("cwebp"), "няма cwebp")
+    def test_with_cwebp_is_smaller_webp_in_name_order(self):
+        uris = build_memes.load_category("ok", shutil.which("cwebp"), self.dir)
+        self.assertEqual(len(uris), 2)
+        for uri, original in zip(uris, (self.src[1], self.src[0])):
+            self.assertTrue(uri.startswith("data:image/webp;base64,"))
+            data = base64.b64decode(uri.split(",", 1)[1])
+            self.assertEqual(data[:4] + data[8:12], b"RIFFWEBP")
+            self.assertLess(len(data), original.stat().st_size)
 
 
 class RenderTest(unittest.TestCase):
