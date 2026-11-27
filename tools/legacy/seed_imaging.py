@@ -9,8 +9,10 @@
 
 Скриптът е повторяем: при повторно пускане листовете и редовете на трите КП се презаписват.
 
-Употреба:  .venv/bin/python tools/seed_imaging.py            (само образните листове и речника)
-           .venv/bin/python tools/seed_imaging.py --pathways (+ преработва редовете на КП 89.1, 90.1, 91 – само при първоначална настройка)
+ИСТОРИЧЕСКИ СКРИПТ: образните листове вече се поддържат направо в Настройки.xlsx (напр. колоната
+„КП 39“ я няма тук) – пускането им връща старото състояние. Тръгва само с изричен флаг:
+  .venv/bin/python tools/legacy/seed_imaging.py --overwrite-settings            (образните листове и речника)
+  .venv/bin/python tools/legacy/seed_imaging.py --overwrite-settings --pathways (+ редовете на КП 89.1, 90.1, 91)
 """
 import sys
 from pathlib import Path
@@ -18,7 +20,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.styles import Font
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 XLSX = ROOT / "Настройки.xlsx"
 
 OK, NO, CHK = "✔", "✖", "?"
@@ -260,4 +262,7 @@ def main():
 
 
 if __name__ == "__main__":
+    if "--overwrite-settings" not in sys.argv:
+        sys.exit("tools/legacy/seed_imaging.py е исторически скрипт и би презаписал образните листове в Настройки.xlsx.\n"
+                 "Не е пуснат. Ако наистина това искате: добавете --overwrite-settings.")
     main()

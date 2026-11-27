@@ -1,5 +1,7 @@
 import base64
+import hashlib
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -211,6 +213,30 @@ class MemesTest(unittest.TestCase):
             data = base64.b64decode(uri.split(",", 1)[1])
             self.assertEqual(data[:4] + data[8:12], b"RIFFWEBP")
             self.assertLess(len(data), original.stat().st_size)
+
+
+class LegacyToolsTest(unittest.TestCase):
+    """Историческите скриптове не пипат Настройки.xlsx без изричния флаг --overwrite-settings."""
+
+    NAMES = ("seed_config.py", "seed_imaging.py", "apply_kp_decisions.py")
+
+    def test_refuse_without_flag_and_leave_settings_untouched(self):
+        xlsx = ROOT / "Настройки.xlsx"
+        before = hashlib.sha256(xlsx.read_bytes()).hexdigest()
+        for name, extra in zip(self.NAMES, (["/няма/такъв.xlsx"], ["--pathways"], [])):
+            r = subprocess.run([sys.executable, str(ROOT / "tools" / "legacy" / name), *extra], capture_output=True, text=True, cwd=ROOT)
+            self.assertNotEqual(r.returncode, 0, name)
+            self.assertIn("--overwrite-settings", r.stderr, name)
+        # и само импортирането (без пускане) не прави нищо
+        r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'tools/legacy'); import apply_kp_decisions"],
+                           capture_output=True, text=True, cwd=ROOT)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(hashlib.sha256(xlsx.read_bytes()).hexdigest(), before)
+
+    def test_root_is_project_folder(self):
+        for name in self.NAMES:
+            src = (ROOT / "tools" / "legacy" / name).read_text(encoding="utf-8")
+            self.assertIn("ROOT = Path(__file__).resolve().parent.parent.parent", src, name)
 
 
 class RenderTest(unittest.TestCase):

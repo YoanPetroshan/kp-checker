@@ -5,8 +5,9 @@
 като се махат излишните интервали в началото/края. Пътеките са описани по-долу,
 разбити на отделни изследвания, с ключове точно както са в колона A на речника.
 
-Употреба:
-  .venv/bin/python tools/seed_config.py "/Users/yoanpetrov/Documents/Речник изследвния и процедури.xlsx"
+ИСТОРИЧЕСКИ СКРИПТ: създава Настройки.xlsx НАНОВО с пътеките, каквито бяха в началото – всичко,
+добавено по-късно, ще се загуби. Тръгва само с изричен флаг:
+  .venv/bin/python tools/legacy/seed_config.py --overwrite-settings "/Users/yoanpetrov/Documents/Речник изследвния и процедури.xlsx"
 """
 import sys
 from pathlib import Path
@@ -14,7 +15,7 @@ from pathlib import Path
 import openpyxl
 from openpyxl.worksheet.datavalidation import DataValidation
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "Настройки.xlsx"
 
 M = "задължително"
@@ -281,6 +282,10 @@ def main(dictionary_path):
 
 
 if __name__ == "__main__":
+    if "--overwrite-settings" not in sys.argv:
+        sys.exit("tools/legacy/seed_config.py е исторически скрипт и би създал Настройки.xlsx наново.\n"
+                 "Не е пуснат. Ако наистина това искате: добавете --overwrite-settings.")
+    sys.argv.remove("--overwrite-settings")
     if len(sys.argv) != 2:
         sys.exit(__doc__)
     main(sys.argv[1])

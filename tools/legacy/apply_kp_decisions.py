@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
 """Прилага решенията от docs/kp/РЕШЕНИЯ.md върху Настройки.xlsx (еднократно; пази се за история).
 
-Употреба:  .venv/bin/python tools/apply_kp_decisions.py
+ИСТОРИЧЕСКИ СКРИПТ: презаписва листа „Пътеки“ с данните, каквито бяха тогава – по-късните промени
+в Настройки.xlsx ще се загубят. Тръгва само с изричен флаг:
+  .venv/bin/python tools/legacy/apply_kp_decisions.py --overwrite-settings
 """
+import sys
 from pathlib import Path
 
 import openpyxl
 
-ROOT = Path(__file__).resolve().parent.parent
+if __name__ != "__main__" or "--overwrite-settings" not in sys.argv:
+    sys.exit("tools/legacy/apply_kp_decisions.py е исторически скрипт и би презаписал Настройки.xlsx.\n"
+             "Не е пуснат. Ако наистина това искате: добавете --overwrite-settings.")
+
+ROOT = Path(__file__).resolve().parent.parent.parent
 PATH = ROOT / "Настройки.xlsx"
 GROUP = "@група"
 IMG = "@образно"
