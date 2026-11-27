@@ -388,184 +388,183 @@
     return { mmol: unit === 'mg/dL' ? v / 18.016 : v, text: last[1] + ' ' + unit };
   }
 
-  // Числова проверка на изискване: { measure: 'glucose', op: '<', limit: 12 }.
-  // Липсва измерване -> липсва (червено); стойност извън границата -> червено.
-  function checkValue(text, req) {
-    var vc = req.valueCheck;
-    var g = lastGlucose(text);
-    var ok = !!g && (vc.op === '<' ? g.mmol < vc.limit : g.mmol <= vc.limit);
-    var note = g ? 'Последна глюкоза: ' + g.text + ' (' + (ok ? '' : 'не е ') + vc.op + ' ' + vc.limit + ')'
-      : 'Не е намерена стойност на глюкоза в текста';
-    return {
-      label: req.label, keys: req.keys, required: 1, found: ok ? 1 : 0, type: req.type,
-      note: req.note || '', manualCheck: false, matchedTerms: [], missingTerms: [],
-      valueNote: note, status: ok ? 'ok' : 'missing'
+  // ---- Проверка на пътека ----
+  // Един ред от отчета: общите полета идват от изискването, fields ги допълва или заменя.
+  function makeResult(req, fields) {
+    var r = {
+      label: req.label, keys: req.keys, required: req.count, found: 0, type: req.type,
+      note: req.note || '', manualCheck: !!req.manualCheck, matchedTerms: [], missingTerms: [], status: 'missing'
     };
+    Object.keys(fields).forEach(function (k) { r[k] = fields[k]; });
+    return r;
   }
 
-  function checkPathway(text, pathway, dictionary, compiled, imaging) {
+  function entryOf(dictionary, key) {
+    return dictionary[key] || { mode: 'any', terms: [] };
+  }
+
+  // Образните настройки се приемат и сурови (както са в data.js), и вече компилирани.
+  function prepareImaging(imaging) {
+    if (!imaging) return null;
+    return Array.isArray(imaging.rules) ? compileImaging(imaging) : imaging;
+  }
+
+  // Числова проверка на изискване: { measure: 'glucose', op: '<', limit: 12 }.
+  // Липсва измерване -> липсва (червено); стойност извън границата -> червено.
+  var MEASURES = {
+    glucose: { name: 'глюкоза', read: function (text) { var g = lastGlucose(text); return g && { value: g.mmol, text: g.text }; } }
+  };
+
+  function checkValue(text, req) {
+    var vc = req.valueCheck;
+    var measure = MEASURES[vc.measure];
+    var v = measure ? measure.read(text) : null;
+    var ok = !!v && (vc.op === '<' ? v.value < vc.limit : v.value <= vc.limit);
+    var note = !measure ? 'Непозната числова проверка „' + vc.measure + '“'
+      : v ? 'Последна ' + measure.name + ': ' + v.text + ' (' + (ok ? '' : 'не е ') + vc.op + ' ' + vc.limit + ')'
+        : 'Не е намерена стойност на ' + measure.name + ' в текста';
+    return makeResult(req, { required: 1, found: ok ? 1 : 0, manualCheck: false, valueNote: note, status: ok ? 'ok' : 'missing' });
+  }
+
+  // „@група“: поне N от ключовете на реда трябва да са намерени (всеки ключ = 1 процедура).
+  function evalGroup(req, c, t) {
+    var found = c.keysFound(req.keys);
+    return makeResult(req, { found: found, matchedTerms: t.matched, status: found >= req.count ? 'ok' : found > 0 ? 'partial' : 'missing' });
+  }
+
+  // Рентгенография на бял дроб: първо трябва да има рентген, останалите (до броя) могат да са рентген
+  // или КТ (скенер) на гръден кош. Брои се по записи „Лаб.№“ (един запис = едно изследване), затова
+  // главните букви, залепената дата и повторно поставеният текст не влияят.
+  function evalChest(req, c) {
+    var recs = c.imaging().filter(function (r) {
+      return r.status === 'ok' && (r.method === 'рентген' || r.method === 'КТ');
+    });
+    c.mark(recs);
+    var xrays = recs.filter(function (r) { return r.method === 'рентген'; }).length;
+    var note = req.note || '';
+    if (xrays === 0 && recs.length > 0) note = (note ? note + ' ' : '') + 'Има КТ, но първо трябва да има рентгенография.';
+    return makeResult(req, {
+      found: recs.length,
+      note: note,
+      manualCheck: false,
+      matchedTerms: recs.map(function (r) { return r.title; }),
+      status: xrays >= 1 && recs.length >= req.count ? 'ok' : recs.length > 0 ? 'partial' : 'missing',
+      imaging: recs.map(function (r) { return { title: r.title, verdict: r.status, reason: '', zones: r.zones || [] }; })
+    });
+  }
+
+  // „Още N диагностични процедури“: различни валидни образни изследвания + ключове от речника
+  // (напр. урина), всяко ключово изследване е 1 процедура.
+  function evalImaging(req, c, t) {
+    var records = c.imaging();
+    c.mark(records);
+    var distinct = {}, checkTitles = {}, names = [];
+    records.forEach(function (r) {
+      if (r.status === 'ok') {
+        distinct[r.key] = true;
+        if (names.indexOf(r.title) < 0) names.push(r.title);
+      } else if (r.status === 'check') checkTitles[normalizeImaging(r.title)] = true;
+    });
+    var total = Object.keys(distinct).length + c.keysFound(req.keys);
+    var checkCount = Object.keys(checkTitles).length;
+    return makeResult(req, {
+      found: total,
+      manualCheck: false,
+      matchedTerms: t.matched.concat(names),
+      status: total >= req.count ? 'ok'
+        : (checkCount > 0 && total + checkCount >= req.count) ? 'manual'
+          : total > 0 ? 'partial' : 'missing',
+      imaging: records.map(function (r) { return { title: r.title, verdict: r.status, reason: r.reason || '', zones: r.zones || [] }; })
+    });
+  }
+
+  // Обикновен ред: максимумът по ключовете на реда.
+  function evalPlain(req, c, t) {
+    var found = c.maxFound(req.keys);
+    var status = statusFor(req, found);
+    return makeResult(req, { found: found, matchedTerms: t.matched, missingTerms: status === 'ok' ? [] : t.missing, status: status });
+  }
+
+  // Анализ на текста, общ за всички пътеки: термините от речника се търсят веднъж, а образните
+  // записи – по веднъж за пътека (присъдата зависи от пътеката), и то само ако потрябват.
+  function analyze(text, compiled, dictionary, imaging) {
     var matches = findMatches(text, compiled);
-    var imagingRecords = null;
-    var imagingSpans = [];
     var termCounts = {};
     matches.forEach(function (m) {
       termCounts[m.term] = (termCounts[m.term] || 0) + 1;
     });
+    var byKp = {};
+    return {
+      text: text,
+      dictionary: dictionary,
+      matches: matches,
+      termCounts: termCounts,
+      imagingRecords: function (kpCode) {
+        if (!imaging) return [];
+        if (!Object.prototype.hasOwnProperty.call(byKp, kpCode)) byKp[kpCode] = scanImaging(text, kpCode, imaging);
+        return byKp[kpCode];
+      }
+    };
+  }
 
-    // Максимумът по дадени ключове (без да отбелязва термините като "релевантни" за
-    // маркиране в текста) – ползва се и за самото изискване, и за проверка на "Зависи от".
-    function maxFound(keys) {
-      var found = 0;
-      keys.forEach(function (key) {
-        var entry = dictionary[key] || { mode: 'any', terms: [] };
-        var n = keyCount(entry, termCounts);
-        if (n > found) found = n;
-      });
-      return found;
-    }
-
+  function evaluate(a, pathway) {
     var relevantTerms = {};
+    var spans = [], spanAt = {};
+    function count(key) { return keyCount(entryOf(a.dictionary, key), a.termCounts); }
+    var c = {
+      // Максимумът по дадени ключове (без да отбелязва термините като „релевантни“ за маркиране
+      // в текста) – ползва се и за самото изискване, и за проверка на „Зависи от“.
+      maxFound: function (keys) {
+        var found = 0;
+        keys.forEach(function (key) { var n = count(key); if (n > found) found = n; });
+        return found;
+      },
+      keysFound: function (keys) {
+        var n = 0;
+        keys.forEach(function (key) { if (count(key) > 0) n += 1; });
+        return n;
+      },
+      imaging: function () { return a.imagingRecords(kpCodeOf(pathway)); },
+      // Заглавията на образните записи се маркират в текста – всеки запис веднъж, дори да го ползват
+      // няколко реда на пътеката.
+      mark: function (records) {
+        records.forEach(function (r) {
+          var id = r.start + ':' + r.end;
+          if (spanAt[id]) return;
+          spanAt[id] = true;
+          spans.push({ key: 'образно', start: r.start, end: r.end });
+        });
+      }
+    };
+
     var results = [];
     pathway.requirements.forEach(function (req) {
       // "Зависи от" – изискването важи само ако НЕЩО от тези ключове е намерено поне веднъж
       // (напр. "резултат от биопсия" се проверява само ако изобщо е взета биопсия). Ако
       // условието не е изпълнено, редът изобщо не участва в тази проверка.
-      if (req.dependsOnKeys && req.dependsOnKeys.length && maxFound(req.dependsOnKeys) === 0) {
-        return;
-      }
+      if (req.dependsOnKeys && req.dependsOnKeys.length && c.maxFound(req.dependsOnKeys) === 0) return;
       if (req.valueCheck) {
-        results.push(checkValue(text, req));
+        results.push(checkValue(a.text, req));
         return;
       }
       var seen = {};
-      var matchedTerms = [];
-      var missingTerms = [];
+      var t = { matched: [], missing: [] };
       req.keys.forEach(function (key) {
-        var entry = dictionary[key] || { mode: 'any', terms: [] };
+        var entry = entryOf(a.dictionary, key);
         entry.terms.forEach(function (rawTerm) {
           var term = rawTerm.trim();
           relevantTerms[term] = true;
           if (seen[term]) return;
           seen[term] = true;
-          var c = termCounts[term] || 0;
-          if (c > 0) matchedTerms.push(term + ' ×' + c);
-          else if (entry.mode === 'all') missingTerms.push(term);
+          var n = a.termCounts[term] || 0;
+          if (n > 0) t.matched.push(term + ' ×' + n);
+          else if (entry.mode === 'all') t.missing.push(term);
         });
       });
-      if (req.group) {
-        // „@група“: поне N от ключовете на реда трябва да са намерени (всеки ключ = 1 процедура).
-        var groupFound = 0;
-        req.keys.forEach(function (key) {
-          var entry = dictionary[key] || { mode: 'any', terms: [] };
-          if (keyCount(entry, termCounts) > 0) groupFound += 1;
-        });
-        var gstatus = groupFound >= req.count ? 'ok' : groupFound > 0 ? 'partial' : 'missing';
-        results.push({
-          label: req.label,
-          keys: req.keys,
-          required: req.count,
-          found: groupFound,
-          type: req.type,
-          note: req.note || '',
-          manualCheck: !!req.manualCheck,
-          matchedTerms: matchedTerms,
-          missingTerms: [],
-          status: gstatus
-        });
-        return;
-      }
-      if (req.chest) {
-        // Рентгенография на бял дроб: първо трябва да има рентген, останалите (до броя) могат да са рентген
-        // или КТ (скенер) на гръден кош. Брои се по записи „Лаб.№“ (един запис = едно изследване), затова
-        // главните букви, залепената дата и повторно поставеният текст не влияят.
-        var chestRecs = (imaging ? scanImaging(text, kpCodeOf(pathway), imaging) : []).filter(function (r) {
-          return r.status === 'ok' && (r.method === 'рентген' || r.method === 'КТ');
-        });
-        chestRecs.forEach(function (r) { imagingSpans.push({ key: 'образно', start: r.start, end: r.end }); });
-        var xrays = chestRecs.filter(function (r) { return r.method === 'рентген'; }).length;
-        var cts = chestRecs.length - xrays;
-        var cstatus = xrays >= 1 && chestRecs.length >= req.count ? 'ok' : chestRecs.length > 0 ? 'partial' : 'missing';
-        var cnote = req.note || '';
-        if (xrays === 0 && cts > 0) cnote = (cnote ? cnote + ' ' : '') + 'Има КТ, но първо трябва да има рентгенография.';
-        results.push({
-          label: req.label,
-          keys: req.keys,
-          required: req.count,
-          found: chestRecs.length,
-          type: req.type,
-          note: cnote,
-          manualCheck: false,
-          matchedTerms: chestRecs.map(function (r) { return r.title; }),
-          missingTerms: [],
-          status: cstatus,
-          imaging: chestRecs.map(function (r) {
-            return { title: r.title, verdict: r.status, reason: '', zones: r.zones || [] };
-          })
-        });
-        return;
-      }
-      if (req.imaging) {
-        // „Още N диагностични процедури“: различни валидни образни изследвания + ключове от речника
-        // (напр. урина), всяко ключово изследване е 1 процедура.
-        if (!imagingRecords) {
-          imagingRecords = imaging ? scanImaging(text, kpCodeOf(pathway), imaging) : [];
-          imagingRecords.forEach(function (r) { imagingSpans.push({ key: 'образно', start: r.start, end: r.end }); });
-        }
-        var distinct = {};
-        var checkTitles = {};
-        imagingRecords.forEach(function (r) {
-          if (r.status === 'ok') distinct[r.key] = true;
-          else if (r.status === 'check') checkTitles[normalizeImaging(r.title)] = true;
-        });
-        var imagingFound = Object.keys(distinct).length;
-        var checkCount = Object.keys(checkTitles).length;
-        var keyFound = 0;
-        req.keys.forEach(function (key) {
-          var entry = dictionary[key] || { mode: 'any', terms: [] };
-          if (keyCount(entry, termCounts) > 0) keyFound += 1;
-        });
-        var total = imagingFound + keyFound;
-        var istatus = total >= req.count ? 'ok'
-          : (checkCount > 0 && total + checkCount >= req.count) ? 'manual'
-          : total > 0 ? 'partial' : 'missing';
-        var imagingNames = [];
-        imagingRecords.forEach(function (r) {
-          if (r.status === 'ok' && imagingNames.indexOf(r.title) < 0) imagingNames.push(r.title);
-        });
-        results.push({
-          label: req.label,
-          keys: req.keys,
-          required: req.count,
-          found: total,
-          type: req.type,
-          note: req.note || '',
-          manualCheck: false,
-          matchedTerms: matchedTerms.concat(imagingNames),
-          missingTerms: [],
-          status: istatus,
-          imaging: imagingRecords.map(function (r) {
-            return { title: r.title, verdict: r.status, reason: r.reason || '', zones: r.zones || [] };
-          })
-        });
-        return;
-      }
-      var found = maxFound(req.keys);
-      var status = statusFor(req, found);
-      results.push({
-        label: req.label,
-        keys: req.keys,
-        required: req.count,
-        found: found,
-        type: req.type,
-        note: req.note || '',
-        manualCheck: !!req.manualCheck,
-        matchedTerms: matchedTerms,
-        missingTerms: status === 'ok' ? [] : missingTerms,
-        status: status
-      });
+      results.push(req.group ? evalGroup(req, c, t) : req.chest ? evalChest(req, c) : req.imaging ? evalImaging(req, c, t) : evalPlain(req, c, t));
     });
 
-    var summary = { complete: true, missing: [], ok: 0, conditional: 0, manual: 0, control: 0 };
+    var summary = { complete: true, missing: [], ok: 0, conditional: 0, manual: 0 };
     results.forEach(function (r) {
       if (r.status === 'missing' || r.status === 'partial') {
         summary.complete = false;
@@ -577,16 +576,41 @@
 
     // Заглавията на образните изследвания се маркират целите; термините от речника, които се
     // застъпват с тях, се пропускат (маркирането трябва да е по реда на текста и без застъпване).
-    var kept = matches.filter(function (m) {
+    var kept = a.matches.filter(function (m) {
       if (!relevantTerms[m.term]) return false;
-      return !imagingSpans.some(function (s) { return m.start < s.end && m.end > s.start; });
+      return !spans.some(function (s) { return m.start < s.end && m.end > s.start; });
     });
-    var allMatches = kept.concat(imagingSpans).sort(function (a, b) { return a.start - b.start; });
+    var allMatches = kept.concat(spans).sort(function (x, y) { return x.start - y.start; });
 
     return {
       results: results,
       summary: summary,
       matches: allMatches
+    };
+  }
+
+  // Проверка на една пътека (за тестовете и за единични проверки). compiled и imaging могат да липсват.
+  function checkPathway(text, pathway, dictionary, compiled, imaging) {
+    return evaluate(analyze(text, compiled || compileDictionary(dictionary), dictionary, prepareImaging(imaging)), pathway);
+  }
+
+  // Проверка за приложението: настройките се компилират веднъж, а последният текст се анализира
+  // веднъж – „Търси по всички пътеки“ и следващото „Провери“ не сканират текста наново.
+  function create(data) {
+    var compiled = compileDictionary(data.dictionary);
+    var imaging = prepareImaging(data.imaging);
+    var last = null;
+    function analysis(text) {
+      if (!last || last.text !== text) last = analyze(text, compiled, data.dictionary, imaging);
+      return last;
+    }
+    function pathwayOf(p) { return typeof p === 'number' ? data.pathways[p] : p; }
+    return {
+      check: function (text, pathway) { return evaluate(analysis(text), pathwayOf(pathway)); },
+      checkAll: function (text) {
+        var a = analysis(text);
+        return data.pathways.map(function (p) { return evaluate(a, p); });
+      }
     };
   }
 
@@ -676,6 +700,7 @@
     scanImaging: scanImaging,
     findMatches: findMatches,
     checkPathway: checkPathway,
+    create: create,
     lastCreatinine: lastCreatinine,
     egfr: egfr,
     lastGlucose: lastGlucose,

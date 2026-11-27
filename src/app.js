@@ -3,8 +3,7 @@
 
   var data = window.KP_DATA;
   var engine = window.KPEngine;
-  var compiled = engine.compileDictionary(data.dictionary);
-  var compiledImaging = engine.compileImaging(data.imaging);
+  var checker = engine.create(data);           // настройките се компилират веднъж, текстът се анализира веднъж
 
   var select = document.getElementById('kp-select');
   var textarea = document.getElementById('source-text');
@@ -584,7 +583,7 @@
       textarea.focus();
       return;
     }
-    var report = engine.checkPathway(text, data.pathways[Number(select.value)], data.dictionary, compiled, compiledImaging);
+    var report = checker.check(text, Number(select.value));
     renderSummary(report.summary);
     renderResults(report.results);
     renderHighlights(text, report.matches);
@@ -600,9 +599,8 @@
     }
     hideOutput();
     fillCreatinine(text);
-    var rows = data.pathways.map(function (kp, i) {
-      var report = engine.checkPathway(text, kp, data.dictionary, compiled, compiledImaging);
-      return { index: i, kp: kp, summary: report.summary };
+    var rows = checker.checkAll(text).map(function (report, i) {
+      return { index: i, kp: data.pathways[i], summary: report.summary };
     });
     // Пътеките без нито едно червено (липсва/недостатъчно) излизат най-отгоре;
     // сред останалите – по-малко липсващи най-отгоре.

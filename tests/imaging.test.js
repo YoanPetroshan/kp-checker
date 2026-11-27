@@ -198,7 +198,8 @@ test('контролно: 0 и 1 = червено, 2 = ок', () => {
   assert.equal(run('').results[0].status, 'missing');
   assert.equal(run(one).results[0].status, 'partial');
   assert.equal(run(one).summary.complete, false);
-  assert.equal(run(one).summary.control, 0);
+  assert.deepEqual(run(one).summary.missing, ['ПКК']);       // брои се като липсващо (червено)
+  assert.equal('control' in run(one).summary, false);         // отделна „жълта“ категория за контролите няма
   assert.equal(run(one + ' ' + one).results[0].status, 'ok');
 });
 
