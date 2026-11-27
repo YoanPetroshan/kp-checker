@@ -239,3 +239,13 @@ section.calc .calc-box:last-child { margin-bottom: 0; }   /* рамката на
 /* долният ръб на полето „Намерено в текста“ = долният ръб на сивото поле на най-долния калкулатор */
 section.output { padding-bottom: 12px; }
 @media (max-width: 900px) { section.output { padding-bottom: 16px; } }
+
+/* v3.22 – уголемен изглед на „Намерено в текста“ (двоен клик): +/− за шрифта, размерът се помни */
+.modal-body { min-height: 0; }
+.modal-head .zoom { display: flex; gap: 6px; margin-left: auto; }
+.modal-head .zoom[hidden] { display: none; }
+.modal-head .zoom button { display: grid; place-items: center; width: 40px; height: 36px; padding: 0; }
+.modal-box.wide { width: min(1280px, 100%); max-height: 92vh; }
+.modal-box.wide .modal-body { flex: 1 1 auto; }
+.zoom-text { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 26px; line-height: 1.45; overflow-wrap: anywhere; }
+#highlighted { cursor: zoom-in; }

@@ -645,11 +645,54 @@
   var modal = document.getElementById('modal');
   var modalTitle = document.getElementById('modal-title');
   var modalBody = document.getElementById('modal-body');
-  function openModal(title) { modalTitle.textContent = title; modalBody.innerHTML = ''; modal.hidden = false; modalBody.scrollTop = 0; }
+  var modalBox = document.getElementById('modal-box');
+  var zoomBox = document.getElementById('modal-zoom');
+  function openModal(title) {
+    modalTitle.textContent = title; modalBody.innerHTML = '';
+    zoomBox.hidden = true; modalBox.classList.remove('wide');
+    modal.hidden = false; modalBody.scrollTop = 0;
+  }
   function closeModal() { modal.hidden = true; }
   document.getElementById('modal-close').addEventListener('click', closeModal);
   modal.addEventListener('click', function (e) { if (e.target === modal) closeModal(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closeModal(); });
+
+  // ---- Уголемен изглед на „Намерено в текста“: двоен клик; лупи +/−; размерът се помни ----
+  var HL_KEY = 'kp-hl-size', HL_DEFAULT = 26, HL_MIN = 14, HL_MAX = 56, HL_STEP = 2;
+  var hlSize = HL_DEFAULT;
+  var zoomText = null;
+  try {
+    var savedSize = parseInt(localStorage.getItem(HL_KEY), 10);
+    if (savedSize >= HL_MIN && savedSize <= HL_MAX) hlSize = savedSize;
+  } catch (e) { /* без запомняне */ }
+
+  function setHlSize(v) {
+    hlSize = Math.max(HL_MIN, Math.min(HL_MAX, v));
+    if (zoomText) zoomText.style.fontSize = hlSize + 'px';
+    try { localStorage.setItem(HL_KEY, String(hlSize)); } catch (e) { /* без запомняне */ }
+  }
+
+  function openHighlightZoom() {
+    if (hlEl.hidden || !hlEl.textContent) return;
+    openModal('Намерено в текста');
+    modalBox.classList.add('wide');
+    zoomBox.hidden = false;
+    zoomText = el('div', 'zoom-text');
+    zoomText.innerHTML = hlEl.innerHTML;          // вече е екранирано при построяването
+    zoomText.style.fontSize = hlSize + 'px';
+    modalBody.appendChild(zoomText);
+    if (window.getSelection) window.getSelection().removeAllRanges();
+  }
+
+  hlEl.title = 'Двоен клик – уголемен изглед';
+  hlEl.addEventListener('dblclick', openHighlightZoom);
+  document.getElementById('zoom-in').addEventListener('click', function () { setHlSize(hlSize + HL_STEP); });
+  document.getElementById('zoom-out').addEventListener('click', function () { setHlSize(hlSize - HL_STEP); });
+  document.addEventListener('keydown', function (e) {
+    if (modal.hidden || zoomBox.hidden) return;
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); setHlSize(hlSize + HL_STEP); }
+    else if (e.key === '-') { e.preventDefault(); setHlSize(hlSize - HL_STEP); }
+  });
 
   dataInfo.addEventListener('click', function () {
     openModal('Промени по версии');

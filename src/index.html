@@ -101,8 +101,8 @@
   </section>
 </main>
 <div id="modal" class="modal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-head"><h2 id="modal-title"></h2><button id="modal-close" type="button" class="secondary" aria-label="Затвори">✕</button></div>
+  <div class="modal-box" id="modal-box" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head"><h2 id="modal-title"></h2><div class="zoom" id="modal-zoom" hidden><button id="zoom-out" type="button" class="secondary" aria-label="Намали шрифта" title="Намали шрифта"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path d="M7.5 10h5"/></svg></button><button id="zoom-in" type="button" class="secondary" aria-label="Увеличи шрифта" title="Увеличи шрифта"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/><path d="M7.5 10h5M10 7.5v5"/></svg></button></div><button id="modal-close" type="button" class="secondary" aria-label="Затвори">✕</button></div>
     <div id="modal-body" class="modal-body"></div>
   </div>
 </div>
