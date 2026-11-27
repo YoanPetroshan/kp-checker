@@ -1,3 +1,4 @@
+/* ==== Цветове: светла тема по подразбиране, другите теми, екстра контраст ==== */
 :root {
   --bg: #e8edf6; --panel: #fff; --text: #1d2330; --muted: #5d6677; --border: #d5d9e0;
   --ok: #1f7a3a; --ok-bg: #e5f4ea; --bad: #b3261e; --bad-bg: #fbe9e7;
@@ -14,40 +15,109 @@
   --ok: #6ee7a0; --ok-bg: #123524; --bad: #ff9b94; --bad-bg: #3b1715; --warn: #f5c451; --warn-bg: #3a2e0a;
   --info: #94a3b8; --info-bg: #1e3a5f; --accent: #60a5fa; --on-accent: #0f172a; --field: #162033; --focus: #3b82f6; --mark: #7a5c00;
 }
+/* екстра контраст (бутон „Контраст“, помни се в браузъра) – след темите, за да надделява над тях */
+:root[data-contrast="high"] {
+  --panel: #fff; --field: #fff; --text: #000; --muted: #1a1a1a; --border: #4a4a4a;
+  --ok: #0a4f1f; --ok-bg: #c6ecd3; --bad: #7d0f0a; --bad-bg: #f8cdc8; --warn: #4d3200; --warn-bg: #ffe08a;
+  --info-bg: #dbe3f2; --mark: #ffd400; --focus: #000;
+}
+:root[data-contrast="high"][data-theme="dark"] {
+  --bg: #000; --panel: #0d1117; --field: #000; --text: #fff; --muted: #e6e6e6; --border: #a0aec0;
+  --ok: #8dffb8; --ok-bg: #0f3d22; --bad: #ffb3ad; --bad-bg: #4a1210; --warn: #ffd970; --warn-bg: #4a3a05;
+  --accent: #8cc4ff; --on-accent: #000; --info-bg: #173a66; --mark: #a87d00; --focus: #fff;
+}
+
+/* ==== Основа ==== */
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.45 "Segoe UI", system-ui, sans-serif; }
-header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
-header h1 { margin: 0; font-size: 20px; }
-#data-info { color: var(--muted); font-size: 13px; }
-main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 1.2fr); gap: 20px; padding: 20px; }
-@media (max-width: 900px) { main { grid-template-columns: 1fr; } }
-section { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
+h2 { font-size: 16px; margin: 20px 0 8px; }
 label { display: block; font-weight: 600; margin: 0 0 6px; }
 select, textarea { width: 100%; font: inherit; background: var(--field); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 8px; margin-bottom: 14px; }
-textarea { height: 27.5vh; min-height: 120px; resize: vertical; font-family: Consolas, monospace; font-size: 14px; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
-#check-all-btn { flex: 1 1 auto; }
+textarea { height: 36vh; min-height: 120px; resize: vertical; font-family: Consolas, monospace; font-size: 14px; }
 button { font: inherit; font-weight: 600; padding: 10px 22px; border-radius: 6px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
 button.secondary { background: var(--field); color: var(--accent); }
-button.wide { display: block; width: 100%; margin-top: 10px; }
 button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
-.summary { border-radius: 6px; padding: 12px 14px; margin-bottom: 14px; }
+mark { background: var(--mark); color: var(--text); border-radius: 2px; }
+
+/* ==== Горна лента: бутоните не се чупят на два реда; ако не стигне място, минават целите под заглавието ==== */
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; row-gap: 8px; padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border); }
+header h1 { margin: 0; font-size: 20px; white-space: nowrap; }
+.hdr-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.hdr-right .hdr-btn, .hdr-right .dl-btn, .hdr-right .ver-btn, #theme-select { white-space: nowrap; }
+.hdr-btn { margin: 0; padding: 4px 12px; font-size: 13px; font-weight: 600; background: var(--panel); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; }
+.hdr-btn:hover { background: var(--accent); color: var(--on-accent, #fff); }
+.hdr-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.ver-btn { margin: 0; padding: 2px 6px; font: inherit; font-size: 13px; background: none; border: 0; border-bottom: 1px dotted currentColor; color: inherit; cursor: pointer; }
+.ver-btn:hover { color: var(--accent); }
+#data-info { color: var(--muted); font-size: 13px; }
+#theme-select { width: auto; margin: 0; padding: 4px 8px; font-size: 13px; border-color: var(--accent); }
+.dl-btn { display: inline-block; padding: 4px 12px; font-size: 13px; font-weight: 600; text-decoration: none; color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; }
+.dl-btn:hover { filter: brightness(1.1); }
+.dl-btn[hidden] { display: none; }
+
+/* меню „Фон“ (самите шарки са в backgrounds.css) */
+.bg-menu { position: relative; }
+.bg-list { position: absolute; z-index: 40; right: 0; top: calc(100% + 6px); width: 270px; padding: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.bg-list[hidden] { display: none; }
+.bg-item { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
+.bg-item:hover, .bg-item:focus-visible { background: var(--info-bg); outline: none; }
+.bg-item[aria-checked="true"] { background: var(--info-bg); box-shadow: inset 3px 0 0 var(--accent); font-weight: 700; }
+.bg-sw { width: 48px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background-size: 110px auto !important; background-position: 30% 40% !important; }
+.bg-sw.sw-plain { background: var(--bg); }
+.bg-note { font-size: 12px; color: var(--muted); }
+
+/* ==== Оформление в три колони: въвеждане | резултат | калкулатори ==== */
+main { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.3fr) 380px; gap: 20px; padding: 20px; }
+section { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 16px; min-width: 0; }
+.left { display: contents; }
+section.input { grid-column: 1; grid-row: 1; align-self: start; }
+/* долният ръб на полето „Намерено в текста“ = долният ръб на сивото поле на най-долния калкулатор */
+section.output { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; padding-bottom: 12px; }
+section.calc { grid-column: 3; grid-row: 1 / span 2; align-self: start; background: transparent; border: 0; padding: 0; }
+
+/* ==== Въвеждане: избор на пътека, текст, бутони ==== */
+.kp-combo { position: relative; margin-bottom: 14px; }
+.kp-combo input { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+#kp-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 4px; list-style: none; max-height: 50vh; overflow: auto; background: var(--panel); border: 1px solid var(--accent); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
+#kp-list li { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+#kp-list li.active { background: var(--accent); color: var(--on-accent); }
+#kp-list li.empty { color: var(--muted); cursor: default; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#check-btn { flex: 1 1 100%; padding: 14px; font-size: 18px; }
+#clear-btn, #check-all-btn { background: transparent; border-color: var(--border); color: var(--text); font-weight: 500; flex: 1 1 0; }
+
+/* ==== Резултат: присъдата е банер с етикети, изискванията са плочки ==== */
+section.output > * { flex: none; }
+.summary { padding: 20px; margin-bottom: 16px; border-radius: 10px; }
 .summary.ok { background: var(--ok-bg); color: var(--ok); }
 .summary.missing { background: var(--bad-bg); color: var(--bad); }
 .summary.warn { background: var(--warn-bg); color: var(--warn); }
-.summary ul { margin: 6px 0 0; padding-left: 20px; }
-.summary p { margin: 6px 0 0; color: var(--muted); }
-#results { list-style: none; margin: 0; padding: 0; }
-.result { display: grid; grid-template-columns: 28px 1fr auto; gap: 2px 10px; padding: 8px 10px; border-radius: 6px; margin-bottom: 4px; }
+.summary strong { display: block; font-size: 26px; line-height: 1.2; }
+.summary ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0 0; }
+.summary li { background: var(--panel); color: var(--bad); border-radius: 999px; padding: 3px 12px; font-weight: 600; font-size: 15px; }
+.summary p { margin: 10px 0 0; color: var(--muted); }
+#results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.result { display: grid; grid-template-columns: 22px 1fr; gap: 2px 10px; align-content: start; padding: 10px 12px; border-radius: 8px; margin: 0; }
 .result .icon { font-weight: 700; text-align: center; }
 .result .label { font-weight: 600; }
-.result .state { font-size: 14px; white-space: nowrap; }
-.result .details { grid-column: 2 / 4; font-size: 13px; color: var(--muted); }
+.result .state { grid-column: 2; font-size: 13px; white-space: nowrap; }
+.result .details { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
+.result:has(.imaging-list) { grid-column: 1 / -1; }
 .result.ok { background: var(--ok-bg); } .result.ok .icon, .result.ok .state { color: var(--ok); }
 .result.missing, .result.partial { background: var(--bad-bg); } .result.missing .icon, .result.missing .state, .result.partial .icon, .result.partial .state { color: var(--bad); }
 .result.conditional { background: var(--warn-bg); } .result.conditional .icon, .result.conditional .state { color: var(--warn); }
 .result.manual, .result.manual-check { background: var(--warn-bg); } .result.manual .icon, .result.manual .state, .result.manual-check .icon, .result.manual-check .state { color: var(--warn); }
-h2 { font-size: 16px; margin: 20px 0 8px; }
+/* липсващите са вече в банера като етикети – не ги повтаряме като плочки */
+.summary.missing ~ #results .result.missing { display: none; }
+/* списък на образните записи в плочката */
+.imaging-list { grid-column: 1 / -1; list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; }
+.imaging-list li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 2px 0; }
+.imaging-list .img-icon { font-weight: 700; text-align: center; }
+.imaging-list .img-ok .img-icon { color: var(--ok); }
+.imaging-list .img-no { color: var(--bad); } .imaging-list .img-no .img-icon { color: var(--bad); }
+.imaging-list .img-check { color: var(--warn); } .imaging-list .img-check .img-icon { color: var(--warn); }
+
+/* „Търси по всички пътеки“ */
 #all-results-wrap h2 { margin-top: 0; }
 #all-results-wrap .hint { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
 #all-results { list-style: none; margin: 0 0 20px; padding: 0; }
@@ -59,77 +129,95 @@ h2 { font-size: 16px; margin: 20px 0 8px; }
 .kp-match.missing { background: var(--bad-bg); } .kp-match.missing .icon, .kp-match.missing .state { color: var(--bad); }
 .kp-match:hover { filter: brightness(0.97); }
 .kp-match:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
-#highlighted { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 13px; max-height: 40vh; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 10px; }
-mark { background: var(--mark); color: var(--text); border-radius: 2px; }
 
-#genz-toggle { position: fixed; right: 16px; bottom: 16px; z-index: 10; padding: 8px 14px; font-size: 13px; border-radius: 20px; background: var(--panel); color: var(--muted); border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
-#genz-toggle.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-#genz-overlay { position: fixed; right: 16px; bottom: 64px; z-index: 10; animation: genz-pop .18s ease-out; max-height: 60vh; }
-#genz-overlay img { display: block; width: 160px; height: auto; max-height: 60vh; object-fit: contain; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.25); border: 3px solid var(--panel); background: var(--panel); }
-@keyframes genz-pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-@media (max-width: 900px) { #genz-overlay img { width: 110px; } #genz-overlay { bottom: 58px; } }
+/* „Намерено в текста“: запълва рамката до долния ръб на най-долния калкулатор; клик – уголемен изглед */
+#highlighted { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 13px; overflow: auto; border: 1px solid var(--border); border-radius: 6px; padding: 10px; cursor: zoom-in; }
+section.output > #highlighted { flex: 1 1 0; min-height: 180px; max-height: none; }
 
-.left { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
-.calc h2 { margin: 0 0 10px; font-size: 18px; }
-.calc-box { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; }
+/* ==== Калкулатори ==== */
+.calc h2 { margin: 4px 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+/* при шарка: надписът „Калкулатори“ стои върху фона – слагаме му подложка, за да се чете */
+:root[data-bg] .calc h2 { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--panel); }
+.calc-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
+section.calc .calc-box:last-child { margin-bottom: 0; }   /* рамката на резултата и последният калкулатор свършват на една линия */
 .calc-box h3 { margin: 0 0 8px; font-size: 16px; }
 .calc-box .formula { font-weight: 400; color: var(--muted); font-size: 13px; }
-.calc-row { display: flex; gap: 10px; flex-wrap: wrap; }
+/* полетата се подравняват по долния ръб, дори етикетът да е на два реда */
+.calc-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.calc-row + .calc-row { margin-top: 10px; }
 .calc-row label { flex: 1 1 110px; font-weight: 400; font-size: 13px; color: var(--muted); margin: 0; }
-.calc-row input, .calc-row select { display: block; width: 100%; font: inherit; color: var(--text); border: 1px solid var(--accent); border-radius: 6px; padding: 6px 8px; margin-top: 4px; height: 38px; box-sizing: border-box; background: var(--field); }
-.calc-row input:focus, .calc-row select:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.calc-row input { display: block; width: 100%; font: inherit; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; margin-top: 4px; height: 38px; box-sizing: border-box; background: var(--field); }
+.calc-row input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
 .calc-row input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .calc-row input[type=number]::-webkit-outer-spin-button, .calc-row input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .calc-src { margin: 6px 0 0; font-size: 12px; color: var(--muted); min-height: 0; }
 .calc-src:empty { display: none; }
 .calc-result { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--info-bg); color: var(--accent); font-weight: 700; font-size: 17px; }
 
-/* ---- Контролни изследвания и списък на образните записи ---- */
-.result.control { background: var(--warn-bg); } .result.control .icon, .result.control .state { color: var(--warn); }
-.imaging-list { grid-column: 2 / 4; list-style: none; margin: 4px 0 0; padding: 0; font-size: 13px; }
-.imaging-list li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 2px 0; }
-.imaging-list .img-icon { font-weight: 700; text-align: center; }
-.imaging-list .img-ok .img-icon { color: var(--ok); }
-.imaging-list .img-no { color: var(--bad); } .imaging-list .img-no .img-icon { color: var(--bad); }
-.imaging-list .img-check { color: var(--warn); } .imaging-list .img-check .img-icon { color: var(--warn); }
-.calc-row + .calc-row { margin-top: 10px; }
-.calc-row.cols3 label, .calc-row.cols2 label { flex: 1 1 0; min-width: 0; }
-.calc-row select { text-overflow: ellipsis; }
-.hdr-right { display: flex; align-items: center; gap: 12px; }
-#theme-select { width: auto; margin: 0; padding: 4px 8px; font-size: 13px; border-color: var(--accent); }
-.kp-combo { position: relative; margin-bottom: 14px; }
-.kp-combo input { width: 100%; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
-#kp-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 4px; list-style: none; max-height: 50vh; overflow: auto; background: var(--panel); border: 1px solid var(--accent); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.18); }
-#kp-list li { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
-#kp-list li.active { background: var(--accent); color: var(--on-accent); }
-#kp-list li.empty { color: var(--muted); cursor: default; }
+/* бутони за избор вместо падащи менюта: скритото <select class="seg"> пази стойността */
 select.seg { display: none; }
 .seg-group { display: flex; width: 100%; height: 38px; margin-top: 4px; }
-.seg-group button { flex: 1 1 0; min-width: 0; height: 100%; padding: 0 2px; margin: 0 0 0 -1px; border-radius: 0; font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--field); color: var(--accent); border: 1px solid var(--accent); }
+.seg-group button { flex: 1 1 0; min-width: 0; height: 100%; padding: 0 2px; margin: 0 0 0 -1px; border-radius: 0; font-size: 12px; font-weight: 500; white-space: nowrap; background: var(--field); color: var(--text); border: 1px solid var(--border); }
 .seg-group button:first-child { margin-left: 0; border-radius: 6px 0 0 6px; }
 .seg-group button:last-child { border-radius: 0 6px 6px 0; }
-.seg-group button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-.calc-row.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.calc-row.cols3 label, .calc-row.cols2 label { white-space: nowrap; }
-.calc-row.cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.calc-row.cols3 .seg-group button, #egfr-race ~ .seg-group button { flex: 1 1 auto; padding: 0 3px; }
+.seg-group button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); position: relative; }
+#egfr-race ~ .seg-group button { flex: 1 1 auto; padding: 0 3px; }
+/* eGFR: знаците за пол са рисувани (SVG) и центрирани в бутона */
+#egfr-sex ~ .seg-group button { font-size: 22px; line-height: 1; font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", system-ui, sans-serif; }
+.seg-group button.has-icon { display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; line-height: 0; }
+.seg-group button.has-icon svg { display: block; }
 
-.dl-btn { display: inline-block; padding: 4px 12px; font-size: 13px; font-weight: 600; text-decoration: none; color: #fff; background: var(--accent); border: 1px solid var(--accent); border-radius: 6px; }
-.dl-btn:hover { filter: brightness(1.1); }
-.dl-btn[hidden] { display: none; }
+/* Child-Pugh компактно: етикет вляво, бутони вдясно – един ред на показател; трите бутона са с равна
+   ширина във всеки ред, затова разделителите са на една линия */
+section.calc .calc-row.cols3, section.calc .calc-row.cols2 { display: grid; grid-template-columns: 1fr; gap: 6px; }
+section.calc .calc-row.cols3 + .calc-row.cols2 { margin-top: 6px; }
+section.calc .calc-row.cols3 label, section.calc .calc-row.cols2 label { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 10px; font-size: 13px; line-height: 1.25; }
+section.calc .calc-row.cols3 .seg-group, section.calc .calc-row.cols2 .seg-group { margin-top: 0; height: 34px; }
+section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .seg-group button { font-size: 12.5px; padding: 0 2px; flex: 1 1 0; width: 0; }
 
-.hdr-btn { margin: 0; padding: 4px 12px; font-size: 13px; font-weight: 600; background: var(--panel); color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; cursor: pointer; }
-.hdr-btn:hover { background: var(--accent); color: var(--on-accent, #fff); }
-.ver-btn { margin: 0; padding: 2px 6px; font: inherit; font-size: 13px; background: none; border: 0; border-bottom: 1px dotted currentColor; color: inherit; cursor: pointer; }
-.ver-btn:hover { color: var(--accent); }
-.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 5vh 12px; background: rgba(0,0,0,.45); overflow: auto; }
+/* „Минимален престой“: час + дата → изписване; продължителността на пътеката е горе вдясно */
+.stay-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.stay-days { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.stay-days:empty { display: none; }
+.stay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stay-row label { flex: none; min-width: 0; }
+.stay-row input { width: 100%; min-width: 0; font-size: 16px; text-align: center; padding-left: 40px; padding-right: 40px; }
+.stay-row input.bad { border-color: var(--bad); outline-color: var(--bad); }
+.stay-out { margin-top: 8px; display: grid; gap: 6px; }
+.stay-out:empty { display: none; }
+.stay-out div { padding: 8px 10px; border-radius: 6px; background: var(--info-bg); color: var(--accent); font-weight: 700; font-size: 16px; }
+.stay-out .rec { background: var(--warn-bg); color: var(--warn); }
+.stay-out .none { background: none; color: var(--muted); font-weight: 400; padding: 0; font-size: 13px; }
+/* полето за дата е обикновен текст + бутон за календар; иконата е визуално по средата на полето */
+.date-wrap { position: relative; display: flow-root; margin-top: 4px; }
+.date-wrap > input#stay-date { margin-top: 0; }
+.date-wrap > button { position: absolute; top: 0; bottom: 0; right: 0; width: 38px; height: auto; margin: 0; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; }
+.date-wrap > button:hover { color: var(--accent); background: var(--info-bg); }
+.date-wrap > button:focus-visible { outline: 2px solid var(--accent); }
+.date-wrap > button svg { display: block; }
+.date-wrap > input[type=date] { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; opacity: 0; pointer-events: none; }
+
+/* ==== Прозорец: промени по версии, „Провери изисквания“, уголемен изглед ==== */
+.modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 5vh 12px; background: rgba(0,0,0,.45); overflow: auto; overscroll-behavior: contain; }
 .modal[hidden] { display: none; }
 .modal-box { width: min(980px, 100%); max-height: 90vh; display: flex; flex-direction: column; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.35); }
+.modal-box.wide { width: min(1280px, 100%); max-height: 92vh; }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .modal-head h2 { margin: 0; font-size: 18px; }
+/* бутоните в прозореца са без рамка */
 .modal-head button { margin: 0; width: auto; padding: 4px 10px; }
-.modal-body { padding: 14px 16px; overflow: auto; }
+.modal-head button, .modal-head button.secondary { border: 0; background: transparent; color: var(--text); box-shadow: none; }
+.modal-head button:hover, .modal-head button.secondary:hover { background: var(--info-bg); color: var(--accent); }
+.modal-head button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.modal-head .zoom { display: flex; gap: 6px; margin-left: auto; }
+.modal-head .zoom[hidden] { display: none; }
+.modal-head .zoom button { display: grid; place-items: center; width: 40px; height: 36px; padding: 0; }
+.modal-body { padding: 14px 16px; overflow: auto; min-height: 0; overscroll-behavior: contain; }
+.modal-box.wide .modal-body { flex: 1 1 auto; }
 .modal-body select { width: 100%; margin: 0 0 12px; }
+/* при отворен прозорец фонът не се скролва */
+html.modal-open, html.modal-open body { overflow: hidden; }
+.zoom-text { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 26px; line-height: 1.45; overflow-wrap: anywhere; }
 .rq-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .rq-table th, .rq-table td { text-align: left; vertical-align: top; padding: 6px 8px; border-bottom: 1px solid var(--border); }
 .rq-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted, var(--info)); }
@@ -142,72 +230,14 @@ select.seg { display: none; }
 .cl-ver ul { margin: 4px 0 0 20px; padding: 0; }
 .cl-ver p { margin: 4px 0; }
 
-/* ==== v3.10 – оформление „три колони“: въвеждане | резултат | калкулатори ==== */
-/* B „Три колони“ – въвеждане | резултат | калкулатори; присъдата е банер с плочки */
-main { grid-template-columns: minmax(320px, 1fr) minmax(420px, 1.3fr) 380px; gap: 20px; }
-.left { display: contents; }
-section.input { grid-column: 1; grid-row: 1; align-self: start; }
-section.output { grid-column: 2; grid-row: 1 / span 2; }
-section.calc { grid-column: 3; grid-row: 1 / span 2; align-self: start; background: transparent; border: 0; padding: 0; }
-.calc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 4px 0 10px; }
-.calc-box { background: var(--panel); border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; }
-.calc-row input, .calc-row select { border-color: var(--border); }
-.seg-group button { border-color: var(--border); color: var(--text); }
-.seg-group button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); position: relative; }
-textarea { height: 36vh; }
-#check-btn { flex: 1 1 100%; padding: 14px; font-size: 18px; }
-#clear-btn, #check-all-btn { background: transparent; border-color: var(--border); color: var(--text); font-weight: 500; flex: 1 1 0; }
-.summary { padding: 20px; margin-bottom: 16px; border-radius: 10px; }
-.summary strong { display: block; font-size: 26px; line-height: 1.2; }
-.summary ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 12px 0 0; }
-.summary li { background: var(--panel); color: var(--bad); border-radius: 999px; padding: 3px 12px; font-weight: 600; font-size: 15px; }
-.summary p { margin-top: 10px; }
-#results { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
-.result { margin: 0; padding: 10px 12px; grid-template-columns: 22px 1fr; border-radius: 8px; align-content: start; }
-.result .state { grid-column: 2; font-size: 13px; }
-.result .details, .imaging-list { grid-column: 1 / -1; }
-.result:has(.imaging-list) { grid-column: 1 / -1; }
-@media (max-width: 1250px) {
-  main { grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.2fr); }
-  section.calc { grid-column: 1; grid-row: 2; }
-}
-@media (max-width: 900px) {
-  main { grid-template-columns: 1fr; }
-  section.input, section.output, section.calc { grid-column: 1; grid-row: auto; }
-}
+/* ==== Gen Z: долу вляво, за да не застъпва калкулаторите ==== */
+#genz-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 10; padding: 8px 14px; font-size: 13px; border-radius: 20px; background: var(--panel); color: var(--muted); border: 1px solid var(--border); box-shadow: 0 2px 6px rgba(0,0,0,.12); }
+#genz-toggle.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+#genz-overlay { position: fixed; left: 16px; bottom: 64px; z-index: 10; animation: genz-pop .18s ease-out; max-height: 60vh; }
+#genz-overlay img { display: block; width: 160px; height: auto; max-height: 60vh; object-fit: contain; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.25); border: 3px solid var(--panel); background: var(--panel); }
+@keyframes genz-pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-/* липсващите са вече в банера като етикети – не ги повтаряме като плочки */
-.summary.missing ~ #results .result.missing { display: none; }
-section.calc .calc-row.cols3, section.calc .calc-row.cols2 { grid-template-columns: 1fr; }
-section.calc .calc-row label { white-space: normal; }
-/* телефон/тесен екран: резултатът веднага след бутона, калкулаторите най-отдолу */
-@media (max-width: 900px) { .left { display: contents; } section.input { order: 1; } section.output { order: 2; } section.calc { order: 3; } }
-/* eGFR: полетата се подравняват по долния ръб, дори етикетът да е на два реда */
-.calc-row { align-items: flex-end; }
-/* Child-Pugh компактно: етикет вляво, бутони вдясно – един ред на показател */
-section.calc .calc-row.cols3, section.calc .calc-row.cols2 { display: grid; grid-template-columns: 1fr; gap: 6px; }
-section.calc .calc-row.cols3 + .calc-row.cols2 { margin-top: 6px; }
-section.calc .calc-row.cols3 label, section.calc .calc-row.cols2 label { display: grid; grid-template-columns: 104px 1fr; align-items: center; gap: 10px; font-size: 13px; line-height: 1.25; white-space: normal; }
-section.calc .calc-row.cols3 .seg-group, section.calc .calc-row.cols2 .seg-group { margin-top: 0; height: 34px; }
-section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .seg-group button { font-size: 12.5px; padding: 0 2px; }
-/* Child-Pugh: трите бутона са с равна ширина във всеки ред – разделителите са на една линия */
-section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .seg-group button { flex: 1 1 0; width: 0; }
-/* Gen Z бутонът – долу вляво, за да не застъпва калкулаторите */
-#genz-toggle { left: 16px; right: auto; }
-#genz-overlay { left: 16px; right: auto; }
-
-/* ==== v3.14 – екстра контраст (бутон „Контраст“ горе; помни се в браузъра) ==== */
-.hdr-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-:root[data-contrast="high"] {
-  --panel: #fff; --field: #fff; --text: #000; --muted: #1a1a1a; --border: #4a4a4a;
-  --ok: #0a4f1f; --ok-bg: #c6ecd3; --bad: #7d0f0a; --bad-bg: #f8cdc8; --warn: #4d3200; --warn-bg: #ffe08a;
-  --info-bg: #dbe3f2; --mark: #ffd400; --focus: #000;
-}
-:root[data-contrast="high"][data-theme="dark"] {
-  --bg: #000; --panel: #0d1117; --field: #000; --text: #fff; --muted: #e6e6e6; --border: #a0aec0;
-  --ok: #8dffb8; --ok-bg: #0f3d22; --bad: #ffb3ad; --bad-bg: #4a1210; --warn: #ffd970; --warn-bg: #4a3a05;
-  --accent: #8cc4ff; --on-accent: #000; --info-bg: #173a66; --mark: #a87d00; --focus: #fff;
-}
+/* ==== Екстра контраст: по-дебели рамки и по-тъмен текст ==== */
 :root[data-contrast="high"] body { font-weight: 500; }
 :root[data-contrast="high"] section.input, :root[data-contrast="high"] section.output, :root[data-contrast="high"] .calc-box { border-width: 2px; border-color: var(--border); }
 :root[data-contrast="high"] textarea, :root[data-contrast="high"] .kp-combo input,
@@ -215,89 +245,22 @@ section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .se
 :root[data-contrast="high"] .result, :root[data-contrast="high"] .kp-match { box-shadow: inset 0 0 0 1px currentColor; }
 :root[data-contrast="high"] .result .label, :root[data-contrast="high"] .result .state, :root[data-contrast="high"] .kp-match .state { font-weight: 700; }
 :root[data-contrast="high"] .formula, :root[data-contrast="high"] .calc-src, :root[data-contrast="high"] .calc-row label { color: var(--text); }
-:root[data-contrast="high"] .calc-result { color: var(--text); }
+:root[data-contrast="high"] .calc-result, :root[data-contrast="high"] .stay-out div { color: var(--text); }
 :root[data-contrast="high"] .summary li { border: 1px solid currentColor; }
 
-/* ==== v3.16 – калкулатор „Хоспитализиран“: час + дата, минимален престой ==== */
-.stay-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.stay-row label { flex: none; min-width: 0; }
-.stay-row input { width: 100%; min-width: 0; font-size: 16px; text-align: center; }
-.stay-out { margin-top: 8px; display: grid; gap: 6px; }
-.stay-out:empty { display: none; }
-.stay-out div { padding: 8px 10px; border-radius: 6px; background: var(--info-bg); color: var(--accent); font-weight: 700; font-size: 16px; }
-.stay-out .rec { background: var(--warn-bg); color: var(--warn); }
-.stay-out .none { background: none; color: var(--muted); font-weight: 400; padding: 0; font-size: 13px; }
-:root[data-contrast="high"] .stay-out div { color: var(--text); }
-.stay-row input.bad { border-color: var(--bad); outline-color: var(--bad); }
-
-/* v3.20 – „Намерено в текста“ запълва рамката до долния ръб на най-долния калкулатор (без празно място) */
-section.output { display: flex; flex-direction: column; }
-section.output > * { flex: none; }
-section.output > #highlighted { flex: 1 1 0; min-height: 180px; max-height: none; }
-@media (max-width: 900px) { section.output > #highlighted { flex: none; max-height: 40vh; } }
-section.calc .calc-box:last-child { margin-bottom: 0; }   /* рамката на резултата и последният калкулатор свършват на една линия */
-/* долният ръб на полето „Намерено в текста“ = долният ръб на сивото поле на най-долния калкулатор */
-section.output { padding-bottom: 12px; }
-@media (max-width: 900px) { section.output { padding-bottom: 16px; } }
-
-/* v3.22 – уголемен изглед на „Намерено в текста“ (двоен клик): +/− за шрифта, размерът се помни */
-.modal-body { min-height: 0; }
-.modal-head .zoom { display: flex; gap: 6px; margin-left: auto; }
-.modal-head .zoom[hidden] { display: none; }
-.modal-head .zoom button { display: grid; place-items: center; width: 40px; height: 36px; padding: 0; }
-.modal-box.wide { width: min(1280px, 100%); max-height: 92vh; }
-.modal-box.wide .modal-body { flex: 1 1 auto; }
-.zoom-text { white-space: pre-wrap; font-family: Consolas, monospace; font-size: 26px; line-height: 1.45; overflow-wrap: anywhere; }
-#highlighted { cursor: zoom-in; }
-
-/* v3.23 – бутоните в прозореца са без рамка; при отворен прозорец фонът не се скролва */
-.modal-head button, .modal-head button.secondary { border: 0; background: transparent; color: var(--text); box-shadow: none; }
-.modal-head button:hover, .modal-head button.secondary:hover { background: var(--info-bg); color: var(--accent); }
-.modal-head button:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
-html.modal-open, html.modal-open body { overflow: hidden; }
-.modal, .modal-body { overscroll-behavior: contain; }
-
-/* ==== v3.25 – меню „Фон“ (шарките са в backgrounds.css) ==== */
-.bg-menu { position: relative; }
-.bg-list { position: absolute; z-index: 40; right: 0; top: calc(100% + 6px); width: 270px; padding: 6px; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-.bg-list[hidden] { display: none; }
-.bg-item { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 10px; width: 100%; margin: 0; padding: 6px 8px; border: 0; border-radius: 6px; background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 500; text-align: left; cursor: pointer; }
-.bg-item:hover, .bg-item:focus-visible { background: var(--info-bg); outline: none; }
-.bg-item[aria-checked="true"] { background: var(--info-bg); box-shadow: inset 3px 0 0 var(--accent); font-weight: 700; }
-.bg-sw { width: 48px; height: 32px; border-radius: 6px; border: 1px solid var(--border); background-size: 110px auto !important; background-position: 30% 40% !important; }
-.bg-sw.sw-plain { background: var(--bg); }
-.bg-note { font-size: 12px; color: var(--muted); }
-/* при шарка: надписът „Калкулатори“ стои върху фона – слагаме му подложка, за да се чете */
-:root[data-bg] .calc h2 { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--panel); }
-/* горната лента: бутоните не се чупят на два реда; ако не стигне място, минават целите под заглавието */
-header { flex-wrap: wrap; align-items: center; row-gap: 8px; }
-header h1 { white-space: nowrap; }
-.hdr-right { flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
-.hdr-right .hdr-btn, .hdr-right .dl-btn, .hdr-right .ver-btn, #theme-select { white-space: nowrap; }
-
-/* v3.27 – празно поле за дата без подсказка „дд.мм.гггг“; знаци за пол в eGFR */
-.stay-row input[type=date]:not(.filled):not(:focus)::-webkit-datetime-edit { color: transparent; }
-#egfr-sex ~ .seg-group button { font-size: 22px; line-height: 1; font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", system-ui, sans-serif; }
-
-/* v3.28 – знаците за пол са рисувани и центрирани в бутона */
-.seg-group button.has-icon { display: inline-flex; align-items: center; justify-content: center; padding-top: 0; padding-bottom: 0; line-height: 0; }
-.seg-group button.has-icon svg { display: block; }
-
-/* v3.29 – поле за дата: обикновен текст (празно, без подсказка) + бутон за календар */
-.date-wrap { position: relative; display: block; }
-.stay-row input { padding-left: 40px; padding-right: 40px; }
-.stay-row input.bad { border-color: var(--bad); }
-.date-wrap > button { position: absolute; top: 4px; bottom: 0; right: 0; width: 38px; height: 38px; margin: 0; padding: 0; display: grid; place-items: center; border: 0; background: transparent; color: var(--muted); border-radius: 6px; cursor: pointer; }
-.date-wrap > button:hover { color: var(--accent); background: var(--info-bg); }
-.date-wrap > button:focus-visible { outline: 2px solid var(--accent); }
-.date-wrap > input[type=date] { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; opacity: 0; pointer-events: none; }
-
-/* v3.30 – продължителност на пътеката горе вдясно в калкулатора */
-.stay-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
-.stay-days { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
-.stay-days:empty { display: none; }
-/* v3.31 – иконата на календара е визуално по средата на полето (без зависимост от полето и отстъпите му) */
-.date-wrap { margin-top: 4px; display: flow-root; }
-.date-wrap > input#stay-date { margin-top: 0; }
-.date-wrap > button { top: 0; bottom: 0; height: auto; }
-.date-wrap > button svg { display: block; }
+/* ==== По-тесни екрани ==== */
+@media (max-width: 1250px) {
+  main { grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.2fr); }
+  section.calc { grid-column: 1; grid-row: 2; }
+}
+/* телефон/тесен екран: една колона – резултатът веднага след бутона, калкулаторите най-отдолу */
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+  section.input, section.output, section.calc { grid-column: 1; grid-row: auto; }
+  section.input { order: 1; }
+  section.output { order: 2; padding-bottom: 16px; }
+  section.calc { order: 3; }
+  section.output > #highlighted { flex: none; max-height: 40vh; }
+  #genz-overlay { bottom: 58px; }
+  #genz-overlay img { width: 110px; }
+}
