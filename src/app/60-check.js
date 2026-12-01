@@ -67,9 +67,7 @@
   document.getElementById('check-all-btn').addEventListener('click', runAll);
   document.getElementById('clear-btn').addEventListener('click', function () {
     textarea.value = '';
-    clearEgfr();
-    cpBili.value = ''; cpAlb.value = ''; cpInr.value = ''; cpAuto = ['', '', ''];
-    updateChildPugh();
+    clearCalculators();
     stayEdited = false; stayTime.value = ''; prevTime = ''; prevDate = ''; syncStayDate();
     hideOutput();
     textarea.focus();

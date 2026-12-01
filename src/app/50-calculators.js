@@ -114,14 +114,6 @@
     fillChildPugh(text);
   }
 
-  // „Изчисти“: полето и списъкът по дати се изчистват.
-  function clearEgfr() {
-    crIn.value = '';
-    crSeries = [];
-    crAuto = '';
-    updateEgfr();
-  }
-
   crIn.addEventListener('input', updateEgfr);
   ageIn.addEventListener('input', updateEgfr);
   sexIn.addEventListener('change', updateEgfr);
@@ -172,4 +164,17 @@
   [cpBili, cpAlb, cpInr].forEach(function (i) { i.addEventListener('change', updateChildPugh); });
   cpAsc.addEventListener('change', updateChildPugh);
   cpEnc.addEventListener('change', updateChildPugh);
+
+  // „Изчисти“: eGFR, Child-Pugh и BMI се връщат в начално състояние – и с ръчно въведеното (възраст, пол, раса,
+  // тегло, височина, асцит, енцефалопатия), за да не остане нищо от предишния пациент. Расата се връща на
+  // „Европеидна“ (началната). „Минимален престой“ се чисти отделно, от самия бутон.
+  function clearCalculators() {
+    ageIn.value = ''; sexIn.value = ''; raceIn.value = 'E';
+    crIn.value = ''; crSeries = []; crAuto = '';
+    updateEgfr();
+    kgIn.value = ''; cmIn.value = '';
+    updateBmi();
+    cpBili.value = ''; cpAlb.value = ''; cpInr.value = ''; cpAsc.value = ''; cpEnc.value = ''; cpAuto = ['', '', ''];
+    updateChildPugh();
+  }
 
