@@ -52,8 +52,9 @@
       <h3 class="stay-head">Минимален престой <span id="stay-days" class="stay-days"></span></h3>
       <div class="calc-row stay-row">
         <label for="stay-time">Час<input id="stay-time" type="text" inputmode="numeric" autocomplete="off" maxlength="5"></label>
-        <label for="stay-date">Дата<span class="date-wrap"><input id="stay-date" type="text" inputmode="numeric" autocomplete="off" maxlength="10"><button id="stay-cal-btn" type="button" aria-label="Отвори календар" title="Календар"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button><input id="stay-cal" type="date" tabindex="-1" aria-hidden="true"></span></label>
+        <label for="stay-date">Дата<span class="date-wrap"><input id="stay-date" type="text" inputmode="numeric" autocomplete="off" maxlength="10"><button id="stay-cal-btn" type="button" aria-label="Отвори календар" title="Календар" aria-haspopup="dialog" aria-expanded="false" aria-controls="stay-cal-pop"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></button></span></label>
       </div>
+      <div class="cal-pop" id="stay-cal-pop" role="dialog" aria-label="Календар" tabindex="-1" hidden></div>
       <div class="stay-out" id="stay-out" aria-live="polite"></div>
     </div>
     <div class="calc-box">

@@ -208,7 +208,24 @@ section.calc .calc-row.cols3 .seg-group button, section.calc .calc-row.cols2 .se
 .date-wrap > button:hover { color: var(--accent); background: var(--info-bg); }
 .date-wrap > button:focus-visible { outline: 2px solid var(--accent); }
 .date-wrap > button svg { display: block; }
-.date-wrap > input[type=date] { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; opacity: 0; pointer-events: none; }
+/* собствен календар под полето „Дата“ (родният не се отваря във всички браузъри, напр. в Safari); следва темите.
+   Рамката #stay не е position:relative – това променя как се рисува страницата около нея; календарът се слага от JS (calPlace). */
+.cal-pop { position: absolute; z-index: 30; width: 252px; padding: 10px; background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+.cal-pop[hidden] { display: none; }
+.cal-pop:focus { outline: none; }
+.cal-head { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; margin-bottom: 6px; }
+.cal-title { text-align: center; font-size: 15px; font-weight: 700; }
+.cal-nav { width: 30px; height: 30px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--text); }
+.cal-nav:hover { background: var(--info-bg); color: var(--accent); }
+.cal-nav svg { display: block; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-dow { padding: 4px 0; text-align: center; font-size: 12px; color: var(--muted); }
+.cal-day { height: 30px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--text); font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cal-day.other { color: var(--muted); font-weight: 400; }
+.cal-day:hover { background: var(--info-bg); }
+.cal-day.today { box-shadow: inset 0 0 0 1px var(--accent); }
+.cal-day.sel, .cal-day.sel:hover { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.cal-day:focus-visible, .cal-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* ==== Прозорец: промени по версии, „Провери изисквания“, уголемен изглед ==== */
 .modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-start; justify-content: center; padding: 5vh 12px; background: rgba(0,0,0,.45); overflow: auto; overscroll-behavior: contain; }
@@ -259,6 +276,8 @@ html.modal-open, html.modal-open body { overflow: hidden; }
 :root[data-contrast="high"] .result .label, :root[data-contrast="high"] .result .state, :root[data-contrast="high"] .kp-match .state { font-weight: 700; }
 :root[data-contrast="high"] .formula, :root[data-contrast="high"] .calc-row label { color: var(--text); }
 :root[data-contrast="high"] .calc-result, :root[data-contrast="high"] .stay-out div { color: var(--text); }
+:root[data-contrast="high"] .cal-pop { border-width: 2px; }
+:root[data-contrast="high"] .cal-day.other { opacity: .6; }
 :root[data-contrast="high"] .summary li { border: 1px solid currentColor; }
 
 /* ==== По-тесни екрани ==== */

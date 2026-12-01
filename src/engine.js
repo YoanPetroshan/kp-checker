@@ -376,6 +376,37 @@
     };
   }
 
+  // ---- Календар (до полето „Дата“): месечна мрежа и преместване на дати ----
+  // Датите са { y, m, d } (месец 1–12); седмицата започва в понеделник.
+  function ymd(dt) { return { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate() }; }
+
+  // Ден от седмицата: понеделник = 0 … неделя = 6.
+  function weekday(date) { return (new Date(date.y, date.m - 1, date.d).getDay() + 6) % 7; }
+
+  // 42 клетки (6 седмици) за месеца y/m; първата е понеделникът на седмицата с 1-во число.
+  // inMonth показва дали клетката е от самия месец (иначе е от съседния).
+  function monthGrid(y, m) {
+    var lead = weekday({ y: y, m: m, d: 1 });
+    var cells = [];
+    for (var i = 0; i < 42; i++) {
+      var c = ymd(new Date(y, m - 1, 1 - lead + i));
+      c.inMonth = c.y === y && c.m === m;
+      cells.push(c);
+    }
+    return cells;
+  }
+
+  function shiftDay(date, days) { return ymd(new Date(date.y, date.m - 1, date.d + days)); }
+
+  // Преместване на месеци; денят се скъсява до дължината на новия месец (31.01. + 1 месец = 28.02.).
+  function shiftMonth(date, months) {
+    var first = new Date(date.y, date.m - 1 + months, 1);
+    var last = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+    return { y: first.getFullYear(), m: first.getMonth() + 1, d: Math.min(date.d, last) };
+  }
+
+  function formatYmd(date) { return pad2(date.d) + '.' + pad2(date.m) + '.' + date.y; }
+
   // Последната серумна глюкоза в текста (най-долу = най-нова): "Глюкоза - 6.0 mmol/L".
   // Урината ("Глюкоза - урина - тест-лента - Neg") не съвпада, защото след "Глюкоза - " няма число.
   function lastGlucose(text) {
@@ -748,6 +779,11 @@
     parseDate: parseDate,
     recommendedDischarge: recommendedDischarge,
     stayPlan: stayPlan,
+    monthGrid: monthGrid,
+    weekday: weekday,
+    shiftDay: shiftDay,
+    shiftMonth: shiftMonth,
+    formatYmd: formatYmd,
     scanImaging: scanImaging,
     findMatches: findMatches,
     checkPathway: checkPathway,
