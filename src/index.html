@@ -38,7 +38,7 @@
       <input id="kp-input" type="text" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="kp-list" placeholder="Номер или име на пътека (напр. 71)">
       <ul id="kp-list" role="listbox" hidden></ul>
     </div>
-    <label for="source-text">Текст от лекарската програма</label>
+    <label for="source-text">Изследвания</label>
     <textarea id="source-text" spellcheck="false" autocomplete="off" placeholder="Поставете текста тук (Ctrl+V), после натиснете „Провери“ или Ctrl+Enter"></textarea>
     <div class="actions">
       <button id="check-btn" type="button">Провери</button>
@@ -64,7 +64,6 @@
         <label>Пол<select id="egfr-sex" class="seg"><option value="">—</option><option value="M" data-short="♂︎" data-icon="male">Мъж</option><option value="F" data-short="♀︎" data-icon="female">Жена</option></select></label>
         <label>Раса<select id="egfr-race" class="seg"><option value="E" data-short="Европеидна">Европеидна</option><option value="B" data-short="Негроидна">Негроидна</option></select></label>
       </div>
-      <p class="calc-src" id="egfr-src"></p>
       <p class="calc-result" id="egfr-out">Въведете възраст и пол.</p>
       <div class="calc-result egfr-series" id="egfr-series" hidden></div>
     </div>
@@ -79,7 +78,6 @@
         <label>Асцит<select id="cp-asc" class="seg"><option value="">—</option><option value="1" data-short="Няма">Няма (1 т.)</option><option value="2" data-short="Лек">Лек (2 т.)</option><option value="3" data-short="Умерен">Умерен (3 т.)</option></select></label>
         <label>Енцефалопатия<select id="cp-enc" class="seg"><option value="">—</option><option value="1" data-short="Няма">Няма (1 т.)</option><option value="2" data-short="1–2">Степен 1–2 (2 т.)</option><option value="3" data-short="3–4">Степен 3–4 (3 т.)</option></select></label>
       </div>
-      <p class="calc-src" id="cp-src"></p>
       <p class="calc-result" id="cp-out">Попълнете всички полета.</p>
     </div>
     <div class="calc-box">

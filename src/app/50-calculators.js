@@ -4,7 +4,6 @@
   var ageIn = document.getElementById('egfr-age');
   var sexIn = document.getElementById('egfr-sex');
   var raceIn = document.getElementById('egfr-race');
-  var egfrSrc = document.getElementById('egfr-src');
   var egfrOut = document.getElementById('egfr-out');
   var egfrSeriesEl = document.getElementById('egfr-series');
   var crSeries = [];          // креатинините от текста (с дати), най-новият първи – за списъка при няколко стойности
@@ -105,25 +104,25 @@
     if (c) {
       crAuto = String(Math.round(c.umol * 10) / 10);
       crIn.value = crAuto;
-      egfrSrc.textContent = 'Креатининът е взет от текста (последен): ' + c.text;
     } else {
+      // Няма креатинин в този текст: стойността от предишен текст се маха (иначе остава неверна и без
+      // предупреждение), а ръчно въведената остава.
+      if (crIn.value === crAuto) crIn.value = '';
       crAuto = '';
-      egfrSrc.textContent = 'Креатинин не е намерен в текста – въведете ръчно.';
     }
     updateEgfr();
     fillChildPugh(text);
   }
 
-  // „Изчисти“: полето, бележката и списъкът по дати се изчистват.
+  // „Изчисти“: полето и списъкът по дати се изчистват.
   function clearEgfr() {
     crIn.value = '';
     crSeries = [];
     crAuto = '';
-    egfrSrc.textContent = '';
     updateEgfr();
   }
 
-  crIn.addEventListener('input', function () { egfrSrc.textContent = ''; updateEgfr(); });
+  crIn.addEventListener('input', updateEgfr);
   ageIn.addEventListener('input', updateEgfr);
   sexIn.addEventListener('change', updateEgfr);
   raceIn.addEventListener('change', updateEgfr);
@@ -136,7 +135,6 @@
   var cpInr = document.getElementById('cp-inr');
   var cpAsc = document.getElementById('cp-asc');
   var cpEnc = document.getElementById('cp-enc');
-  var cpSrc = document.getElementById('cp-src');
   var cpOut = document.getElementById('cp-out');
 
   function updateChildPugh() {
@@ -153,26 +151,16 @@
   // съответната категория в менюто. Асцит и енцефалопатия се избират ръчно. Всичко може да се сменя.
   function fillChildPugh(text) {
     var l = engine.childPughLabs(text);
-    var from = [], absent = [];
-    [['билирубин', cpBili, l.bili, engine.cpBiliPoints, 'µmol/L'],
-     ['албумин', cpAlb, l.albumin, engine.cpAlbuminPoints, 'g/L'],
-     ['INR', cpInr, l.inr, engine.cpInrPoints, '']].forEach(function (x) {
-      var pts = x[2] ? x[3](x[2].value) : null;
-      if (pts) {
-        x[1].value = String(pts);
-        from.push(x[0] + ' ' + x[2].text + ' → ' + x[1].options[x[1].selectedIndex].text);
-      } else {
-        absent.push(x[0]);
-      }
+    [[cpBili, l.bili, engine.cpBiliPoints],
+     [cpAlb, l.albumin, engine.cpAlbuminPoints],
+     [cpInr, l.inr, engine.cpInrPoints]].forEach(function (x) {
+      var pts = x[1] ? x[2](x[1].value) : null;
+      if (pts) x[0].value = String(pts);
     });
-    var parts = [];
-    if (from.length) parts.push('Взето от текста (последно): ' + from.join('; '));
-    if (absent.length) parts.push('Не са намерени: ' + absent.join(', ') + ' – изберете ръчно');
-    cpSrc.textContent = parts.join('. ');
     updateChildPugh();
   }
 
-  [cpBili, cpAlb, cpInr].forEach(function (i) { i.addEventListener('change', function () { cpSrc.textContent = ''; updateChildPugh(); }); });
+  [cpBili, cpAlb, cpInr].forEach(function (i) { i.addEventListener('change', updateChildPugh); });
   cpAsc.addEventListener('change', updateChildPugh);
   cpEnc.addEventListener('change', updateChildPugh);
 

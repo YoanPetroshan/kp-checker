@@ -69,7 +69,6 @@
     textarea.value = '';
     clearEgfr();
     cpBili.value = ''; cpAlb.value = ''; cpInr.value = '';
-    cpSrc.textContent = '';
     updateChildPugh();
     stayEdited = false; stayTime.value = ''; prevTime = ''; prevDate = ''; syncStayDate();
     hideOutput();
