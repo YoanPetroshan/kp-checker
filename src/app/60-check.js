@@ -68,7 +68,7 @@
   document.getElementById('clear-btn').addEventListener('click', function () {
     textarea.value = '';
     clearEgfr();
-    cpBili.value = ''; cpAlb.value = ''; cpInr.value = '';
+    cpBili.value = ''; cpAlb.value = ''; cpInr.value = ''; cpAuto = ['', '', ''];
     updateChildPugh();
     stayEdited = false; stayTime.value = ''; prevTime = ''; prevDate = ''; syncStayDate();
     hideOutput();
@@ -82,9 +82,11 @@
   });
   // Автоматична проверка: щом има текст и избрана пътека, не е нужно да се цъка „Провери“.
   // Кратко изчакване след въвеждане/поставяне, за да не тече проверка на всеки символ.
+  // Калкулаторите се четат наново от текста при всяка негова промяна – с избрана пътека или без нея.
   var autoTimer = null;
   function autoRun() {
-    if (kpIndex !== null && textarea.value.trim()) run();
+    if (kpIndex !== null && textarea.value.trim()) run();      // run() сам чете калкулаторите
+    else fillCalculators(textarea.value);                      // без пътека или при изтрит текст
   }
   textarea.addEventListener('input', function () {
     hideOutput();

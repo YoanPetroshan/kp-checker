@@ -82,9 +82,12 @@ section.calc { grid-column: 3; grid-row: 1 / span 2; align-self: start; backgrou
 #kp-list li { padding: 6px 8px; border-radius: 4px; cursor: pointer; }
 #kp-list li.active { background: var(--accent); color: var(--on-accent); }
 #kp-list li.empty { color: var(--muted); cursor: default; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
-#check-btn { flex: 1 1 100%; padding: 14px; font-size: 18px; }
-#clear-btn, #check-all-btn { background: transparent; border-color: var(--border); color: var(--text); font-weight: 500; flex: 1 1 0; }
+/* трите бутона са с една и съща височина (38px, колкото полетата) – редовете на решетката са равни по конструкция;
+   ако надписът на „Търси по всички пътеки“ се пренесе на два реда на тесен прозорец, пак са равни */
+.actions { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 10px; }
+.actions button { min-height: 38px; padding: 3px 6px; font-size: 14px; line-height: 1.2; }
+#check-btn { grid-column: 1 / -1; font-size: 16px; }
+#clear-btn, #check-all-btn { background: transparent; border-color: var(--border); color: var(--text); font-weight: 500; }
 
 /* ==== Резултат: присъдата е банер с етикети, изискванията са плочки ==== */
 section.output > * { flex: none; }

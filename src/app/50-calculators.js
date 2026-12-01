@@ -149,13 +149,22 @@
 
   // Билирубин, албумин и INR: от текста се взема последната стойност и се избира
   // съответната категория в менюто. Асцит и енцефалопатия се избират ръчно. Всичко може да се сменя.
+  // Ако новият текст няма някоя от стойностите, избраното от предишен текст се маха (иначе остава
+  // неверно и без предупреждение); ръчно избраното остава.
+  var cpAuto = ['', '', ''];      // с какво са попълнени билирубин, албумин и INR от текста
   function fillChildPugh(text) {
     var l = engine.childPughLabs(text);
     [[cpBili, l.bili, engine.cpBiliPoints],
      [cpAlb, l.albumin, engine.cpAlbuminPoints],
-     [cpInr, l.inr, engine.cpInrPoints]].forEach(function (x) {
+     [cpInr, l.inr, engine.cpInrPoints]].forEach(function (x, i) {
       var pts = x[1] ? x[2](x[1].value) : null;
-      if (pts) x[0].value = String(pts);
+      if (pts) {
+        cpAuto[i] = String(pts);
+        x[0].value = cpAuto[i];
+      } else {
+        if (x[0].value === cpAuto[i]) x[0].value = '';
+        cpAuto[i] = '';
+      }
     });
     updateChildPugh();
   }
