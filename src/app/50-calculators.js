@@ -6,6 +6,9 @@
   var raceIn = document.getElementById('egfr-race');
   var egfrSrc = document.getElementById('egfr-src');
   var egfrOut = document.getElementById('egfr-out');
+  var egfrSeriesEl = document.getElementById('egfr-series');
+  var crSeries = [];          // креатинините от текста (с дати), най-новият първи – за списъка при няколко стойности
+  var crAuto = '';            // стойността, с която е попълнено полето от текста (за да се види ръчна промяна)
   var kgIn = document.getElementById('bmi-kg');
   var cmIn = document.getElementById('bmi-cm');
   var bmiOut = document.getElementById('bmi-out');
@@ -52,13 +55,40 @@
 
   syncSegs();
 
+  // По един ред за всеки креатинин от текста: дата и eGFR. Най-новият е най-горе, най-старият – най-долу.
+  function renderEgfrSeries(rows) {
+    egfrSeriesEl.innerHTML = '';
+    egfrSeriesEl.hidden = !rows;
+    if (!rows) return;
+    var withDates = rows.some(function (x) { return x.date; });     // без нито една дата – колоната я няма
+    var tbody = el('tbody');
+    rows.forEach(function (x) {
+      var tr = el('tr');
+      if (withDates) tr.appendChild(el('td', 'es-date', x.date || '—'));
+      tr.appendChild(el('td', 'es-label', 'eGFR'));
+      tr.appendChild(el('td', 'es-val', x.value === null ? '—' : String(x.value)));
+      tr.appendChild(el('td', 'es-stage', x.stage ? '(' + x.stage + ')' : ''));
+      tbody.appendChild(tr);
+    });
+    var table = el('table');
+    table.appendChild(tbody);
+    egfrSeriesEl.appendChild(table);
+  }
+
   function updateEgfr() {
-    var r = engine.egfr(num(crIn), num(ageIn), sexIn.value, raceIn.value === 'B');
+    var age = num(ageIn), sex = sexIn.value, black = raceIn.value === 'B';
+    var r = engine.egfr(num(crIn), age, sex, black);
     if (r) {
       egfrOut.textContent = 'eGFR = ' + r.value + ' mL/min/1,73 m² (степен ' + r.stage + ')';
     } else {
       egfrOut.textContent = 'Въведете креатинин, възраст и пол.';
     }
+    // При няколко креатинина в текста – списък по дати под резултата. Докато полето е със стойността от
+    // текста (най-новата), отделен резултат отгоре няма: тя е първият ред на списъка. Щом в полето се
+    // въведе друга стойност, резултатът от нея (без дата) се показва отгоре, а списъкът остава под него.
+    var rows = crSeries.length > 1 ? engine.egfrSeries(crSeries, age, sex, black) : null;
+    renderEgfrSeries(rows);
+    egfrOut.hidden = !!rows && crIn.value === crAuto;
     syncSegs();
   }
 
@@ -70,15 +100,27 @@
   // При „Провери“ стойностите за калкулаторите се вземат от текста: последният креатинин (eGFR) и
   // билирубин, албумин, INR (Child-Pugh). Полетата остават редактируеми.
   function fillCalculators(text) {
-    var c = engine.lastCreatinine(text);
+    crSeries = engine.allCreatinines(text);                    // най-новият първи
+    var c = crSeries.length ? crSeries[0] : null;              // полето е с най-новия
     if (c) {
-      crIn.value = String(Math.round(c.umol * 10) / 10);
+      crAuto = String(Math.round(c.umol * 10) / 10);
+      crIn.value = crAuto;
       egfrSrc.textContent = 'Креатининът е взет от текста (последен): ' + c.text;
     } else {
+      crAuto = '';
       egfrSrc.textContent = 'Креатинин не е намерен в текста – въведете ръчно.';
     }
     updateEgfr();
     fillChildPugh(text);
+  }
+
+  // „Изчисти“: полето, бележката и списъкът по дати се изчистват.
+  function clearEgfr() {
+    crIn.value = '';
+    crSeries = [];
+    crAuto = '';
+    egfrSrc.textContent = '';
+    updateEgfr();
   }
 
   crIn.addEventListener('input', function () { egfrSrc.textContent = ''; updateEgfr(); });

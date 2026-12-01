@@ -615,17 +615,56 @@
   }
 
   // ---- Калкулатори ----
+  // Серумен креатинин: "Креатинин - серум - 56.0 umol/L" (урината – „Креатинин - урина - …“ – не съвпада).
+  var CREATININE_RE = /Креатинин(?:\s*-\s*серум)?\s*[-:]\s*(\d+(?:[.,]\d+)?)\s*(umol\/L|µmol\/L|μmol\/L|mg\/dL)?/;
+
+  function creatinineFrom(m) {
+    var v = parseFloat(m[1].replace(',', '.'));
+    var unit = m[2] || 'umol/L';
+    return { umol: unit === 'mg/dL' ? v * 88.4 : v, text: m[1] + ' ' + unit };
+  }
+
   // Последният креатинин в текста (изследванията са подредени от най-ранно към най-късно).
-  // Връща { umol, text } или null. Серумен креатинин: "Креатинин - серум - 56.0 umol/L".
+  // Връща { umol, text } или null.
   function lastCreatinine(text) {
-    var re = /Креатинин(?:\s*-\s*серум)?\s*[-:]\s*(\d+(?:[.,]\d+)?)\s*(umol\/L|µmol\/L|μmol\/L|mg\/dL)?/g;
+    var re = new RegExp(CREATININE_RE.source, 'g');
     var m, last = null;
     while ((m = re.exec(text)) !== null) last = m;
-    if (!last) return null;
-    var v = parseFloat(last[1].replace(',', '.'));
-    var unit = last[2] || 'umol/L';
-    var umol = unit === 'mg/dL' ? v * 88.4 : v;
-    return { umol: umol, text: last[1] + ' ' + unit };
+    return last ? creatinineFrom(last) : null;
+  }
+
+  // Всички креатинини в текста, най-новият първи: [{ umol, text, date }]. date е датата на записа
+  // „Лаб.№ … Дата …“, в който е стойността (ДД.ММ.ГГГГ), или null, ако няма заглавка преди нея.
+  // Подредбата е по дата (при равни дати по-късният в текста е по-нов); ако някоя стойност няма валидна
+  // дата – обратно на реда на текста (изследванията са подредени от най-ранно към най-късно).
+  // Един и същ запис, поставен два пъти, се брои веднъж.
+  function allCreatinines(text) {
+    var heads = [], h;
+    HEADER_RE.lastIndex = 0;
+    while ((h = HEADER_RE.exec(text)) !== null) heads.push({ id: h[1] + '|' + h[2], date: h[2], start: h.index });
+    var re = new RegExp(CREATININE_RE.source, 'g');
+    var out = [], stamps = [], seen = {}, m, hi = -1;
+    while ((m = re.exec(text)) !== null) {
+      while (hi + 1 < heads.length && heads[hi + 1].start <= m.index) hi++;     // последната заглавка преди стойността
+      var head = hi >= 0 ? heads[hi] : null;
+      var c = creatinineFrom(m);
+      if (head) {
+        var key = head.id + '|' + c.umol;
+        if (seen[key]) continue;
+        seen[key] = true;
+      }
+      var d = head && parseDate(head.date);
+      c.date = !head ? null : d ? formatDate(new Date(d.y, d.mo - 1, d.d)) : head.date;
+      out.push(c);
+      stamps.push(d ? new Date(d.y, d.mo - 1, d.d).getTime() : null);
+    }
+    var order = out.map(function (c, i) { return i; });                          // места в текста
+    if (stamps.every(function (t) { return t !== null; })) {
+      order.sort(function (a, b) { return stamps[b] - stamps[a] || b - a; });
+    } else {
+      order.reverse();
+    }
+    return order.map(function (i) { return out[i]; });
   }
 
   // MDRD (Levey 2006, 4 променливи, IDMS): GFR = 175 × Cr^-1.154 × възраст^-0.203
@@ -637,6 +676,18 @@
       (sex === 'F' ? 0.742 : 1) * (black ? 1.212 : 1);
     var stage = v >= 90 ? 'G1' : v >= 60 ? 'G2' : v >= 45 ? 'G3a' : v >= 30 ? 'G3b' : v >= 15 ? 'G4' : 'G5';
     return { value: Math.round(v), stage: stage };
+  }
+
+  // eGFR за всеки креатинин от allCreatinines(): [{ date, umol, value, stage }], а без възраст или пол – null.
+  // Креатининът се закръглява до десета, както в полето на калкулатора, за да е резултатът същият като
+  // при ръчно въвеждане на същата стойност.
+  function egfrSeries(list, age, sex, black) {
+    if (!(age > 0) || (sex !== 'M' && sex !== 'F')) return null;
+    return list.map(function (c) {
+      var umol = Math.round(c.umol * 10) / 10;
+      var r = egfr(umol, age, sex, black);
+      return { date: c.date, umol: umol, value: r ? r.value : null, stage: r ? r.stage : null };
+    });
   }
 
   // Последна стойност по шаблон (най-долу в текста = най-нова). Групи: 1 = число, 2 = мерна единица.
@@ -702,7 +753,9 @@
     checkPathway: checkPathway,
     create: create,
     lastCreatinine: lastCreatinine,
+    allCreatinines: allCreatinines,
     egfr: egfr,
+    egfrSeries: egfrSeries,
     lastGlucose: lastGlucose,
     childPughLabs: childPughLabs,
     childPugh: childPugh,

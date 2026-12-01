@@ -153,6 +153,14 @@ section.calc .calc-box:last-child { margin-bottom: 0; }   /* рамката на
 .calc-src { margin: 6px 0 0; font-size: 12px; color: var(--muted); min-height: 0; }
 .calc-src:empty { display: none; }
 .calc-result { margin: 8px 0 0; padding: 8px 10px; border-radius: 6px; background: var(--info-bg); color: var(--accent); font-weight: 700; font-size: 17px; }
+/* eGFR при няколко креатинина в текста: ред за всеки – дата и резултат (цифрите са подравнени вдясно) */
+.egfr-series[hidden] { display: none; }
+.egfr-series { font-size: 16px; }
+.egfr-series table { border-collapse: collapse; }
+.egfr-series td { padding: 1px 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.egfr-series td + td { padding-left: 12px; }
+.egfr-series .es-val { text-align: right; }
+.egfr-series .es-stage { padding-left: 8px; }
 
 /* бутони за избор вместо падащи менюта: скритото <select class="seg"> пази стойността */
 select.seg { display: none; }
