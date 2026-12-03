@@ -291,9 +291,6 @@ class SettingsStampTest(unittest.TestCase):
         self.assertEqual(build.settings_stamp(self.CFG, "3.3", "СЕГА", self.write("нещо друго")), "СЕГА")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class DeployTest(unittest.TestCase):
     def test_upload_sends_every_file_in_binary_mode(self):
@@ -309,3 +306,30 @@ class DeployTest(unittest.TestCase):
         ftp.cwd.assert_not_called()
         deploy_ftp.upload(ftp, "/www", [d / "index.html"])
         ftp.cwd.assert_called_with("/www")
+
+
+class PdfLinksTest(unittest.TestCase):
+    def test_every_pathway_has_an_official_pdf_under_the_host_limit(self):
+        import re
+        data = (ROOT / "src" / "data.js").read_text(encoding="utf-8")
+        ids = re.findall(r'^   "id": "КП ([\d.]+)', data, flags=re.M)
+        self.assertGreater(len(ids), 15)
+        for num in ids:
+            f = ROOT / "docs" / "pdf" / f"kp-{num}.pdf"
+            self.assertTrue(f.exists(), f"липсва {f.name}")
+            self.assertLess(f.stat().st_size, 2 * 1024 * 1024, f"{f.name} е над 2 MB")
+            self.assertEqual(f.read_bytes()[:5], b"%PDF-")
+
+    def test_upload_pdfs_goes_to_pdf_subfolder(self):
+        from unittest import mock
+        d = Path(tempfile.mkdtemp())
+        (d / "kp-29.pdf").write_bytes(b"%PDF-1")
+        ftp = mock.MagicMock()
+        deploy_ftp.upload_pdfs(ftp, "/", [d / "kp-29.pdf"])
+        ftp.mkd.assert_called_with("pdf")
+        ftp.cwd.assert_called_with("pdf")
+        self.assertEqual([c.args[0] for c in ftp.storbinary.call_args_list], ["STOR kp-29.pdf"])
+
+
+if __name__ == "__main__":
+    unittest.main()

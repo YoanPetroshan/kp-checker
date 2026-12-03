@@ -93,6 +93,13 @@
   }
   function typeText(t) { return t === 'контролно' ? 'задължително (контрола)' : t; }
 
+  // Официалният текст на пътеката (Приложение № 17 към НРД 2026–2028, само страниците на пътеката)
+  // е на сайта: pdf/kp-<номер>.pdf. Адресът е пълен, защото приложението се ползва и като изтеглен файл.
+  function pdfUrl(p) {
+    var m = /КП\s*([\d.]+)/.exec(p.id);
+    return 'https://kp.free.bg/pdf/kp-' + (m ? m[1] : '') + '.pdf';
+  }
+
   function renderRequirements(idx) {
     var p = data.pathways[idx];
     var box = el('div');
@@ -128,8 +135,14 @@
     sel.value = String(kpIndex === null ? 0 : kpIndex);
     var holder = el('div');
     function show() { holder.innerHTML = ''; holder.appendChild(renderRequirements(Number(sel.value))); }
-    sel.addEventListener('change', show);
+    var pdfLink = el('a', 'rq-pdf', 'Официален текст на пътеката (PDF)');
+    pdfLink.target = '_blank';
+    pdfLink.rel = 'noopener noreferrer';
+    function showPdf() { pdfLink.href = pdfUrl(data.pathways[Number(sel.value)]); }
+    sel.addEventListener('change', function () { showPdf(); show(); });
     modalBody.appendChild(sel);
+    modalBody.appendChild(pdfLink);
     modalBody.appendChild(holder);
+    showPdf();
     show();
   });

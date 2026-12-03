@@ -296,6 +296,7 @@ def build_html(data_js, lite=False):
 
 VERSION_FILE = ROOT / "VERSION"
 SITE_DIR = DIST / "site"
+PDF_SRC = ROOT / "docs" / "pdf"
 MAX_HOST_FILE = 2 * 1024 * 1024  # безплатният хостинг нулира файлове над 2 MB
 
 
@@ -314,6 +315,11 @@ def build_site(version, stamp):
     page = page.replace('href="Proverka_KP.html"', f'href="Proverka_KP.html?v={version}"')
     (SITE_DIR / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(OUT_HTML, SITE_DIR / OUT_HTML.name)
+    # Официалните текстове на пътеките (docs/pdf/kp-<номер>.pdf) – линк от „Провери изисквания“.
+    pdf_dir = SITE_DIR / "pdf"
+    shutil.rmtree(pdf_dir, ignore_errors=True)
+    if PDF_SRC.exists():
+        shutil.copytree(PDF_SRC, pdf_dir)
 
 
 def main():

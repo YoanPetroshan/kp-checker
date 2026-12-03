@@ -56,6 +56,22 @@ def upload(ftp, remote_dir, files):
         print(f"  качен: {path.name} ({path.stat().st_size / 1024:.0f} KB)")
 
 
+def upload_pdfs(ftp, remote_dir, files):
+    """Официалните PDF-и на пътеките отиват в подпапка pdf/ (създава се, ако я няма)."""
+    if not files:
+        return
+    ftp.cwd(remote_dir if remote_dir not in ("", "/") else "/")
+    try:
+        ftp.mkd("pdf")
+    except error_perm:
+        pass  # вече съществува
+    ftp.cwd("pdf")
+    for path in files:
+        with open(path, "rb") as fh:
+            ftp.storbinary(f"STOR {path.name}", fh)
+        print(f"  качен: pdf/{path.name} ({path.stat().st_size / 1024:.0f} KB)")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--host", default="kp.free.bg")
@@ -67,7 +83,8 @@ def main(argv=None):
     files = sorted(p for p in SITE.glob("*") if p.is_file()) if SITE.exists() else []
     if not files and not args.check:
         sys.exit("Няма dist/site/ – първо пуснете: .venv/bin/python tools/build.py")
-    for p in ([] if args.check else files):
+    pdfs = sorted((SITE / "pdf").glob("*.pdf")) if (SITE / "pdf").exists() else []
+    for p in ([] if args.check else files + pdfs):
         if p.stat().st_size > MAX_BYTES:
             sys.exit(f"{p.name} е над 2 MB – хостингът ще го нулира. Не качвам.")
 
@@ -86,6 +103,7 @@ def main(argv=None):
                 print("  ", name)
             return
         upload(ftp, args.dir, files)
+        upload_pdfs(ftp, args.dir, pdfs)
     except error_perm as e:
         sys.exit(f"Грешка при качване: {e}")
     finally:
