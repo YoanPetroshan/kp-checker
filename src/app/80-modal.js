@@ -146,3 +146,24 @@
     showPdf();
     show();
   });
+
+  // ---- Бутон „Изтегли“ (само на сайта): избор между пълното приложение и варианта без Gen Z mode ----
+  var downloadLink = document.getElementById('download-link');
+  if (downloadLink) {
+    downloadLink.addEventListener('click', function (e) {
+      e.preventDefault();
+      openModal('Изтегляне');
+      [
+        ['Proverka_KP.html', 'Пълно приложение', 'с Gen Z mode и картинки · около 1 MB'],
+        ['Proverka_KP_bez_GenZ.html', 'Без Gen Z mode', 'без картинки и фонови шарки · около 0,3 MB']
+      ].forEach(function (o) {
+        var a = el('a', 'dl-opt');
+        a.href = o[0] + '?v=' + data.version;
+        a.download = o[0];
+        a.appendChild(el('strong', '', o[1]));
+        a.appendChild(el('span', '', o[2]));
+        a.addEventListener('click', closeModal);
+        modalBody.appendChild(a);
+      });
+    });
+  }

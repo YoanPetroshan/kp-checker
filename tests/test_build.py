@@ -188,6 +188,8 @@ class LiteBuildTest(unittest.TestCase):
         self.assertNotIn("data:image/jpeg", lite)
         self.assertNotIn("data:image/png", lite)
         self.assertNotIn("data:image/webp", lite)
+        self.assertNotIn("data:image/svg", lite)
+        self.assertIn('<div class="bg-menu" hidden>', lite)
         self.assertIn("window.KP_MEMES = {ok: [], missing: []}", lite)
 
 
@@ -329,6 +331,15 @@ class PdfLinksTest(unittest.TestCase):
         ftp.mkd.assert_called_with("pdf")
         ftp.cwd.assert_called_with("pdf")
         self.assertEqual([c.args[0] for c in ftp.storbinary.call_args_list], ["STOR kp-29.pdf"])
+
+
+class SiteDownloadTest(unittest.TestCase):
+    def test_site_has_both_variants_and_download_dialog(self):
+        site = ROOT / "dist" / "site"
+        for name in ("index.html", "Proverka_KP.html", "Proverka_KP_bez_GenZ.html"):
+            self.assertTrue((site / name).exists(), name)
+        self.assertIn("Proverka_KP_bez_GenZ.html", (site / "index.html").read_text(encoding="utf-8"))
+        self.assertLess((site / "Proverka_KP_bez_GenZ.html").stat().st_size, 2 * 1024 * 1024)
 
 
 if __name__ == "__main__":

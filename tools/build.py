@@ -280,8 +280,13 @@ def build_html(data_js, lite=False):
         memes_js = "window.KP_MEMES = {ok: [], missing: []};\n"
         html = re.sub(r'<button id="genz-toggle".*?</button>\s*', "", html, flags=re.S)
         html = re.sub(r'<div id="genz-overlay".*?</div>\s*', "", html, flags=re.S)
+        # Без фонови шарки (те са SVG картинки): менюто „Фон“ е скрито, а шарките не се вграждат.
+        html = html.replace('<div class="bg-menu">', '<div class="bg-menu" hidden>', 1)
+    styles = (SRC / "styles.css").read_text(encoding="utf-8")
+    if not lite:
+        styles += "\n" + (SRC / "backgrounds.css").read_text(encoding="utf-8")
     parts = {
-        "/*__STYLES__*/": (SRC / "styles.css").read_text(encoding="utf-8") + "\n" + (SRC / "backgrounds.css").read_text(encoding="utf-8"),
+        "/*__STYLES__*/": styles,
         "/*__DATA__*/": data_js,
         "/*__MEMES__*/": memes_js,
         "/*__ENGINE__*/": (SRC / "engine.js").read_text(encoding="utf-8"),
@@ -315,6 +320,7 @@ def build_site(version, stamp):
     page = page.replace('href="Proverka_KP.html"', f'href="Proverka_KP.html?v={version}"')
     (SITE_DIR / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(OUT_HTML, SITE_DIR / OUT_HTML.name)
+    shutil.copy(OUT_HTML_LITE, SITE_DIR / OUT_HTML_LITE.name)   # вариант без Gen Z mode – втори избор при „Изтегли“
     # Официалните текстове на пътеките (docs/pdf/kp-<номер>.pdf) – линк от „Провери изисквания“.
     pdf_dir = SITE_DIR / "pdf"
     shutil.rmtree(pdf_dir, ignore_errors=True)
