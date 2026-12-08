@@ -37,8 +37,7 @@
     { id: 'leaves', name: 'Есенни листа', note: 'есен' },
     { id: 'snow', name: 'Сняг', note: 'зима' },
     { id: 'xmas', name: 'Коледа', note: 'декември' },
-    { id: 'stars', name: 'Звездно небе' },
-    { id: 'ecg', name: 'ЕКГ хартия' }
+    { id: 'stars', name: 'Звездно небе' }
   ];
   var bgBtn = document.getElementById('bg-btn');
   var bgList = document.getElementById('bg-list');
@@ -50,6 +49,7 @@
     if (v && v !== 'none') document.documentElement.setAttribute('data-bg', v);
     else document.documentElement.removeAttribute('data-bg');
     Array.prototype.forEach.call(bgList.children, function (item) {
+      if (!item.hasAttribute('data-bg')) return;          // напр. превключвателят „Движение“
       item.setAttribute('aria-checked', String(item.getAttribute('data-bg') === bgChoice));
     });
   }

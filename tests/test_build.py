@@ -189,6 +189,9 @@ class LiteBuildTest(unittest.TestCase):
         self.assertNotIn("data:image/png", lite)
         self.assertNotIn("data:image/webp", lite)
         self.assertNotIn("data:image/svg", lite)
+        self.assertNotIn('id="bg-motion"', lite)
+        self.assertNotIn('MOTION_KEY', lite)
+        self.assertIn('MOTION_KEY', full)
         self.assertIn('<div class="bg-menu" hidden>', lite)
         self.assertIn("window.KP_MEMES = {ok: [], missing: []}", lite)
 

@@ -263,9 +263,11 @@ APP_HEAD = "(function () {\n  'use strict';\n"
 APP_TAIL = "})();\n"
 
 
-def app_js():
+def app_js(lite=False):
     """Екранът: src/app/*.js по реда на имената, в една обща функция (общи променливи, 'use strict')."""
     parts = sorted(APP_DIR.glob("*.js"))
+    if lite:                                       # без подвижния фон (25-motion.js)
+        parts = [p for p in parts if not p.name.startswith("25-")]
     if not parts:
         raise ConfigError("няма файлове в src/app/")
     return APP_HEAD + "".join(p.read_text(encoding="utf-8") for p in parts) + APP_TAIL
@@ -281,6 +283,7 @@ def build_html(data_js, lite=False):
         html = re.sub(r'<button id="genz-toggle".*?</button>\s*', "", html, flags=re.S)
         html = re.sub(r'<div id="genz-overlay".*?</div>\s*', "", html, flags=re.S)
         # Без фонови шарки (те са SVG картинки): менюто „Фон“ е скрито, а шарките не се вграждат.
+        html = html.replace('<canvas id="bg-motion" aria-hidden="true"></canvas>\n', "", 1)
         html = html.replace('<div class="bg-menu">', '<div class="bg-menu" hidden>', 1)
     styles = (SRC / "styles.css").read_text(encoding="utf-8")
     if not lite:
@@ -290,7 +293,7 @@ def build_html(data_js, lite=False):
         "/*__DATA__*/": data_js,
         "/*__MEMES__*/": memes_js,
         "/*__ENGINE__*/": (SRC / "engine.js").read_text(encoding="utf-8"),
-        "/*__APP__*/": app_js(),
+        "/*__APP__*/": app_js(lite),
     }
     for placeholder, content in parts.items():
         if placeholder not in html:

@@ -5,10 +5,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Проверка на КП</title>
-<script>function kpSeasonalBg(d){var m=d.getMonth()+1;return m===12?"xmas":m<=2?"snow":m<=5?"sakura":m<=8?"waves":"leaves"}try{var t=localStorage.getItem("kp-theme");if(t)document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("kp-contrast")==="high")document.documentElement.setAttribute("data-contrast","high");}catch(e){}var b=null;try{b=localStorage.getItem("kp-bg")}catch(e){}b=b||"auto";if(b==="auto")b=kpSeasonalBg(new Date());if(b!=="none")document.documentElement.setAttribute("data-bg",b)</script>
+<script>function kpSeasonalBg(d){var m=d.getMonth()+1;return m===12?"xmas":m<=2?"snow":m<=5?"sakura":m<=8?"waves":"leaves"}try{var t=localStorage.getItem("kp-theme");if(t)document.documentElement.setAttribute("data-theme",t);if(localStorage.getItem("kp-contrast")==="high")document.documentElement.setAttribute("data-contrast","high");}catch(e){}var b=null;try{b=localStorage.getItem("kp-bg")}catch(e){}b=b||"auto";if(b==="ecg")b="auto";if(b==="auto")b=kpSeasonalBg(new Date());if(b!=="none")document.documentElement.setAttribute("data-bg",b)</script>
 <style>/*__STYLES__*/</style>
 </head>
 <body>
+<canvas id="bg-motion" aria-hidden="true"></canvas>
 <header>
   <h1>Проверка на клинична пътека</h1>
   <div class="hdr-right">

@@ -91,21 +91,6 @@ def waves(c):
         body += f"<path d='M{-60 + dx} {y} q15 -9 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0'/>"
     return svg(120, 120, body + "</g>")
 
-# ---------- ЕКГ хартия ----------
-def ecg(c):
-    body = ""
-    for i in range(0, 200, 10):
-        major = i % 50 == 0
-        col, sw = (c['major'], 1) if major else (c['minor'], .6)
-        body += f"<path d='M{i} 0 V100' stroke='{col}' stroke-width='{sw}'/>" 
-    for j in range(0, 100, 10):
-        major = j % 50 == 0
-        col, sw = (c['major'], 1) if major else (c['minor'], .6)
-        body += f"<path d='M0 {j} H200' stroke='{col}' stroke-width='{sw}'/>"
-    trace = "M0 70 H40 q6 -8 12 0 H70 l3 5 l5 -42 l5 52 l3 -15 H105 q12 -14 24 0 H200"
-    body += f"<path d='{trace}' fill='none' stroke='{c['trace']}' stroke-width='1.6' stroke-linejoin='round' opacity='{c['op']}'/>"
-    return svg(200, 100, body)
-
 PATTERNS = {
   # име: (функция, светъл (фон, цветове), тъмен (фон, цветове))
   "sakura": (sakura, ("#fbedf2", dict(op=.55, branch="#8b5e5e", petal="#f2a3bd", core="#d9577a", loose="#f5b7ca")),
@@ -117,8 +102,6 @@ PATTERNS = {
   "xmas":   (xmas,   ("#eef5ee", dict(op=.55, leaf="#2f7d4a", leaf2="#3f9a5c", berry="#c8323c", star="#d9a521")),
                      ("#0d1f16", dict(op=.5, leaf="#2f7d4a", leaf2="#3f9a5c", berry="#e0454f", star="#e8b93a"))),
   "stars":  (stars,  ("#18234a", dict(dot="#ffffff", spark="#ffe7a3")), ("#070b1c", dict(dot="#ffffff", spark="#ffe7a3"))),
-  "ecg":    (ecg,    ("#fff7f6", dict(minor="#f6d3d1", major="#ecaaa6", trace="#c0392b", op=.45)),
-                     ("#1d1214", dict(minor="#3a2326", major="#55302f", trace="#e0675b", op=.5))),
 }
 
 css = ["/* ==== фонови шарки (генерирани от tools/bg_patterns.py) ==== */", ":root {"]
