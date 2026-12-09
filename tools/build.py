@@ -292,7 +292,7 @@ def build_html(data_js, lite=False):
         html = re.sub(r'<div id="genz-overlay".*?</div>\s*', "", html, flags=re.S)
         # Без фонови шарки (те са SVG картинки): менюто „Фон“ е скрито, а шарките не се вграждат.
         html = html.replace('<canvas id="bg-motion" aria-hidden="true"></canvas>\n', "", 1)
-        html = re.sub(r'<link rel="icon"[^>]*>\s*', "", html)   # иконката също е картинка
+        html = re.sub(r'<link rel="(?:icon|apple-touch-icon)"[^>]*>\s*', "", html)   # иконката също е картинка
         html = html.replace('<div class="bg-menu">', '<div class="bg-menu" hidden>', 1)
     styles = (SRC / "styles.css").read_text(encoding="utf-8")
     if not lite:
@@ -333,6 +333,8 @@ def build_site(version, stamp):
     (SITE_DIR / "index.html").write_text(page, encoding="utf-8")
     shutil.copy(OUT_HTML, SITE_DIR / OUT_HTML.name)
     shutil.copy(OUT_HTML_LITE, SITE_DIR / OUT_HTML_LITE.name)   # вариант без Gen Z mode – втори избор при „Изтегли“
+    if (SRC / "favicon.ico").exists():   # Safari и някои хостинги търсят /favicon.ico
+        shutil.copy(SRC / "favicon.ico", SITE_DIR / "favicon.ico")
     # Официалните текстове на пътеките (docs/pdf/kp-<номер>.pdf) – линк от „Провери изисквания“.
     pdf_dir = SITE_DIR / "pdf"
     shutil.rmtree(pdf_dir, ignore_errors=True)
