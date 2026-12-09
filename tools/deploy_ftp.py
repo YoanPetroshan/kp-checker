@@ -9,6 +9,7 @@
 на macOS (запис „kp-free-bg“ за потребител „kp.free.bg“), иначе се пита в терминала.
 Записване в Keychain (паролата се пише в терминала, не в командата):
   security add-generic-password -s kp-free-bg -a kp.free.bg -w
+За друг сайт: --host, --user, --service (напр. endokp-free-bg) и по желание --no-pdf.
 Опитва се защитена връзка (FTPS); ако хостингът не я поддържа, продължава с обикновен FTP
 и предупреждава. С --check само се свързва и показва папката, без да качва нищо.
 """
@@ -77,18 +78,22 @@ def main(argv=None):
     ap.add_argument("--host", default="kp.free.bg")
     ap.add_argument("--user", default="kp.free.bg")
     ap.add_argument("--dir", default="/", help="папка на сървъра (по подразбиране коренът)")
+    ap.add_argument("--service", default="kp-free-bg", help="име на записа в Keychain за паролата (по подразбиране kp-free-bg)")
+    ap.add_argument("--no-pdf", action="store_true", help="без папката pdf/ (напр. за втори сайт, който сочи към kp.free.bg)")
+    ap.add_argument("--site-dir", default="site", help="папка в dist/ за качване (site или site-endo)")
     ap.add_argument("--check", action="store_true", help="само проба на връзката, без качване")
     args = ap.parse_args(argv)
+    SITE = ROOT / "dist" / args.site_dir
 
     files = sorted(p for p in SITE.glob("*") if p.is_file()) if SITE.exists() else []
     if not files and not args.check:
         sys.exit("Няма dist/site/ – първо пуснете: .venv/bin/python tools/build.py")
-    pdfs = sorted((SITE / "pdf").glob("*.pdf")) if (SITE / "pdf").exists() else []
+    pdfs = sorted((SITE / "pdf").glob("*.pdf")) if (SITE / "pdf").exists() and not args.no_pdf else []
     for p in ([] if args.check else files + pdfs):
         if p.stat().st_size > MAX_BYTES:
             sys.exit(f"{p.name} е над 2 MB – хостингът ще го нулира. Не качвам.")
 
-    password = os.environ.get("FTP_PASSWORD") or keychain_password(args.user) \
+    password = os.environ.get("FTP_PASSWORD") or keychain_password(args.user, args.service) \
         or getpass.getpass(f"Парола за {args.user}@{args.host}: ")
     try:
         ftp, secure = connect(args.host, args.user, password)

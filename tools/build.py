@@ -21,6 +21,7 @@ OUT_HTML_LITE = DIST / "Proverka_KP_bez_GenZ.html"
 INSTRUCTIONS = ROOT / "docs" / "ИНСТРУКЦИЯ.txt"
 TYPES = ("задължително", "условно", "контролно")
 MODES = {"": "any", "някой": "any", "всички": "all"}
+SITE_COLUMN = {"": ("kp",), "kp": ("kp",), "endo": ("endo",), "и двата": ("kp", "endo")}
 IMAGING_KEY = "@образно"          # в „Ключове“: реда е „още N процедури“ от образните (+ другите ключове в реда)
 GROUP_KEY = "@група"              # в „Ключове“: „поне N от групата“ – всеки намерен ключ от реда е 1 процедура
 CHEST_KEY = "@гръден-кош"       # в „Ключове“: първо рентген, после рентген или КТ на гръден кош – по записи „Лаб.№“
@@ -35,7 +36,9 @@ def _s(v):
     return "" if v is None else str(v).strip()
 
 
-def load_config(path):
+def load_config(path, site="kp"):
+    """site: „kp“ (основният сайт) или „endo“. Колона „Сайт“ в листа „Пътеки“: празно = само основният,
+    „endo“ = само ендо сайтът, „и двата“ = и двата. Речникът е общ."""
     wb = openpyxl.load_workbook(path, data_only=True)
     for name in ("Речник", "Пътеки"):
         if name not in wb.sheetnames:
@@ -62,8 +65,13 @@ def load_config(path):
 
     pathways, index = [], {}
     for i, row in enumerate(wb["Пътеки"].iter_rows(min_row=2, values_only=True), start=2):
-        row = list(row) + [None] * 10
+        row = list(row) + [None] * 11
         kp, days, label, keys_raw, count_raw, typ, note, manual_raw, depends_raw, value_raw = (_s(v) for v in row[:10])
+        site_raw = _s(row[10]).lower()
+        if site_raw not in SITE_COLUMN:
+            errors.append(f"Пътеки, ред {i}: Сайт „{site_raw}“ трябва да е празно, „endo“ или „и двата“")
+        elif site not in SITE_COLUMN[site_raw]:
+            continue
         if not kp:
             if label or keys_raw:
                 errors.append(f"Пътеки, ред {i}: попълнете КП")
@@ -284,6 +292,7 @@ def build_html(data_js, lite=False):
         html = re.sub(r'<div id="genz-overlay".*?</div>\s*', "", html, flags=re.S)
         # Без фонови шарки (те са SVG картинки): менюто „Фон“ е скрито, а шарките не се вграждат.
         html = html.replace('<canvas id="bg-motion" aria-hidden="true"></canvas>\n', "", 1)
+        html = re.sub(r'<link rel="icon"[^>]*>\s*', "", html)   # иконката също е картинка
         html = html.replace('<div class="bg-menu">', '<div class="bg-menu" hidden>', 1)
     styles = (SRC / "styles.css").read_text(encoding="utf-8")
     if not lite:
@@ -311,7 +320,7 @@ MAX_HOST_FILE = 2 * 1024 * 1024  # безплатният хостинг нул�
 def build_site(version, stamp):
     """Папка за качване на сайта: index.html е самото приложение (с бутон „Изтегли“ горе),
     а Proverka_KP.html е същото приложение без бутона – за изтегляне."""
-    SITE_DIR.mkdir(exist_ok=True)
+    SITE_DIR.mkdir(parents=True, exist_ok=True)
     size = OUT_HTML.stat().st_size
     if size > MAX_HOST_FILE:
         print(f"ВНИМАНИЕ: {OUT_HTML.name} е {size / 1048576:.2f} MB – над лимита от 2 MB на хостинга.", file=sys.stderr)
@@ -331,25 +340,37 @@ def build_site(version, stamp):
         shutil.copytree(PDF_SRC, pdf_dir)
 
 
-def main():
+def main(argv=None):
+    global OUT_HTML, OUT_HTML_LITE, SITE_DIR, DATA_JS, DIST
+    site = "kp"
+    argv = sys.argv[1:] if argv is None else argv
+    if "--site" in argv:
+        site = argv[argv.index("--site") + 1]
+        if site not in ("kp", "endo"):
+            sys.exit("--site: kp или endo")
+    if site == "endo":                      # втори сайт: отделни данни и папки, общ код
+        DATA_JS = SRC / "data_endo.js"
+        DIST = ROOT / "dist" / "endo"
+        OUT_HTML, OUT_HTML_LITE = DIST / "Proverka_KP.html", DIST / "Proverka_KP_bez_GenZ.html"
+        SITE_DIR = ROOT / "dist" / "site-endo"
     try:
-        config = load_config(CONFIG)
+        config = load_config(CONFIG, site)
     except ConfigError as e:
         print("ГРЕШКИ в Настройки.xlsx:\n" + str(e), file=sys.stderr)
         sys.exit(1)
     version = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "0.0"
-    stamp = settings_stamp(config, version, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"))
+    stamp = settings_stamp(config, version, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), DATA_JS)
     data_js = render_data_js(config, stamp, version)
     if not DATA_JS.exists() or DATA_JS.read_text(encoding="utf-8") != data_js:
         DATA_JS.write_text(data_js, encoding="utf-8")
-    DIST.mkdir(exist_ok=True)
+    DIST.mkdir(parents=True, exist_ok=True)
     OUT_HTML.write_text(build_html(data_js), encoding="utf-8")
     OUT_HTML_LITE.write_text(build_html(data_js, lite=True), encoding="utf-8")
     build_site(version, stamp)
     if INSTRUCTIONS.exists():
         shutil.copy(INSTRUCTIONS, DIST / INSTRUCTIONS.name)
     n_req = sum(len(p["requirements"]) for p in config["pathways"])
-    print(f"OK: v{version}, {len(config['dictionary'])} ключа, {len(config['pathways'])} пътеки, {n_req} изисквания → {OUT_HTML.relative_to(ROOT)}, {OUT_HTML_LITE.relative_to(ROOT)}")
+    print(f"OK ({site}): v{version}, {len(config['dictionary'])} ключа, {len(config['pathways'])} пътеки, {n_req} изисквания → {OUT_HTML.relative_to(ROOT)}, {OUT_HTML_LITE.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
