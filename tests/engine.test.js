@@ -301,3 +301,16 @@ test('избор от няколко: когато е изпълнено или 
   assert.deepEqual(plain.summary.missingPick, ['']);
   assert.deepEqual(plain.summary.missing, ['ЕКГ']);
 });
+
+// ---- Липсва само контролата → казва се само „Контролна …“ ----
+test('липсваща контрола: етикетът става „Контролна рентгенография“, само когато първото изследване го има', () => {
+  const r = Object.assign(req('Рентгенография на бял дроб (1 валидно; 2 = зелено)', ['Рентгенография на бял дроб'], 2, 'контролно'), { controlLabel: 'Контролна рентгенография' });
+  const one = run('Рентгенография на гръдна клетка', [r]);
+  assert.equal(one.results[0].status, 'partial');
+  assert.equal(one.results[0].label, 'Контролна рентгенография');
+  assert.deepEqual(one.summary.missing, ['Контролна рентгенография']);
+  const none = run('нищо', [r]);
+  assert.equal(none.results[0].label, 'Рентгенография на бял дроб (1 валидно; 2 = зелено)');
+  const both = run('Лаб.№ 1 Дата 01.01.2026 Рентгенография на гръдна клетка Лаб.№ 2 Дата 02.01.2026 Рентгенография на гръдна клетка', [r]);
+  assert.notEqual(both.results[0].label, 'Контролна рентгенография');
+});

@@ -16,7 +16,8 @@ const kp39 = data.pathways.find(p => p.id.startsWith('КП 39'));
 
 function row(text) {
   const rep = E.checkPathway(text, kp39, data.dictionary, compiled, imaging);
-  return rep.results.find(r => r.label.startsWith('Рентгенография на бял дроб'));
+  // когато липсва само контролата, редът се казва „Контролна рентгенография“
+  return rep.results.find(r => r.label.startsWith('Рентгенография на бял дроб') || r.label === 'Контролна рентгенография');
 }
 
 const XR1 = 'Лаб.№ 27254 Дата 12.11.2026 Рентгенография на гръдна клетка\nПетнисто засенчване.\n';

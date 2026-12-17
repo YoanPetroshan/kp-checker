@@ -65,10 +65,11 @@ def load_config(path, site="kp"):
 
     pathways, index = [], {}
     for i, row in enumerate(wb["Пътеки"].iter_rows(min_row=2, values_only=True), start=2):
-        row = list(row) + [None] * 12
+        row = list(row) + [None] * 13
         kp, days, label, keys_raw, count_raw, typ, note, manual_raw, depends_raw, value_raw = (_s(v) for v in row[:10])
         site_raw = _s(row[10]).lower()
         options_raw = _s(row[11])
+        control_label = _s(row[12])
         if site_raw not in SITE_COLUMN:
             errors.append(f"Пътеки, ред {i}: Сайт „{site_raw}“ трябва да е празно, „endo“ или „и двата“")
         elif site not in SITE_COLUMN[site_raw]:
@@ -127,6 +128,8 @@ def load_config(path, site="kp"):
             req["group"] = True
         if chest_row:
             req["chest"] = True
+        if control_label:
+            req["controlLabel"] = control_label
         explicit = [o.strip() for o in options_raw.split("|") if o.strip()]
         if explicit:
             req["options"] = explicit

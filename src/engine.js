@@ -427,6 +427,9 @@
       note: req.note || '', manualCheck: !!req.manualCheck, matchedTerms: [], missingTerms: [], status: 'missing'
     };
     Object.keys(fields).forEach(function (k) { r[k] = fields[k]; });
+    // Контролно изследване, при което първото го има, а липсва само контролата: казва се само нея
+    // (напр. „Контролна рентгенография“), а не целия етикет.
+    if (req.controlLabel && r.status === 'partial' && r.controlMissing !== false) r.label = req.controlLabel;
     r.pickText = pickText(req, r);
     return r;
   }
@@ -489,6 +492,7 @@
       found: recs.length,
       note: note,
       manualCheck: false,
+      controlMissing: xrays >= 1,                 // с КТ без рентген липсва първата рентгенография, не контролата
       matchedTerms: recs.map(function (r) { return r.title; }),
       status: xrays >= 1 && recs.length >= req.count ? 'ok' : recs.length > 0 ? 'partial' : 'missing',
       imaging: recs.map(function (r) { return { title: r.title, verdict: r.status, reason: '', zones: r.zones || [] }; })
