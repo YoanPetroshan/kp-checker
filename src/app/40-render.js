@@ -79,7 +79,12 @@
         : 'Липсват ' + summary.missing.length + ' задължителни:';
       summaryEl.appendChild(el('strong', '', missingLabel));
       var ul = el('ul');
-      summary.missing.forEach(function (label) { ul.appendChild(el('li', '', label)); });
+      summary.missing.forEach(function (label, i) {
+        var li = el('li', '', label);
+        var pick = (summary.missingPick || [])[i];
+        if (pick) li.appendChild(el('div', 'pick', pick));
+        ul.appendChild(li);
+      });
       summaryEl.appendChild(ul);
     }
     var extra = [];
@@ -123,6 +128,7 @@
       // На работния екран – само изискването и състоянието му (+ измерената стойност при числова проверка).
       // Бележките и намерените термини се виждат в „Провери изисквания“.
       if (r.valueNote) li.appendChild(el('span', 'details', r.valueNote));
+      if (r.pickText) li.appendChild(el('span', 'details', r.pickText));
       if (r.imaging && r.imaging.length) {
         var ul = el('ul', 'imaging-list');
         r.imaging.forEach(function (rec) {

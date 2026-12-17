@@ -106,6 +106,7 @@ section.output > * { flex: none; }
 .result .icon { font-weight: 700; text-align: center; }
 .result .label { font-weight: 600; }
 .result .state { grid-column: 2; font-size: 13px; white-space: nowrap; }
+.summary .pick { font-size: 13px; font-weight: 400; opacity: .85; }
 .result .details { grid-column: 1 / -1; font-size: 13px; color: var(--muted); }
 .result:has(.imaging-list) { grid-column: 1 / -1; }
 .result.ok { background: var(--ok-bg); } .result.ok .icon, .result.ok .state { color: var(--ok); }

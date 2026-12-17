@@ -278,3 +278,26 @@ test('Child-Pugh: категория по стойност и сбор от из
   assert.deepEqual(E.childPughFromPoints(3, 3, 3, 3, 3), { score: 15, cls: 'C' });
   assert.deepEqual(E.childPughFromPoints(1, 1, 1, null, 2).missing, ['асцит']);
 });
+
+// ---- „Едно от: …“ / „Две от: …“ – само за изисквания с избор от няколко ----
+test('избор от няколко: липсва едно → „Едно от: …“; липсват две → „Две от: …“', () => {
+  const pick = (count) => Object.assign(req('Диагностична – една от', ['ЕКГ', 'ЕхоКГ', 'Албумин'], count), { options: ['ЕКГ', 'ЕхоКГ', 'Албумин'] });
+  const one = run('нищо подходящо', [pick(1)]);
+  assert.equal(one.results[0].pickText, 'Едно от: ЕКГ; ЕхоКГ; Албумин');
+  assert.deepEqual(one.summary.missingPick, ['Едно от: ЕКГ; ЕхоКГ; Албумин']);
+  const two = run('нищо подходящо', [pick(2)]);
+  assert.equal(two.results[0].pickText, 'Две от: ЕКГ; ЕхоКГ; Албумин');
+  const partial = run('ЕКГ', [Object.assign(pick(2), { keys: ['ЕКГ', 'ЕхоКГ'] })]);
+  assert.equal(partial.results[0].status, 'partial');
+  assert.equal(partial.results[0].pickText.slice(0, 8), 'Едно от:');
+});
+
+test('избор от няколко: когато е изпълнено или е обикновено изискване – без списък', () => {
+  const ok = run('ЕКГ', [Object.assign(req('Диагностична', ['ЕКГ', 'ЕхоКГ']), { options: ['ЕКГ', 'ЕхоКГ'] })]);
+  assert.equal(ok.results[0].pickText, '');
+  assert.deepEqual(ok.summary.missingPick, []);
+  const plain = run('нищо', [req('ЕКГ', ['ЕКГ'])]);
+  assert.equal(plain.results[0].pickText, '');
+  assert.deepEqual(plain.summary.missingPick, ['']);
+  assert.deepEqual(plain.summary.missing, ['ЕКГ']);
+});

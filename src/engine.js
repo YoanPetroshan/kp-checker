@@ -427,7 +427,18 @@
       note: req.note || '', manualCheck: !!req.manualCheck, matchedTerms: [], missingTerms: [], status: 'missing'
     };
     Object.keys(fields).forEach(function (k) { r[k] = fields[k]; });
+    r.pickText = pickText(req, r);
     return r;
+  }
+
+  // Изискване „избери от няколко“ (има списък с възможности): когато не е изпълнено, казва какво
+  // липсва – „Едно от: …“, „Две от: …“. Не важи за обикновените задължителни изследвания.
+  var PICK_WORDS = ['', 'Едно', 'Две', 'Три', 'Четири', 'Пет', 'Шест'];
+  function pickText(req, r) {
+    if (!req.options || !req.options.length) return '';
+    if (r.status === 'ok') return '';
+    var need = Math.max(1, (req.count || 1) - (r.found || 0));
+    return (PICK_WORDS[need] || String(need)) + ' от: ' + req.options.join('; ');
   }
 
   function entryOf(dictionary, key) {
@@ -595,11 +606,12 @@
       results.push(req.group ? evalGroup(req, c, t) : req.chest ? evalChest(req, c) : req.imaging ? evalImaging(req, c, t) : evalPlain(req, c, t));
     });
 
-    var summary = { complete: true, missing: [], ok: 0, conditional: 0, manual: 0 };
+    var summary = { complete: true, missing: [], missingPick: [], ok: 0, conditional: 0, manual: 0 };
     results.forEach(function (r) {
       if (r.status === 'missing' || r.status === 'partial') {
         summary.complete = false;
         summary.missing.push(r.label);
+        summary.missingPick.push(r.pickText || '');
       } else {
         summary[r.status] += 1;
       }

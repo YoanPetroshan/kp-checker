@@ -65,9 +65,10 @@ def load_config(path, site="kp"):
 
     pathways, index = [], {}
     for i, row in enumerate(wb["Пътеки"].iter_rows(min_row=2, values_only=True), start=2):
-        row = list(row) + [None] * 11
+        row = list(row) + [None] * 12
         kp, days, label, keys_raw, count_raw, typ, note, manual_raw, depends_raw, value_raw = (_s(v) for v in row[:10])
         site_raw = _s(row[10]).lower()
+        options_raw = _s(row[11])
         if site_raw not in SITE_COLUMN:
             errors.append(f"Пътеки, ред {i}: Сайт „{site_raw}“ трябва да е празно, „endo“ или „и двата“")
         elif site not in SITE_COLUMN[site_raw]:
@@ -126,9 +127,25 @@ def load_config(path, site="kp"):
             req["group"] = True
         if chest_row:
             req["chest"] = True
+        explicit = [o.strip() for o in options_raw.split("|") if o.strip()]
+        if explicit:
+            req["options"] = explicit
+        elif len(keys) >= 2 and " от:" not in label:      # избор от няколко ключа – възможностите са самите ключове
+            req["options"] = list(keys)
         index[kp]["requirements"].append(req)
 
     imaging = load_imaging(wb, errors)
+    if imaging:                                             # „Още N диагностични процедури“ – методите, които броят
+        for p in pathways:
+            num = re.match(r"КП\s*([\d.]+)", p["id"])
+            num = num.group(1) if num else ""
+            methods = []
+            for rule in imaging["rules"]:
+                if rule["verdicts"].get(num) == "ok" and rule["method"] not in methods:
+                    methods.append(rule["method"])
+            for r in p["requirements"]:
+                if r.get("imaging") and "options" not in r and methods:
+                    r["options"] = methods + [k for k in r["keys"] if k not in methods]
 
     if errors:
         raise ConfigError("\n".join(errors))
