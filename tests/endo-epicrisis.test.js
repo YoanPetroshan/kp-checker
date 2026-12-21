@@ -47,3 +47,10 @@ test('епикриза КП 78: кръвнозахарният профил „�
   assert.notEqual(row(78, t, 'Последна кръвна захар <12').status, 'ok');
   assert.equal(row(78, 'Глюкоза - 6.0 mmol/L;', 'КЗП').status, 'missing');
 });
+
+test('епикриза: креатинин и калций в урината не се броят за серумните', () => {
+  const t = 'Креатинин - урина - 6141.0 umol/L; Калций - урина - 0.25 mmol/L; Фосфор - урина - 18.8 mmol/L;';
+  assert.equal(row(81, t, 'Креатинин').status, 'missing');
+  assert.equal(row(81, t, 'Калций').status, 'missing');
+  assert.equal(row(81, t + ' Креатинин - серум - 70.0 umol/L; Калций - 2.3 mmol/L;', 'Калций').status, 'ok');
+});
