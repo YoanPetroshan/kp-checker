@@ -22,10 +22,10 @@ test('data.js: 21 пътеки и всеки ключ съществува в р
   }
 });
 
-test('data.js: ПКК, ДКК, КГА, Обща урина и Урина са в режим „всички“, останалите – „някой“', () => {
+test('data.js: ПКК, ПКК (епикриза), ДКК, КГА, Обща урина и Урина са в режим „всички“, останалите – „някой“', () => {
   const data = loadData();
   for (const [key, entry] of Object.entries(data.dictionary)) {
-    const expected = ['ПКК', 'ДКК', 'КГА', 'Обща урина', 'Обща урина (КП 84)', 'Урина'].includes(key) ? 'all' : 'any';
+    const expected = ['ПКК', 'ПКК (епикриза)', 'ДКК', 'КГА', 'Обща урина', 'Обща урина (КП 84)', 'Урина'].includes(key) ? 'all' : 'any';
     assert.equal(entry.mode, expected, key);
   }
   assert.equal(data.dictionary['ДКК'].terms.length, 10);

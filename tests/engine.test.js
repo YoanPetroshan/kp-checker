@@ -222,6 +222,16 @@ test('глюкоза: последна серумна стойност, урин
   assert.equal(E.lastGlucose('Глюкоза - урина - тест-лента - Neg'), null);
 });
 
+test('глюкоза в епикриза: „:“, няколко стойности подред и кръвнозахарен профил – взима се последната', () => {
+  assert.equal(E.lastGlucose('Глюкоза: 4.57 mmol/L (4.1 - 5.9); Креатинин - серум: 60.0 umol/L').mmol, 4.57);
+  assert.equal(E.lastGlucose('Глюкоза - 7.38; 5.57 mmol/L; Креатинин - серум - 170.0 umol/L').mmol, 5.57);
+  const t = 'Глюкоза - 6.15 mmol/L\n08.12.2026 Глюкоза 6ч - 17.3 mmol/L; 12ч - 13.9 mmol/L; 18ч - 5.73 mmol/L;';
+  assert.equal(E.lastGlucose(t).mmol, 5.73);
+  assert.equal(E.lastGlucose('07.12.2026 Глюкоза 21 ч. - 24.9 mmol/L; 24 ч. - 23.6 mmol/L;').mmol, 23.6);
+  assert.equal(E.lastGlucose('Глюкоза 6ч - 5 mmol/L; 09 ч. - 5.08 mmol/L;\nГлюкоза - 9.1 mmol/L').mmol, 9.1);
+  assert.equal(E.lastGlucose('Глюкоза - 5.27 ; 08.12.2026 ЕКГ').mmol, 5.27);
+});
+
 test('глюкоза <12: ок под 12, червено при 12 и повече, червено ако няма', () => {
   const kp = { id: 'КП 78', requirements: [{ label: 'Последна кръвна захар <12', keys: [], count: 1, type: 'задължително', note: '', valueCheck: { measure: 'glucose', op: '<', limit: 12 } }] };
   const run = (txt) => E.checkPathway(txt, kp, {}, E.compileDictionary({})).results[0];

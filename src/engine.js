@@ -409,14 +409,29 @@
 
   // Последната серумна глюкоза в текста (най-долу = най-нова): "Глюкоза - 6.0 mmol/L".
   // Урината ("Глюкоза - урина - тест-лента - Neg") не съвпада, защото след "Глюкоза - " няма число.
+  // В епикризата: "Глюкоза: 4.57", няколко стойности подред "Глюкоза - 7.38; 5.57 mmol/L"
+  // (последната е най-новата) и профил "Глюкоза 6ч - 17.3 mmol/L; 12ч - 13.9; 18ч - 5.73".
+  var GLUCOSE_NUM = '(\\d+(?:[.,]\\d+)?)';
+  var GLUCOSE_RE = new RegExp('Глюкоза\\s*[-:]\\s*' + GLUCOSE_NUM + '((?:\\s*;\\s*\\d+(?:[.,]\\d+)?(?![.,]?\\d|\\s*ч))*)\\s*(mmol\\/L|mg\\/dL)?', 'g');
+  var PROFILE_STEP = '\\d{1,2}\\s*ч\\.?\\s*-\\s*\\d+(?:[.,]\\d+)?(?:\\s*mmol\\/L)?';
+  var PROFILE_RE = new RegExp('Глюкоза\\s+' + PROFILE_STEP + '(?:\\s*;\\s*' + PROFILE_STEP + ')*', 'g');
+
   function lastGlucose(text) {
-    var re = /Глюкоза\s*-\s*(\d+(?:[.,]\d+)?)\s*(mmol\/L|mg\/dL)?/g;
-    var m, last = null;
-    while ((m = re.exec(text)) !== null) last = m;
-    if (!last) return null;
-    var v = parseFloat(last[1].replace(',', '.'));
-    var unit = last[2] || 'mmol/L';
-    return { mmol: unit === 'mg/dL' ? v / 18.016 : v, text: last[1] + ' ' + unit };
+    var best = null, m;
+    GLUCOSE_RE.lastIndex = 0;
+    while ((m = GLUCOSE_RE.exec(text)) !== null) {
+      var series = (m[1] + m[2]).split(/\s*;\s*/);
+      best = { at: m.index, num: series[series.length - 1], unit: m[3] || 'mmol/L' };
+    }
+    PROFILE_RE.lastIndex = 0;
+    while ((m = PROFILE_RE.exec(text)) !== null) {
+      if (best && best.at > m.index) continue;
+      var steps = m[0].match(/ч\.?\s*-\s*\d+(?:[.,]\d+)?/g);
+      best = { at: m.index, num: steps[steps.length - 1].replace(/^ч\.?\s*-\s*/, ''), unit: 'mmol/L' };
+    }
+    if (!best) return null;
+    var v = parseFloat(best.num.replace(',', '.'));
+    return { mmol: best.unit === 'mg/dL' ? v / 18.016 : v, text: best.num + ' ' + best.unit };
   }
 
   // ---- Проверка на пътека ----
