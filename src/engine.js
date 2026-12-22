@@ -412,9 +412,12 @@
   // В епикризата: "Глюкоза: 4.57", няколко стойности подред "Глюкоза - 7.38; 5.57 mmol/L"
   // (последната е най-новата) и профил "Глюкоза 6ч - 17.3 mmol/L; 12ч - 13.9; 18ч - 5.73".
   var GLUCOSE_NUM = '(\\d+(?:[.,]\\d+)?)';
-  var GLUCOSE_RE = new RegExp('Глюкоза\\s*[-:]\\s*' + GLUCOSE_NUM + '((?:\\s*;\\s*\\d+(?:[.,]\\d+)?(?![.,]?\\d|\\s*ч))*)\\s*(mmol\\/L|mg\\/dL)?', 'g');
+  var GLUCOSE_RE = new RegExp('Глюкоза\\s*[-:]\\s*' + GLUCOSE_NUM + '(?![.,]?\\d)(?!\\s*ч)((?:\\s*;\\s*\\d+(?:[.,]\\d+)?(?![.,]?\\d|\\s*ч))*)\\s*(mmol\\/L|mg\\/dL)?', 'g');
   var PROFILE_STEP = '\\d{1,2}\\s*ч\\.?\\s*-\\s*\\d+(?:[.,]\\d+)?(?:\\s*mmol\\/L)?';
   var PROFILE_RE = new RegExp('Глюкоза\\s+' + PROFILE_STEP + '(?:\\s*;\\s*' + PROFILE_STEP + ')*', 'g');
+
+  // Профил в друг вид: "Глюкоза - 24 ч. - 9.98 mmol/L", "Глюкоза - профил 6ч - 7.15 mmol/L".
+  var PROFILE2_RE = new RegExp('Глюкоза\\s*-\\s*(?:профил\\s+)?\\d{1,2}\\s*ч\\.?\\s*-\\s*' + GLUCOSE_NUM, 'g');
 
   function lastGlucose(text) {
     var best = null, m;
@@ -428,6 +431,11 @@
       if (best && best.at > m.index) continue;
       var steps = m[0].match(/ч\.?\s*-\s*\d+(?:[.,]\d+)?/g);
       best = { at: m.index, num: steps[steps.length - 1].replace(/^ч\.?\s*-\s*/, ''), unit: 'mmol/L' };
+    }
+    PROFILE2_RE.lastIndex = 0;
+    while ((m = PROFILE2_RE.exec(text)) !== null) {
+      if (best && best.at > m.index) continue;
+      best = { at: m.index, num: m[1], unit: 'mmol/L' };
     }
     if (!best) return null;
     var v = parseFloat(best.num.replace(',', '.'));
