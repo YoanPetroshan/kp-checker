@@ -93,6 +93,9 @@ def main(argv=None):
         if p.stat().st_size > MAX_BYTES:
             sys.exit(f"{p.name} е над 2 MB – хостингът ще го нулира. Не качвам.")
 
+    if not args.check and args.site_dir == "site" and any("window.KP_SIGNAL = null;" in p.read_text(encoding="utf-8") for p in files if p.suffix == ".html"):
+        sys.exit("Сглобено е без услугата за сигнали (няма ~/.config/kp-checker/signal.json). Не качвам – бутонът ще изчезне от сайта.")
+
     password = os.environ.get("FTP_PASSWORD") or keychain_password(args.user, args.service) \
         or getpass.getpass(f"Парола за {args.user}@{args.host}: ")
     try:

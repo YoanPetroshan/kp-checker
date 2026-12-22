@@ -301,7 +301,30 @@ def app_js(lite=False):
     return APP_HEAD + "".join(p.read_text(encoding="utf-8") for p in parts) + APP_TAIL
 
 
-def build_html(data_js, lite=False):
+# Услугата за сигнали („Не намира изследване?“): {"url": …, "key": …}. Файлът е извън хранилището,
+# защото то е публично; без него приложението се сглобява без бутона и без никаква мрежа.
+SIGNAL_FILE = Path.home() / ".config" / "kp-checker" / "signal.json"
+
+
+HTTPS_REDIRECT = ('\n<script>if(location.protocol==="http:"&&location.hostname==="kp.free.bg")'
+                  'location.replace("https:"+location.href.slice(5))</script>')
+
+
+def load_signal(path=None):
+    path = Path(path or SIGNAL_FILE)
+    if not path.exists():
+        return None
+    try:
+        cfg = json.loads(path.read_text(encoding="utf-8"))
+        url, key = cfg["url"], cfg["key"]
+    except (ValueError, KeyError, TypeError) as e:
+        raise ConfigError(f"{path}: очаква се {{\"url\": …, \"key\": …}} ({e})")
+    if not re.fullmatch(r"https://[A-Za-z0-9.-]+/[A-Za-z0-9/_-]*", url) or not re.fullmatch(r"[A-Za-z0-9_-]+", key):
+        raise ConfigError(f"{path}: невалиден адрес (само https) или ключ")
+    return {"url": url, "key": key}
+
+
+def build_html(data_js, lite=False, signal=None):
     html = (SRC / "index.html").read_text(encoding="utf-8")
     memes_path = SRC / "memes.js"
     memes_js = memes_path.read_text(encoding="utf-8") if memes_path.exists() else "window.KP_MEMES = {ok: [], missing: []};\n"
@@ -321,6 +344,11 @@ def build_html(data_js, lite=False):
         "/*__STYLES__*/": styles,
         "/*__DATA__*/": data_js,
         "/*__MEMES__*/": memes_js,
+        # единствената разрешена връзка навън е точният адрес на услугата
+        "/*__CONNECT__*/": f"; connect-src {signal['url']}" if signal else "",
+        # услугата приема само https – на http сайтът се препраща
+        "/*__HTTPS__*/": HTTPS_REDIRECT if signal else "",
+        "/*__SIGNAL__*/": f"window.KP_SIGNAL = {json.dumps(signal)};",
         "/*__ENGINE__*/": (SRC / "engine.js").read_text(encoding="utf-8"),
         "/*__APP__*/": app_js(lite),
     }
@@ -377,8 +405,9 @@ def main(argv=None):
         SITE_DIR = ROOT / "dist" / "site-endo"
     try:
         config = load_config(CONFIG, site)
+        signal = load_signal() if site == "kp" else None   # сигналите са само за kp.free.bg, не за endokp
     except ConfigError as e:
-        print("ГРЕШКИ в Настройки.xlsx:\n" + str(e), file=sys.stderr)
+        print("ГРЕШКИ в настройките:\n" + str(e), file=sys.stderr)
         sys.exit(1)
     version = VERSION_FILE.read_text(encoding="utf-8").strip() if VERSION_FILE.exists() else "0.0"
     stamp = settings_stamp(config, version, datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), DATA_JS)
@@ -386,11 +415,13 @@ def main(argv=None):
     if not DATA_JS.exists() or DATA_JS.read_text(encoding="utf-8") != data_js:
         DATA_JS.write_text(data_js, encoding="utf-8")
     DIST.mkdir(parents=True, exist_ok=True)
-    OUT_HTML.write_text(build_html(data_js), encoding="utf-8")
-    OUT_HTML_LITE.write_text(build_html(data_js, lite=True), encoding="utf-8")
+    OUT_HTML.write_text(build_html(data_js, signal=signal), encoding="utf-8")
+    OUT_HTML_LITE.write_text(build_html(data_js, lite=True, signal=signal), encoding="utf-8")
     build_site(version, stamp)
     if INSTRUCTIONS.exists():
         shutil.copy(INSTRUCTIONS, DIST / INSTRUCTIONS.name)
+    if site == "kp" and not signal:
+        print(f"Забележка: няма {SIGNAL_FILE} – без бутона „Не намира изследване?“.", file=sys.stderr)
     n_req = sum(len(p["requirements"]) for p in config["pathways"])
     print(f"OK ({site}): v{version}, {len(config['dictionary'])} ключа, {len(config['pathways'])} пътеки, {n_req} изисквания → {OUT_HTML.relative_to(ROOT)}, {OUT_HTML_LITE.relative_to(ROOT)}")
 

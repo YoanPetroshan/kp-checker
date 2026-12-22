@@ -7,7 +7,7 @@
   var zoomBox = document.getElementById('modal-zoom');
   function openModal(title) {
     modalTitle.textContent = title; modalBody.innerHTML = '';
-    zoomBox.hidden = true; modalBox.classList.remove('wide');
+    zoomBox.hidden = true; modalBox.classList.remove('wide', 'small');
     modal.hidden = false; modalBody.scrollTop = 0;
     lockPage(true);
   }

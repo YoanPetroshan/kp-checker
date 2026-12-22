@@ -345,5 +345,41 @@ class SiteDownloadTest(unittest.TestCase):
         self.assertLess((site / "Proverka_KP_bez_GenZ.html").stat().st_size, 2 * 1024 * 1024)
 
 
+class SignalTest(unittest.TestCase):
+    CFG = {"url": "https://signal.example.test/signal", "key": "test-key_1"}
+
+    def test_without_config_no_network_at_all(self):
+        html = build.build_html("window.KP_DATA = {};\n")
+        self.assertNotIn("connect-src", html)
+        self.assertIn("window.KP_SIGNAL = null;", html)
+        self.assertNotIn("location.replace", html)
+        self.assertIn("default-src 'none'", html)
+
+    def test_with_config_only_that_address_is_allowed_in_both_variants(self):
+        for lite in (False, True):
+            html = build.build_html("window.KP_DATA = {};\n", lite=lite, signal=self.CFG)
+            self.assertIn("img-src data:; connect-src https://signal.example.test/signal\">", html)
+            self.assertEqual(html.count("connect-src"), 1)
+            self.assertIn('"key": "test-key_1"', html)
+            self.assertIn('id="signal-btn"', html)
+
+    def test_config_must_be_https_and_well_formed(self):
+        f = Path(tempfile.mkdtemp()) / "s.json"
+        self.assertIsNone(build.load_signal(f))
+        f.write_text(json.dumps(self.CFG), encoding="utf-8")
+        self.assertEqual(build.load_signal(f), self.CFG)
+        for bad in ('{"url": "http://a.test/x", "key": "k"}', '{"url": "https://a.test/x"}', "[]", "{", '{"url": "https://a.test/x; *", "key": "k"}'):
+            f.write_text(bad, encoding="utf-8")
+            with self.assertRaises(build.ConfigError):
+                build.load_signal(f)
+
+    def test_key_is_not_in_the_public_repo(self):
+        cfg = build.load_signal()
+        if not cfg:
+            self.skipTest("няма локален signal.json")
+        tracked = subprocess.run(["git", "grep", "-lF", "-e", cfg["key"]], cwd=ROOT, capture_output=True, text=True).stdout
+        self.assertEqual(tracked, "")
+
+
 if __name__ == "__main__":
     unittest.main()

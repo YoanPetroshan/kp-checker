@@ -90,6 +90,18 @@ section.calc { grid-column: 3; grid-row: 1 / span 2; align-self: start; backgrou
 .actions button { min-height: 38px; padding: 3px 6px; font-size: 14px; line-height: 1.2; }
 #check-btn { grid-column: 1 / -1; font-size: 16px; }
 #clear-btn, #check-all-btn { background: transparent; border-color: var(--border); color: var(--text); font-weight: 500; }
+#signal-btn { display: block; margin: 12px auto 0; padding: 4px 8px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 500; }
+#signal-btn[hidden] { display: none; }
+#signal-btn:hover { color: var(--accent); text-decoration: underline; }
+.modal-box.small { width: min(440px, 100%); }
+.sg-row { display: flex; gap: 10px; }
+.sg-input { flex: 1 1 auto; min-width: 0; font: inherit; color: var(--text); background: var(--field); border: 1px solid var(--border); border-radius: 6px; padding: 8px; }
+.sg-input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.sg-row button { flex: none; min-width: 130px; padding: 8px 14px; }
+.sg-row button:disabled { opacity: .55; cursor: default; }
+.sg-hint { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.sg-msg { min-height: 1.45em; margin: 8px 0 0; font-weight: 600; }
+.sg-msg.ok { color: var(--ok); } .sg-msg.bad { color: var(--bad); }
 
 /* ==== Резултат: присъдата е банер с етикети, изискванията са плочки ==== */
 section.output > * { flex: none; }

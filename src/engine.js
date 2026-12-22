@@ -809,7 +809,23 @@
     return { value: Math.round(v * 10) / 10, category: cat };
   }
 
+  // ---- Сигнал „не намира изследване“: само име и дата ----
+  // Нови редове, табулации и особени интервали стават обикновен интервал; невидимите знаци се махат.
+  // Връща почистеното име (1–80 знака) или '' ако не става за изпращане.
+  var INVISIBLE_RE = /[\u0000-\u001f\u007f-\u009f\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2028-\u202e\u2060-\u206f\u3164\ud800-\uf8ff\ufe00-\ufe0f\ufeff\uffa0\ufff0-\uffff]/g;
+  function signalName(raw) {
+    var s = String(raw || '').replace(/\s+/g, ' ').replace(INVISIBLE_RE, '').replace(/ +/g, ' ').trim();
+    return s.length <= 80 ? s : '';
+  }
+  // now = Date (днешната дата по часовника на компютъра). Връща { name, date } или null.
+  function signalPayload(raw, now) {
+    var name = signalName(raw);
+    return name ? { name: name, date: formatYmd(ymd(now)) } : null;
+  }
+
   var api = {
+    signalName: signalName,
+    signalPayload: signalPayload,
     compileDictionary: compileDictionary,
     compileImaging: compileImaging,
     parseDays: parseDays,
